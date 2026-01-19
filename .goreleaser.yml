@@ -5,6 +5,7 @@ project_name: kdo
 before:
   hooks:
     - go mod tidy
+    - sh -c "mkdir -p /tmp/kdo-man && gzip -c docs/man/kdo.1 > /tmp/kdo-man/kdo.1.gz"
 
 builds:
   - id: kdo
@@ -49,6 +50,55 @@ archives:
       - docs/USERGUIDE.md
       - docs/man/kdo.1
       - defaults/**/*
+
+# Native Package Manager (NFPM) - Debian packages
+nfpms:
+  - id: kdo-deb
+    package_name: kdo
+
+    # Package metadata
+    vendor: Actualyze AI
+    homepage: https://github.com/actualyze-ai/kdo
+    maintainer: Actualyze AI <support@actualyze.ai>
+    description: AI-powered SDLC automation platform
+    license: Apache-2.0
+
+    # Debian-specific metadata
+    section: utils
+    priority: optional
+
+    # Target architectures (subset of builds)
+    builds:
+      - kdo
+
+    # Only generate .deb packages
+    formats:
+      - deb
+
+    # File installation mapping
+    bindir: /usr/bin
+    contents:
+      # Man page installation (gzip)
+      - src: /tmp/kdo-man/kdo.1.gz
+        dst: /usr/share/man/man1/kdo.1.gz
+        file_info:
+          mode: 0644
+          owner: root
+          group: root
+
+    # Package naming
+    file_name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Arch }}"
+
+    # Installation scripts
+    scripts:
+      postinstall: scripts/deb-postinstall.sh
+      preremove: scripts/deb-preremove.sh
+
+    # Dependencies (none - Docker is optional)
+    dependencies: []
+
+    # Package metadata
+    version_metadata: release
 
 checksum:
   name_template: "checksums.txt"
@@ -102,10 +152,38 @@ release:
     kdo install  # pulls the Docker container
     ```
 
+    ### Debian/Ubuntu (.deb package)
+    ```bash
+    # Detect architecture (amd64 or arm64)
+    ARCH=$(dpkg --print-architecture)
+
+    # Download for your architecture
+    curl -LO https://github.com/actualyze-ai/kdo/releases/download/{{ .Tag }}/kdo_{{ .Version }}_${ARCH}.deb
+
+    # Verify checksum (optional)
+    curl -LO https://github.com/actualyze-ai/kdo/releases/download/{{ .Tag }}/checksums.txt
+    sha256sum -c checksums.txt --ignore-missing
+
+    # Install package
+    sudo dpkg -i kdo_{{ .Version }}_${ARCH}.deb
+
+    # Set up and start
+    export OPENROUTER_API_KEY="your-api-key"
+    kdo install
+    kdo start
+
+    # WSL users: ensure Docker Desktop with WSL integration is running.
+    ```
+
     ### Binary (Linux/macOS)
     ```bash
-    curl -LO https://github.com/actualyze-ai/kdo/releases/download/{{ .Tag }}/kdo_{{ .Version }}_linux_amd64.tar.gz
-    tar -xzf kdo_{{ .Version }}_linux_amd64.tar.gz
+    # Detect OS and architecture
+    OS=$(uname -s | tr '[:upper:]' '[:lower:]')
+    ARCH=$(uname -m | sed 's/x86_64/amd64/' | sed 's/aarch64/arm64/')
+
+    # Download and install
+    curl -LO https://github.com/actualyze-ai/kdo/releases/download/{{ .Tag }}/kdo_{{ .Version }}_${OS}_${ARCH}.tar.gz
+    tar -xzf kdo_{{ .Version }}_${OS}_${ARCH}.tar.gz
     chmod +x kdo
     sudo mv kdo /usr/local/bin/
     kdo install  # pulls the Docker container
@@ -116,6 +194,8 @@ release:
     cosign verify-blob --certificate checksums.txt.pem --signature checksums.txt.sig checksums.txt
     sha256sum -c checksums.txt --ignore-missing
     ```
+
+    Checksums include .deb packages alongside other artifacts.
 
     See [README](https://github.com/actualyze-ai/kdo#installation) for all platforms.
 
