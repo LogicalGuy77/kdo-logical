@@ -73,8 +73,8 @@ This document breaks down the skeleton framework implementation into ordered tas
 
 ### 2.6 CHECKPOINT: Verify Mage Build System
 - [x] Run `mage -l` and verify all targets listed
-- [x] Run `mage build` and verify binary created at `bin/kdo`
-- [x] Run `mage clean` and verify artifacts removed
+- [x] Run `mage build:binary` and verify binary created at `bin/kdo`
+- [x] Run `mage build:clean` and verify artifacts removed
 - **Checkpoint**: Verified
 
 ---
@@ -122,7 +122,7 @@ This document breaks down the skeleton framework implementation into ordered tas
 - **Validates**: Requirements 14.2, 14.3
 
 ### 3.9 CHECKPOINT: Verify Go Structure
-- [x] Run `mage build` and verify compilation succeeds
+- [x] Run `mage build:binary` and verify compilation succeeds
 - [x] Run `./bin/kdo` and verify version output
 - [x] Run `go mod tidy` with no changes
 - **Checkpoint**: Verified
@@ -136,40 +136,33 @@ This document breaks down the skeleton framework implementation into ordered tas
 - **Validates**: Requirements 7.1
 
 ### 4.2 Create agents directory
-- [x] Create `defaults/agents/` directory
-- [x] Add `_placeholder.md` agent file
-- **Validates**: Requirements 7.2, 13.6
+- [x] Create `defaults/agent/` directory
+- [x] Add agent markdown files
+- **Validates**: Requirements 7.2
 
 ### 4.3 Create commands directory structure
-- [x] Create `defaults/commands/` directory
-- [x] Create `defaults/commands/sdlc/` subdirectory
-- [x] Create `defaults/commands/dev/` subdirectory
-- [x] Create `defaults/commands/reports/` subdirectory
-- [x] Create `defaults/commands/workflow/` subdirectory
-- [x] Add `_placeholder.md` to `sdlc/`
-- **Validates**: Requirements 7.3, 7.4, 13.7
+- [x] Create `defaults/command/` directory
+- [x] Create `defaults/command/sdlc/` subdirectory
+- [x] Create `defaults/command/dev/` subdirectory
+- [x] Create `defaults/command/reports/` subdirectory
+- [x] Add command markdown files
+- **Validates**: Requirements 7.3, 7.4
 
 ### 4.4 Create skills directory
-- [x] Create `defaults/skills/` directory
-- [x] Create `defaults/skills/_placeholder/` subdirectory
-- [x] Add `skill.md` file to placeholder skill
-- **Validates**: Requirements 7.5, 7.9, 13.8
+- [x] Create `defaults/skill/` directory
+- [x] Create skill subdirectories with `skill.md` files
+- **Validates**: Requirements 7.5, 7.8
 
 ### 4.5 Create templates directory
 - [x] Create `defaults/templates/` directory
-- [x] Add `.gitkeep` file
-- **Validates**: Requirements 7.6, 13.10
+- [x] Add template markdown files
+- **Validates**: Requirements 7.6
 
-### 4.6 Create plugins directory
-- [x] Create `defaults/plugins/` directory
-- [x] Add `.gitkeep` file
-- **Validates**: Requirements 7.7, 13.9
-
-### 4.7 Create base-config.json
-- [x] Create `defaults/base-config.json` with base OpenCode configuration
+### 4.6 Create opencode.json
+- [x] Create `defaults/opencode.json` with base OpenCode configuration
 - [x] Include component paths pointing to `/root/.opencode/`
 - [x] Include KDO MCP server configuration
-- **Validates**: Requirements 7.8
+- **Validates**: Requirements 7.7
 
 ---
 
@@ -284,10 +277,10 @@ This document breaks down the skeleton framework implementation into ordered tas
 
 ### 11.1 CHECKPOINT: Full Build Verification
 - [x] Run `mage -l` - all targets listed
-- [x] Run `mage build` - binary compiles
-- [x] Run `mage test` - tests pass (no test files yet, expected)
-- [ ] Run `mage lint` - linting passes (requires golangci-lint installation)
-- [x] Run `mage clean` - artifacts removed
+- [x] Run `mage build:binary` - binary compiles
+- [x] Run `mage test:unit` - tests pass (no test files yet, expected)
+- [ ] Run `mage lint:check` - linting passes (requires golangci-lint installation)
+- [x] Run `mage build:clean` - artifacts removed
 - [x] Run `go mod tidy` - no changes
 - **Checkpoint**: Mostly verified (lint requires golangci-lint)
 

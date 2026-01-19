@@ -20,9 +20,9 @@ The implementation of this skeleton framework will enable the development team t
 
 - **MCP_Server**: Model Context Protocol server - a component that exposes tools and resources to AI assistants following the MCP specification.
 
-- **OpenCode_Component**: A declarative markdown-based definition (agent, command, skill, or plugin) that extends OpenCode's functionality.
+- **OpenCode_Component**: A declarative markdown-based definition (agent, command, or skill) that extends OpenCode's functionality.
 
-- **Component_Layer**: One of three priority levels for component discovery: Layer 1 (container defaults at `/root/.opencode/`), Layer 2 (user customizations at `~/.kdo/opencode/`), Layer 3 (project overrides at `/workspace/.opencode/`).
+- **Component_Layer**: One of three priority levels for component discovery: Layer 1 (container defaults at `/root/.opencode/`), Layer 2 (user customizations at `~/.kdo/`), Layer 3 (project overrides at `/workspace/.opencode/`).
 
 - **Container_Defaults**: The immutable set of KodeOps components baked into the Docker image at `/root/.opencode/`, representing Layer 1 of the component hierarchy.
 
@@ -52,19 +52,19 @@ The implementation of this skeleton framework will enable the development team t
 
 1. WHEN a developer runs `mage -l`, THE System SHALL display a list of all available build targets with descriptions.
 
-2. WHEN a developer runs `mage build`, THE System SHALL compile the `kdo` binary for the current platform and place it in the `bin/` directory.
+2. WHEN a developer runs `mage build:binary`, THE System SHALL compile the `kdo` binary for the current platform and place it in the `bin/` directory.
 
 3. WHEN a developer runs `mage build:all`, THE System SHALL compile binaries for Linux (amd64, arm64), macOS (amd64, arm64), and Windows (amd64) platforms.
 
-4. WHEN a developer runs `mage test`, THE System SHALL execute all Go unit tests with race detection enabled.
+4. WHEN a developer runs `mage test:unit`, THE System SHALL execute all Go unit tests with race detection enabled.
 
 5. WHEN a developer runs `mage test:coverage`, THE System SHALL generate a coverage report in both `coverage.out` and `coverage.html` formats.
 
-6. WHEN a developer runs `mage lint`, THE System SHALL execute golangci-lint with a 5-minute timeout.
+6. WHEN a developer runs `mage lint:check`, THE System SHALL execute golangci-lint with a 5-minute timeout.
 
-7. WHEN a developer runs `mage fmt`, THE System SHALL format all Go source files using `go fmt`.
+7. WHEN a developer runs `mage lint:fmt`, THE System SHALL format all Go source files using `go fmt`.
 
-8. WHEN a developer runs `mage clean`, THE System SHALL remove the `bin/` directory and all coverage report files.
+8. WHEN a developer runs `mage build:clean`, THE System SHALL remove the `bin/` directory and all coverage report files.
 
 9. WHEN a developer runs `mage ci`, THE System SHALL execute lint, test, and build targets in sequence.
 
@@ -80,7 +80,7 @@ The implementation of this skeleton framework will enable the development team t
 
 #### Acceptance Criteria
 
-1. WHEN a developer runs `mage docker:build`, THE System SHALL build the production Docker image using `docker/Dockerfile`.
+1. WHEN a developer runs `mage docker:buildProd`, THE System SHALL build the production Docker image using `docker/Dockerfile`.
 
 2. WHEN a developer runs `mage docker:buildDev`, THE System SHALL build the development Docker image using `docker/Dockerfile.dev`.
 
@@ -96,13 +96,13 @@ The implementation of this skeleton framework will enable the development team t
 
 ### Requirement 3: Developer Mode Target
 
-**User Story:** As a developer, I want a `mage dev` target that starts an interactive development container with hot-reloading, so that I can iterate quickly on OpenCode components.
+**User Story:** As a developer, I want a `mage dev:start` target that starts an interactive development container with hot-reloading, so that I can iterate quickly on OpenCode components.
 
 #### Acceptance Criteria
 
-1. WHEN a developer runs `mage dev`, THE System SHALL build the development Docker image if not already built.
+1. WHEN a developer runs `mage dev:start`, THE System SHALL build the development Docker image if not already built.
 
-2. WHEN a developer runs `mage dev`, THE System SHALL start an interactive Docker container with the following volume mounts:
+2. WHEN a developer runs `mage dev:start`, THE System SHALL start an interactive Docker container with the following volume mounts:
    - `./defaults` mounted to `/root/.opencode`
    - `./cmd` mounted to `/app/cmd`
    - `./internal` mounted to `/app/internal`
@@ -111,11 +111,11 @@ The implementation of this skeleton framework will enable the development team t
    - `~/.kdo` mounted to `/root/.kdo`
    - `~/.ssh` mounted read-only to `/root/.ssh`
 
-3. WHEN a developer runs `mage dev`, THE System SHALL pass the following environment variables to the container: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `GITHUB_TOKEN`, `TAVILY_API_KEY`.
+3. WHEN a developer runs `mage dev:start`, THE System SHALL pass the following environment variables to the container: `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`, `GITHUB_TOKEN`, `TAVILY_API_KEY`.
 
-4. WHEN a developer runs `mage dev`, THE System SHALL set the working directory to `/workspace` inside the container.
+4. WHEN a developer runs `mage dev:start`, THE System SHALL set the working directory to `/workspace` inside the container.
 
-5. WHEN a developer runs `mage dev`, THE System SHALL start the OpenCode TUI as the default command.
+5. WHEN a developer runs `mage dev:start`, THE System SHALL start the OpenCode TUI as the default command.
 
 6. WHEN a developer runs `mage dev:rebuild`, THE System SHALL force rebuild the development Docker image before starting.
 
@@ -197,23 +197,19 @@ The implementation of this skeleton framework will enable the development team t
 
 1. THE System SHALL have a `defaults/` directory at the repository root for Container_Defaults (Layer 1 components).
 
-2. THE `defaults/` directory SHALL contain an `agents/` subdirectory for agent markdown definitions.
+2. THE `defaults/` directory SHALL contain an `agent/` subdirectory for agent markdown definitions.
 
-3. THE `defaults/` directory SHALL contain a `commands/` subdirectory for slash command definitions.
+3. THE `defaults/` directory SHALL contain a `command/` subdirectory for slash command definitions.
 
-4. THE `defaults/commands/` directory SHALL contain subdirectories for command categories: `sdlc/`, `dev/`, `reports/`, `workflow/`.
+4. THE `defaults/command/` directory SHALL contain subdirectories for command categories: `sdlc/`, `dev/`, `reports/`.
 
-5. THE `defaults/` directory SHALL contain a `skills/` subdirectory for skill definitions.
+5. THE `defaults/` directory SHALL contain a `skill/` subdirectory for skill definitions.
 
 6. THE `defaults/` directory SHALL contain a `templates/` subdirectory for document templates.
 
-7. THE `defaults/` directory SHALL contain a `plugins/` subdirectory for OpenCode plugin definitions.
+7. THE `defaults/` directory SHALL contain an `opencode.json` file with the base OpenCode configuration (without credentials).
 
-8. THE `defaults/` directory SHALL contain a `base-config.json` file with the base OpenCode configuration (without credentials).
-
-9. EACH skill in `defaults/skills/` SHALL be in its own subdirectory containing at least a `skill.md` file.
-
-10. EACH plugin in `defaults/plugins/` SHALL be in its own subdirectory containing the plugin implementation files.
+8. EACH skill in `defaults/skill/` SHALL be in its own subdirectory containing at least a `skill.md` file.
 
 ### Requirement 8: Docker Configuration Structure
 
@@ -343,35 +339,19 @@ The implementation of this skeleton framework will enable the development team t
 
 5. THE `internal/common/` directory SHALL contain a `.gitkeep` file to preserve the directory.
 
-6. THE `defaults/agents/` directory SHALL contain at least one placeholder agent file (`_placeholder.md`).
+6. THE `defaults/agent/` directory SHALL contain agent markdown files.
 
-7. THE `defaults/commands/sdlc/` directory SHALL contain at least one placeholder command file (`_placeholder.md`).
+7. THE `defaults/command/sdlc/` directory SHALL contain SDLC command files.
 
-8. THE `defaults/skills/` directory SHALL contain at least one placeholder skill directory with a `skill.md` file.
+8. THE `defaults/skill/` directory SHALL contain skill subdirectories with `skill.md` files.
 
-9. THE `defaults/plugins/` directory SHALL contain a `.gitkeep` file to preserve the directory.
-
-10. THE `defaults/templates/` directory SHALL contain a `.gitkeep` file to preserve the directory.
+9. THE `defaults/templates/` directory SHALL contain document template files.
 
 11. THE `test/components/` directory SHALL contain a `.gitkeep` file to preserve the directory.
 
 12. THE `test/integration/` directory SHALL contain a `.gitkeep` file to preserve the directory.
 
 13. THE `test/fixtures/` directory SHALL contain a `.gitkeep` file to preserve the directory.
-
-### Requirement 14: Go Module Dependencies
-
-**User Story:** As a developer, I want the Go module to have the necessary dependencies declared, so that the build system and MCP server can function.
-
-#### Acceptance Criteria
-
-1. THE `go.mod` SHALL declare a dependency on `github.com/magefile/mage` for the build system.
-
-2. THE `go.sum` SHALL contain checksums for all declared dependencies.
-
-3. WHEN a developer runs `go mod tidy`, THE System SHALL not report any missing or unused dependencies.
-
-4. THE Go module SHALL use Go 1.24 as the minimum version.
 
 ### Requirement 15: CI/CD Configuration Placeholder
 

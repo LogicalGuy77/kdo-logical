@@ -21,10 +21,12 @@ The skeleton framework is foundational infrastructure that enables subsequent de
 github.com/actualyze-ai/kdo/
 ├── magefiles/                    # Mage build system (Requirement 6)
 │   ├── magefile.go               # Main build targets, Default definition
-│   ├── docker.go                 # Docker namespace targets
-│   ├── test.go                   # Test namespace targets
-│   ├── lint.go                   # Lint namespace targets
-│   └── release.go                # Release namespace targets
+│   ├── mcp-server.go             # MCP server entry point
+│   ├── mcp-isolated.go           # MCP server core logic
+│   ├── mcp-tools.go              # MCP tool definitions
+│   ├── mcp-executor.go           # Build target execution engine
+│   ├── mcp-handlers.go           # MCP tool handlers
+│   └── hooks.go                  # Git hooks automation
 ├── cmd/
 │   └── kdo/                      # Application entry point (Requirement 5)
 │       └── main.go               # Main function, MCP server startup
@@ -35,16 +37,15 @@ github.com/actualyze-ai/kdo/
 │   │   └── handlers/             # Individual tool handlers
 │   └── common/                   # Shared utilities
 ├── defaults/                     # Container defaults - Layer 1 (Requirement 7)
-│   ├── agents/                   # Agent markdown definitions
-│   ├── commands/                 # Slash command definitions
+│   ├── agent/                    # Agent markdown definitions
+│   ├── command/                  # Slash command definitions
 │   │   ├── sdlc/                 # SDLC automation commands
 │   │   ├── dev/                  # Development workflow commands
-│   │   ├── reports/              # Business intelligence commands
-│   │   └── workflow/             # Workflow automation commands
-│   ├── skills/                   # Skill definitions (subdirectories)
+│   │   └── reports/              # Business intelligence commands
+│   ├── skill/                    # Skill definitions (subdirectories)
 │   ├── templates/                # Document templates
-│   ├── plugins/                  # OpenCode plugin definitions
-│   └── base-config.json          # Base OpenCode configuration
+│   ├── docs/                     # Documentation for agents
+│   └── opencode.json             # Base OpenCode configuration
 ├── docker/                       # Docker configuration (Requirement 8)
 │   ├── Dockerfile                # Production container image
 │   ├── Dockerfile.dev            # Development container image
@@ -82,20 +83,20 @@ The Mage build system uses namespaces to organize related targets:
 
 ```
 mage
-├── build (default)               # Build for current platform
+├── build:binary (default)        # Build for current platform
 ├── build:all                     # Build for all platforms
-├── test                          # Run unit tests with race detection
+├── test:unit                     # Run unit tests with race detection
 ├── test:coverage                 # Generate coverage reports
 ├── test:integration              # Run integration tests
-├── lint                          # Run golangci-lint
-├── fmt                           # Format Go source files
-├── clean                         # Remove build artifacts
+├── lint:check                    # Run golangci-lint
+├── lint:fmt                      # Format Go source files
+├── build:clean                   # Remove build artifacts
 ├── ci                            # Full CI pipeline (lint → test → build)
-├── docker:build                  # Build production Docker image
+├── docker:buildProd              # Build production Docker image
 ├── docker:buildDev               # Build development Docker image
 ├── docker:push                   # Push to container registry
 ├── docker:multiarch              # Build multi-architecture images
-├── dev                           # Start development container
+├── dev:start                     # Start development container
 ├── dev:rebuild                   # Force rebuild dev container
 ├── release:prepare <version>     # Prepare release
 └── release:publish               # Publish release
@@ -104,19 +105,19 @@ mage
 ### Data Flow
 
 **Build Flow**:
-1. Developer runs `mage build` -> `magefiles/magefile.go`
+1. Developer runs `mage build:binary` -> `magefiles/magefile.go`
 2. Magefile compiles Go source -> `cmd/kdo/main.go`
 3. Binary output -> `bin/kdo`
 4. Version info injected via `-ldflags`
 
 **Docker Build Flow**:
-1. Developer runs `mage docker:build` -> `magefiles/docker.go`
-2. Docker:Build depends on Build target (binary compiled first)
+1. Developer runs `mage docker:buildProd` -> `magefiles/magefile.go`
+2. Docker:BuildProd depends on Build:Binary target (binary compiled first)
 3. Dockerfile copies binary and defaults -> Production image
 4. Image tagged with VERSION or TAG environment variable
 
 **Development Mode Flow**:
-1. Developer runs `mage dev` -> `magefiles/docker.go`
+1. Developer runs `mage dev:start` -> `magefiles/magefile.go`
 2. Dev image built if not exists
 3. Container started with volume mounts:
    - `./defaults` -> `/root/.opencode` (hot-reload all components)
@@ -528,7 +529,7 @@ require (
 )
 ```
 
-### Base OpenCode Configuration (`defaults/base-config.json`)
+### Base OpenCode Configuration (`defaults/opencode.json`)
 
 ```json
 {
@@ -537,10 +538,9 @@ require (
   "name": "kodeops",
   "description": "KodeOps AI-Powered SDLC Automation",
   "components": {
-    "agents": "/root/.opencode/agents",
-    "commands": "/root/.opencode/commands",
-    "skills": "/root/.opencode/skills",
-    "plugins": "/root/.opencode/plugins",
+    "agents": "/root/.opencode/agent",
+    "commands": "/root/.opencode/command",
+    "skills": "/root/.opencode/skill",
     "templates": "/root/.opencode/templates"
   },
   "mcp": {
@@ -662,7 +662,7 @@ mkdir -p /root/.opencode
 # Generate OpenCode configuration with injected credentials
 cat > /root/.opencode/opencode.json << EOF
 {
-  "extends": "/root/.opencode/base-config.json",
+  "extends": "/root/.opencode/opencode.json",
   "providers": {
     "openrouter": {
       "apiKey": "${OPENROUTER_API_KEY}",
@@ -923,21 +923,21 @@ Thumbs.db
 
 ### Property 23: OpenCode Component Directory Structure
 
-*For any* valid repository state, the `defaults/` directory should contain subdirectories: `agents/`, `commands/`, `skills/`, `templates/`, `plugins/`.
+*For any* valid repository state, the `defaults/` directory should contain subdirectories: `agent/`, `command/`, `skill/`, `templates/`.
 
-**Validates: Requirements 7.1, 7.2, 7.5, 7.6, 7.7**
+**Validates: Requirements 7.1, 7.2, 7.5, 7.6**
 
 ### Property 24: Command Category Organization
 
-*For any* valid repository state, the `defaults/commands/` directory should contain subdirectories: `sdlc/`, `dev/`, `reports/`, `workflow/`.
+*For any* valid repository state, the `defaults/command/` directory should contain subdirectories: `sdlc/`, `dev/`, `reports/`.
 
 **Validates: Requirements 7.4**
 
 ### Property 25: Skill Directory Structure
 
-*For any* skill in `defaults/skills/`, it should be in its own subdirectory containing at least a `skill.md` file.
+*For any* skill in `defaults/skill/`, it should be in its own subdirectory containing at least a `skill.md` file.
 
-**Validates: Requirements 7.9**
+**Validates: Requirements 7.8**
 
 ### Property 26: Docker Base Image
 

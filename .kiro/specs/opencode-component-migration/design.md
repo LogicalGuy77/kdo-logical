@@ -15,12 +15,11 @@ This design describes a straightforward file migration from `.opencode/` to `def
 
 | Component Type | Source | Target | Count |
 |----------------|--------|--------|-------|
-| Agents | `.opencode/agent/*.md` | `defaults/agents/*.md` | 6 |
-| Commands | `.opencode/command/*.md` | `defaults/commands/**/*.md` | 31 |
-| Skills | `.opencode/skill/*/SKILL.md` | `defaults/skills/*/skill.md` | 10 |
-| Plugins | `.opencode/plugin/*.js` | `defaults/plugins/*.js` | 0 |
+| Agents | `.opencode/agent/*.md` | `defaults/agent/*.md` | 7 |
+| Commands | `.opencode/command/*.md` | `defaults/command/**/*.md` | 22 |
+| Skills | `.opencode/skill/*/SKILL.md` | `defaults/skill/*/skill.md` | 10 |
 | Templates | `docs/product/templates/*.md` | `defaults/templates/*.md` | 8 |
-| Docs | `.opencode/docs/*.md` | `defaults/docs/*.md` | 3 |
+| Docs | `.opencode/docs/*.md` | `defaults/docs/*.md` | 1 |
 
 ## Architecture
 
@@ -91,14 +90,15 @@ This design describes a straightforward file migration from `.opencode/` to `def
 
 ```
 defaults/
-├── agents/
-│   ├── requirements.md
-│   ├── architect.md
+├── agent/
+│   ├── requirements-analyst.md
+│   ├── software-architect.md
 │   ├── implementer.md
 │   ├── reviewer.md
-│   ├── amazon-roadmap.md
-│   └── amazon-program-manager.md
-├── commands/
+│   ├── roadmap.md
+│   ├── product-strategist.md
+│   └── program-manager.md
+├── command/
 │   ├── dev/
 │   │   ├── spec.md
 │   │   ├── design.md
@@ -116,38 +116,25 @@ defaults/
 │   │   ├── hla.md
 │   │   ├── hld.md
 │   │   ├── lld.md
+│   │   ├── mrd.md
+│   │   ├── prd.md
+│   │   ├── backlog.md
 │   │   └── roadmap.md
-│   ├── reports/
-│   │   ├── wbr.md
-│   │   ├── mbr.md
-│   │   └── qbr.md
-│   ├── workflow/
-│   │   └── debug-fix.md
-│   └── roadmap/
-│       ├── 1-normalize-use-cases.md
-│       ├── 2-build-capability-map.md
-│       ├── 3-define-team-capacity.md
-│       ├── 4-create-estimation-rubric.md
-│       ├── 5-design-value-slices.md
-│       ├── 6-create-3-horizon-roadmap.md
-│       ├── 7-create-90-day-plan.md
-│       ├── 8-create-execution-board.md
-│       ├── 9-roadmap-audit.md
-│       ├── complete-workflow.md
-│       └── update-methodology.md
-├── skills/
-│   ├── amazon-concept/skill.md
-│   ├── amazon-hla/skill.md
-│   ├── amazon-hld/skill.md
-│   ├── amazon-lld/skill.md
-│   ├── amazon-persona/skill.md
-│   ├── amazon-prfaq/skill.md
-│   ├── amazon-use-case/skill.md
+│   └── reports/
+│       ├── wbr.md
+│       ├── mbr.md
+│       └── qbr.md
+├── skill/
+│   ├── concept/skill.md
+│   ├── hla/skill.md
+│   ├── hld/skill.md
+│   ├── lld/skill.md
+│   ├── persona/skill.md
+│   ├── prfaq/skill.md
+│   ├── use-case/skill.md
 │   ├── requirements-gathering/skill.md
 │   ├── task-breakdown/skill.md
 │   └── technical-design/skill.md
-├── plugins/
-│   └── .gitkeep
 ├── templates/
 │   ├── epic.md
 │   ├── feature.md
@@ -158,10 +145,8 @@ defaults/
 │   ├── roadmap.md
 │   └── usecase.md
 ├── docs/
-│   ├── SPEC_DRIVEN_DEVELOPMENT.md
-│   ├── GIT_COMMIT_GUIDELINES.md
-│   └── basic-memory-integration.md
-├── base-config.json
+│   └── GIT_COMMIT_GUIDELINES.md
+├── opencode.json
 └── README.md
 ```
 
@@ -170,17 +155,16 @@ defaults/
 ### Phase 1: Clean Target Directory
 
 Remove all placeholder files from `defaults/`:
-- `defaults/agents/_placeholder.md`
-- `defaults/commands/sdlc/_placeholder.md`
-- `defaults/commands/*/.gitkeep`
-- `defaults/skills/_placeholder/`
-- `defaults/plugins/.gitkeep`
+- `defaults/agent/_placeholder.md`
+- `defaults/command/sdlc/_placeholder.md`
+- `defaults/command/*/.gitkeep`
+- `defaults/skill/_placeholder/`
 - `defaults/templates/.gitkeep`
 
 ### Phase 2: Copy Agents (Direct Copy)
 
 ```bash
-cp .opencode/agent/*.md defaults/agents/
+cp .opencode/agent/*.md defaults/agent/
 ```
 
 No modifications needed - files are already in correct format.
@@ -191,11 +175,9 @@ Commands need to be organized by pillar. The filename prefix becomes the subdire
 
 | Source Pattern | Target Directory |
 |----------------|------------------|
-| `dev:*.md` | `defaults/commands/dev/` (remove `dev:` prefix) |
-| `amzn:*.md` (documents) | `defaults/commands/sdlc/` (remove `amzn:` prefix) |
-| `amzn:*br.md` (reports) | `defaults/commands/reports/` (remove `amzn:` prefix) |
-| `roadmap:*.md` | `defaults/commands/roadmap/` (remove `roadmap:` prefix) |
-| `*-workflow.md` | `defaults/commands/workflow/` |
+| `dev:*.md` | `defaults/command/dev/` (remove `dev:` prefix) |
+| `amzn:*.md` (documents) | `defaults/command/sdlc/` (remove `amzn:` prefix) |
+| `amzn:*br.md` (reports) | `defaults/command/reports/` (remove `amzn:` prefix) |
 
 **Alternative**: Keep flat structure with original names if OpenCode supports it. Verify OpenCode's command discovery mechanism before reorganizing.
 
@@ -204,16 +186,12 @@ Commands need to be organized by pillar. The filename prefix becomes the subdire
 ```bash
 for skill in .opencode/skill/*/; do
   name=$(basename "$skill")
-  mkdir -p "defaults/skills/$name"
-  cp "$skill/SKILL.md" "defaults/skills/$name/skill.md"
+  mkdir -p "defaults/skill/$name"
+  cp "$skill/SKILL.md" "defaults/skill/$name/skill.md"
 done
 ```
 
-### Phase 5: Plugins (None)
-
-No plugins to migrate. The `defaults/plugins/` directory remains empty (with `.gitkeep` for version control).
-
-### Phase 6: Copy Templates
+### Phase 5: Copy Templates
 
 Templates are currently in `docs/product/templates/`. Copy to `defaults/templates/`:
 
@@ -221,24 +199,23 @@ Templates are currently in `docs/product/templates/`. Copy to `defaults/template
 cp docs/product/templates/*.md defaults/templates/
 ```
 
-### Phase 7: Copy Documentation
+### Phase 6: Copy Documentation
 
 ```bash
 cp .opencode/docs/*.md defaults/docs/
 cp .opencode/README.md defaults/README.md
 ```
 
-### Phase 8: Update base-config.json
+### Phase 8: Update opencode.json
 
-Ensure `defaults/base-config.json` points to correct paths:
+Ensure `defaults/opencode.json` points to correct paths:
 
 ```json
 {
   "components": {
-    "agents": "/root/.opencode/agents",
-    "commands": "/root/.opencode/commands",
-    "skills": "/root/.opencode/skills",
-    "plugins": "/root/.opencode/plugins",
+    "agents": "/root/.opencode/agent",
+    "commands": "/root/.opencode/command",
+    "skills": "/root/.opencode/skill",
     "templates": "/root/.opencode/templates"
   }
 }
@@ -275,25 +252,25 @@ COPY defaults/ /root/.opencode/
 
 ### Property 4: Skill Naming Convention
 
-*For any* skill directory in `defaults/skills/`, the skill file SHALL be named `skill.md` (lowercase).
+*For any* skill directory in `defaults/skill/`, the skill file SHALL be named `skill.md` (lowercase).
 
 **Validates: Requirement 3.2**
 
 ### Property 5: Command Discoverability
 
-*For any* command file in `defaults/commands/`, OpenCode SHALL be able to discover and invoke the command by its slash-command name.
+*For any* command file in `defaults/command/`, OpenCode SHALL be able to discover and invoke the command by its slash-command name.
 
 **Validates: Requirements 2, 9.3**
 
 ### Property 6: Agent Invocability
 
-*For any* agent file in `defaults/agents/`, OpenCode SHALL be able to load and invoke the agent by name.
+*For any* agent file in `defaults/agent/`, OpenCode SHALL be able to load and invoke the agent by name.
 
 **Validates: Requirements 1, 9.4**
 
 ### Property 7: Skill Loading
 
-*For any* skill referenced by a command or agent, the skill SHALL be loadable from `defaults/skills/`.
+*For any* skill referenced by a command or agent, the skill SHALL be loadable from `defaults/skill/`.
 
 **Validates: Requirements 3, 9.5**
 

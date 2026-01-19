@@ -16,15 +16,15 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 
 - **Target_Directory**: The `defaults/` directory where components will be copied, which gets baked into the Docker image at `/root/.opencode/`.
 
-- **Agent**: An AI persona definition in markdown format. Source: `.opencode/agent/*.md`. Target: `defaults/agents/*.md`.
+- **Agent**: An AI persona definition in markdown format. Source: `.opencode/agent/*.md`. Target: `defaults/agent/*.md`.
 
-- **Command**: A slash command definition in markdown format. Source: `.opencode/command/*.md`. Target: `defaults/commands/**/*.md` (organized by pillar).
+- **Command**: A slash command definition in markdown format. Source: `.opencode/command/*.md`. Target: `defaults/command/**/*.md` (organized by pillar).
 
-- **Skill**: A reusable knowledge module with a SKILL.md file. Source: `.opencode/skill/*/SKILL.md`. Target: `defaults/skills/*/skill.md`.
+- **Skill**: A reusable knowledge module with a SKILL.md file. Source: `.opencode/skill/*/SKILL.md`. Target: `defaults/skill/*/skill.md`.
 
-- **Plugin**: A JavaScript/TypeScript module for lifecycle hooks. Source: `.opencode/plugin/*.js`. Target: `defaults/plugins/*.js`.
+- **Plugin**: A JavaScript/TypeScript module for lifecycle hooks. (Planned for future releases)
 
-- **Template**: Document templates referenced by skills. Source: Referenced in skills but stored in `docs/templates/`. Target: `defaults/templates/*.md`.
+- **Template**: Document templates referenced by skills. Source: `docs/product/templates/`. Target: `defaults/templates/*.md`.
 
 - **Placeholder_File**: Files like `_placeholder.md` and `.gitkeep` in `defaults/` that need to be removed and replaced with actual components.
 
@@ -38,19 +38,20 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 
 #### Acceptance Criteria
 
-1. THE System SHALL copy all 6 agent files from `.opencode/agent/` to `defaults/agents/`:
-   - `requirements.md` -> `defaults/agents/requirements.md`
-   - `architect.md` -> `defaults/agents/architect.md`
-   - `implementer.md` -> `defaults/agents/implementer.md`
-   - `reviewer.md` -> `defaults/agents/reviewer.md`
-   - `amazon-roadmap.md` -> `defaults/agents/amazon-roadmap.md`
-   - `amazon-program-manager.md` -> `defaults/agents/amazon-program-manager.md`
+1. THE System SHALL copy all 7 agent files from `.opencode/agent/` to `defaults/agent/`:
+   - `requirements-analyst.md` -> `defaults/agent/requirements-analyst.md`
+   - `software-architect.md` -> `defaults/agent/software-architect.md`
+   - `implementer.md` -> `defaults/agent/implementer.md`
+   - `reviewer.md` -> `defaults/agent/reviewer.md`
+   - `roadmap.md` -> `defaults/agent/roadmap.md`
+   - `product-strategist.md` -> `defaults/agent/product-strategist.md`
+   - `program-manager.md` -> `defaults/agent/program-manager.md`
 
-2. THE Placeholder_File `defaults/agents/_placeholder.md` SHALL be removed after migration.
+2. THE Placeholder_File `defaults/agent/_placeholder.md` SHALL be removed after migration.
 
 3. THE agent files SHALL retain their exact content without modification (they are already functional).
 
-4. WHEN the Docker image is built, THE agents SHALL be available at `/root/.opencode/agents/`.
+4. WHEN the Docker image is built, THE agents SHALL be available at `/root/.opencode/agent/`.
 
 ### Requirement 2: Command Migration
 
@@ -58,32 +59,25 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 
 #### Acceptance Criteria
 
-1. THE System SHALL copy all 31 command files from `.opencode/command/` to `defaults/commands/` organized by pillar:
+1. THE System SHALL copy all command files from `.opencode/command/` to `defaults/command/` organized by pillar:
 
-   **SDLC Commands** (`defaults/commands/sdlc/`):
-   - `amzn:prfaq.md`, `amzn:concept.md`, `amzn:persona.md`, `amzn:usecase.md`
-   - `amzn:hla.md`, `amzn:hld.md`, `amzn:lld.md`, `amzn:roadmap.md`
+   **SDLC Commands** (`defaults/command/sdlc/`):
+   - `prfaq.md`, `concept.md`, `persona.md`, `usecase.md`
+   - `hla.md`, `hld.md`, `lld.md`, `mrd.md`, `prd.md`, `backlog.md`, `roadmap.md`
 
-   **Dev Commands** (`defaults/commands/dev/`):
-   - `dev:spec.md`, `dev:design.md`, `dev:tasks.md`
-   - `dev:implement.md`, `dev:implement-all.md`, `dev:review.md`
-   - `dev:feature.md`, `dev:status.md`
+   **Dev Commands** (`defaults/command/dev/`):
+   - `spec.md`, `design.md`, `tasks.md`
+   - `implement.md`, `implement-all.md`, `review.md`
+   - `feature.md`, `status.md`
 
-   **Reports Commands** (`defaults/commands/reports/`):
-   - `amzn:wbr.md`, `amzn:mbr.md`, `amzn:qbr.md`
+   **Reports Commands** (`defaults/command/reports/`):
+   - `wbr.md`, `mbr.md`, `qbr.md`
 
-   **Workflow Commands** (`defaults/commands/workflow/`):
-   - `debug-fix-workflow.md`
-
-   **Roadmap Commands** (`defaults/commands/roadmap/`):
-   - `roadmap:1-normalize-use-cases.md` through `roadmap:9-roadmap-audit.md`
-   - `complete-roadmap-workflow.md`, `update-roadmap-with-methodology-changes.md`
-
-2. THE Placeholder_Files in `defaults/commands/` SHALL be removed after migration.
+2. THE Placeholder_Files in `defaults/command/` SHALL be removed after migration.
 
 3. THE command files SHALL retain their exact content without modification.
 
-4. WHEN the Docker image is built, THE commands SHALL be available at `/root/.opencode/commands/`.
+4. WHEN the Docker image is built, THE commands SHALL be available at `/root/.opencode/command/`.
 
 ### Requirement 3: Skill Migration
 
@@ -91,39 +85,39 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 
 #### Acceptance Criteria
 
-1. THE System SHALL copy all 10 skill directories from `.opencode/skill/` to `defaults/skills/`:
-   - `amazon-concept/SKILL.md` -> `defaults/skills/amazon-concept/skill.md`
-   - `amazon-hla/SKILL.md` -> `defaults/skills/amazon-hla/skill.md`
-   - `amazon-hld/SKILL.md` -> `defaults/skills/amazon-hld/skill.md`
-   - `amazon-lld/SKILL.md` -> `defaults/skills/amazon-lld/skill.md`
-   - `amazon-persona/SKILL.md` -> `defaults/skills/amazon-persona/skill.md`
-   - `amazon-prfaq/SKILL.md` -> `defaults/skills/amazon-prfaq/skill.md`
-   - `amazon-use-case/SKILL.md` -> `defaults/skills/amazon-use-case/skill.md`
-   - `requirements-gathering/SKILL.md` -> `defaults/skills/requirements-gathering/skill.md`
-   - `task-breakdown/SKILL.md` -> `defaults/skills/task-breakdown/skill.md`
-   - `technical-design/SKILL.md` -> `defaults/skills/technical-design/skill.md`
+1. THE System SHALL copy all 10 skill directories from `.opencode/skill/` to `defaults/skill/`:
+   - `concept/SKILL.md` -> `defaults/skill/concept/skill.md`
+   - `hla/SKILL.md` -> `defaults/skill/hla/skill.md`
+   - `hld/SKILL.md` -> `defaults/skill/hld/skill.md`
+   - `lld/SKILL.md` -> `defaults/skill/lld/skill.md`
+   - `persona/SKILL.md` -> `defaults/skill/persona/skill.md`
+   - `prfaq/SKILL.md` -> `defaults/skill/prfaq/skill.md`
+   - `use-case/SKILL.md` -> `defaults/skill/use-case/skill.md`
+   - `requirements-gathering/SKILL.md` -> `defaults/skill/requirements-gathering/skill.md`
+   - `task-breakdown/SKILL.md` -> `defaults/skill/task-breakdown/skill.md`
+   - `technical-design/SKILL.md` -> `defaults/skill/technical-design/skill.md`
 
 2. THE skill files SHALL be renamed from `SKILL.md` to `skill.md` (lowercase) for consistency.
 
-3. THE Placeholder_File `defaults/skills/_placeholder/` directory SHALL be removed after migration.
+3. THE Placeholder_File `defaults/skill/_placeholder/` directory SHALL be removed after migration.
 
 4. THE skill content SHALL retain its exact content without modification.
 
-5. WHEN the Docker image is built, THE skills SHALL be available at `/root/.opencode/skills/`.
+5. WHEN the Docker image is built, THE skills SHALL be available at `/root/.opencode/skill/`.
 
-### Requirement 4: Plugins Directory
+### Requirement 4: Templates Directory
 
-**User Story:** As a KodeOps maintainer, I want the plugins directory structure preserved for future plugin additions.
+**User Story:** As a KodeOps maintainer, I want the templates directory structure preserved for document templates.
 
 #### Acceptance Criteria
 
-1. THE `defaults/plugins/` directory SHALL exist with a `.gitkeep` placeholder.
+1. THE `defaults/templates/` directory SHALL exist with template markdown files.
 
-2. WHEN the Docker image is built, THE plugins directory SHALL be available at `/root/.opencode/plugins/`.
+2. WHEN the Docker image is built, THE templates directory SHALL be available at `/root/.opencode/templates/`.
 
-3. THE directory SHALL be ready for future plugin additions.
+3. THE directory SHALL contain document templates for PRFAQ, MRD, PRD, etc.
 
-### Requirement 5: Template Migration
+### Requirement 5: Template Content Migration
 
 **User Story:** As a KodeOps maintainer, I want document templates available in the defaults directory, so that commands can reference them consistently.
 
@@ -131,16 +125,12 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 
 1. THE System SHALL verify that templates referenced by skills exist in `docs/product/templates/`.
 
-2. IF templates are missing from `docs/product/templates/`, THE System SHALL create them based on the skill definitions.
-
-3. THE existing templates in `docs/product/templates/` SHALL be copied to `defaults/templates/`:
+2. THE existing templates in `docs/product/templates/` SHALL be copied to `defaults/templates/`:
    - `epic.md`, `feature.md`, `mrd.md`, `persona.md`, `prd.md`, `prfaq.md`, `roadmap.md`, `usecase.md`
 
-4. THE Placeholder_File `defaults/templates/.gitkeep` SHALL be removed after migration.
+3. THE skill files that reference `docs/templates/` SHALL be updated to reference `/root/.opencode/templates/` or use relative paths.
 
-5. THE skill files that reference `docs/templates/` SHALL be updated to reference `/root/.opencode/templates/` or use relative paths.
-
-6. WHEN the Docker image is built, THE templates SHALL be available at `/root/.opencode/templates/`.
+4. WHEN the Docker image is built, THE templates SHALL be available at `/root/.opencode/templates/`.
 
 ### Requirement 6: Documentation Migration
 
@@ -149,9 +139,7 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 #### Acceptance Criteria
 
 1. THE System SHALL copy documentation from `.opencode/docs/` to `defaults/docs/`:
-   - `SPEC_DRIVEN_DEVELOPMENT.md`
    - `GIT_COMMIT_GUIDELINES.md`
-   - `basic-memory-integration.md`
 
 2. THE `.opencode/README.md` SHALL be copied to `defaults/README.md` as reference documentation.
 
@@ -181,7 +169,7 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 
 2. IF skills reference project-relative paths, THE System SHALL update them to work from `/root/.opencode/`.
 
-3. THE base-config.json SHALL be updated to point to `/root/.opencode/` for all components.
+3. THE opencode.json SHALL be updated to point to `/root/.opencode/` for all components.
 
 4. THE Dockerfile SHALL copy all components to `/root/.opencode/` during image build.
 
@@ -192,14 +180,13 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 #### Acceptance Criteria
 
 1. AFTER migration, THE `defaults/` directory SHALL contain:
-   - 6 agent files in `defaults/agents/`
-   - 31+ command files in `defaults/commands/` (organized by pillar)
-   - 10 skill directories in `defaults/skills/`
-   - `defaults/plugins/` directory (empty, ready for future plugins)
-   - 8+ template files in `defaults/templates/`
+   - 7 agent files in `defaults/agent/`
+   - 22 command files in `defaults/command/` (organized by pillar)
+   - 10 skill directories in `defaults/skill/`
+   - 8 template files in `defaults/templates/`
    - Documentation in `defaults/docs/`
 
-2. THE System SHALL run `mage docker:build` successfully with the migrated components.
+2. THE System SHALL run `mage docker:buildProd` successfully with the migrated components.
 
 3. THE System SHALL verify that slash commands are discoverable in the built container.
 
@@ -229,11 +216,10 @@ The goal is NOT to rewrite or redesign these components - they work. The goal is
 
 | Metric | Target | Measurement |
 |--------|--------|-------------|
-| Agents migrated | 6/6 | Count files in `defaults/agents/` |
-| Commands migrated | 31/31 | Count files in `defaults/commands/**/*.md` |
-| Skills migrated | 10/10 | Count directories in `defaults/skills/` |
-| Plugins directory | Exists | `defaults/plugins/` directory present |
-| Templates available | 8+ | Count files in `defaults/templates/` |
+| Agents migrated | 7/7 | Count files in `defaults/agent/` |
+| Commands migrated | 22/22 | Count files in `defaults/command/**/*.md` |
+| Skills migrated | 10/10 | Count directories in `defaults/skill/` |
+| Templates available | 8 | Count files in `defaults/templates/` |
 | Placeholders removed | 0 remaining | Count `_placeholder.md` and `.gitkeep` files |
-| Docker build success | Yes | `mage docker:build` exit code 0 |
+| Docker build success | Yes | `mage docker:buildProd` exit code 0 |
 | Commands discoverable | Yes | Manual verification in container |
