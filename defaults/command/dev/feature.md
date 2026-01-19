@@ -1,6 +1,6 @@
 ---
 description: Run the full spec-driven development workflow for a feature
-agent: architect
+agent: software-architect
 ---
 
 # Full Feature Workflow

@@ -47,6 +47,7 @@ archives:
       - LICENSE
       - README.md
       - docs/USERGUIDE.md
+      - docs/man/kdo.1
       - defaults/**/*
 
 checksum:
@@ -130,6 +131,7 @@ brews:
     license: "Apache-2.0"
     install: |
       bin.install "kdo"
+      man1.install "docs/man/kdo.1"
     test: |
       system "#{bin}/kdo", "version"
     caveats: |
@@ -139,6 +141,8 @@ brews:
         export OPENROUTER_API_KEY="your-api-key"
         kdo install
         kdo start
+
+      Man page installed. View with: man kdo
     custom_block: |
       # Clean up containers, images, and data before uninstalling binary
       def uninstall

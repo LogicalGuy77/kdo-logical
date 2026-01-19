@@ -1,6 +1,6 @@
 ---
 description: Create a technical design document based on requirements
-agent: architect
+agent: software-architect
 subtask: true
 ---
 

@@ -1,6 +1,6 @@
 ---
 description: Break down a feature into implementation tasks
-agent: architect
+agent: software-architect
 subtask: true
 ---
 

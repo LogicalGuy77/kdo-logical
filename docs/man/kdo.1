@@ -1,0 +1,813 @@
+.\" Man page for kdo - KodeOps Container Lifecycle Manager
+.\" Generated for kdo v0.1.0
+.TH KDO 1 "January 2026" "kdo" "KodeOps Manual"
+.SH NAME
+kdo \- KodeOps Container Lifecycle Manager
+.SH SYNOPSIS
+.B kdo
+[\fIGLOBAL OPTIONS\fR]
+.I command
+[\fICOMMAND OPTIONS\fR]
+[\fIARGUMENTS\fR]
+.SH DESCRIPTION
+.B kdo
+manages the complete lifecycle of the KodeOps Docker container.
+.PP
+KodeOps is an AI-powered SDLC automation platform built on OpenCode.
+Use kdo to install, start, stop, and interact with the KodeOps container
+without needing to know Docker commands.
+.PP
+KodeOps provides:
+.IP \(bu 2
+200+ AI models via OpenRouter (single API key)
+.IP \(bu 2
+Pre-integrated MCP servers (GitHub, Memory, Context7, etc.)
+.IP \(bu 2
+Hot-reloadable agents, commands, and skills
+.IP \(bu 2
+Persistent conversational memory across sessions
+.SH GLOBAL OPTIONS
+.TP
+.BR \-\-config " " \fIFILE\fR
+Config file (default: $HOME/.kdo/config.yaml)
+.TP
+.BR \-v ", " \-\-verbose
+Enable verbose output for debugging
+.TP
+.BR \-q ", " \-\-quiet
+Suppress non-essential output
+.TP
+.BR \-\-no\-color
+Disable colored output
+.TP
+.BR \-\-no\-stop
+Keep container running after command completion
+.TP
+.BR \-\-continue
+Continue the most recent OpenCode session
+.TP
+.BR \-\-container " " \fINAME\fR
+Use specified container for command execution
+.TP
+.BR \-\-session " " \fIID\fR
+Continue a specific OpenCode session by ID
+.SH COMMANDS
+.SS Container Lifecycle
+.TP
+.B install
+Pull the KodeOps container image so it is ready to run.
+.TP
+.B uninstall
+Completely remove KodeOps from the system including containers, images, and data.
+.TP
+.B start
+Start the KodeOps container in production or development mode.
+.TP
+.B stop
+Stop a running KodeOps container gracefully.
+.TP
+.B status
+Display status information for KodeOps containers.
+.TP
+.B attach
+Attach to the primary process of a running KodeOps container.
+.TP
+.B exec
+Execute a command inside the running KodeOps container.
+.TP
+.B logs
+Display logs from the KodeOps container.
+.TP
+.B clean
+Remove stopped containers and unused images to reclaim disk space.
+.SS Configuration
+.TP
+.B config
+Manage kdo configuration settings.
+.TP
+.B version
+Show version information.
+.SS MCP Server
+.TP
+.B mcp serve
+Start the Model Context Protocol server for AI assistant integration.
+.SS Operational Memory
+.TP
+.B lesson
+Manage operational lessons stored in the repository.
+.SS Shell Completion
+.TP
+.B completion
+Generate shell completion scripts for bash, zsh, fish, or powershell.
+.SH INSTALL COMMAND
+.B kdo install
+[\fIOPTIONS\fR]
+.PP
+Pull the KodeOps container image so it is ready to run.
+.TP
+.BR \-\-dev
+Install development image
+.TP
+.BR \-\-version " " \fITAG\fR
+Install specific image version tag
+.TP
+.BR \-\-force
+Pull image even if it exists locally
+.TP
+.BR \-\-quiet
+Suppress progress output
+.SH UNINSTALL COMMAND
+.B kdo uninstall
+[\fIOPTIONS\fR]
+.PP
+Remove all KodeOps artifacts including containers, images, and data directories.
+.TP
+.BR \-\-force
+Skip confirmation prompts
+.TP
+.BR \-\-dry\-run
+Show what would be removed without removing
+.TP
+.BR \-\-keep " " \fICOMPONENT\fR
+Components to keep: config, sessions, images, containers
+.SH START COMMAND
+.B kdo start
+[\fIOPTIONS\fR]
+.PP
+Start the KodeOps container in production or development mode.
+.TP
+.BR \-\-dev
+Start in development mode with hot-reloading
+.TP
+.BR \-d ", " \-\-detach
+Run container in background
+.TP
+.BR \-\-api\-key " " \fIKEY\fR
+OpenRouter API key (overrides env/config)
+.TP
+.BR \-\-workdir " " \fIPATH\fR
+Workspace directory to mount at /workspace
+.TP
+.BR \-\-name " " \fINAME\fR
+Container name
+.TP
+.BR \-\-image\-tag " " \fITAG\fR
+Container image tag to use (e.g., v0.1.0-alpha.1)
+.TP
+.BR \-\-skip\-local
+Ignore .opencode directory in workspace (use only KodeOps defaults)
+.SH STOP COMMAND
+.B kdo stop
+[\fIOPTIONS\fR]
+.PP
+Stop a running KodeOps container gracefully.
+.TP
+.BR \-f ", " \-\-force
+Force stop immediately
+.TP
+.BR \-\-timeout " " \fISECONDS\fR
+Seconds to wait before force stop
+.TP
+.BR \-\-all
+Stop all running KodeOps containers
+.TP
+.BR \-\-name " " \fINAME\fR
+Stop specific container by name
+.TP
+.BR \-\-remove ", " \-\-rm
+Remove container after stopping
+.SH STATUS COMMAND
+.B kdo status
+[\fIOPTIONS\fR]
+.PP
+Display status information for KodeOps containers.
+.TP
+.BR \-\-json
+Output status as JSON
+.TP
+.BR \-\-all
+Include stopped containers
+.TP
+.BR \-w ", " \-\-watch
+Watch status updates (refresh every 2 seconds)
+.SH ATTACH COMMAND
+.B kdo attach
+[\fIOPTIONS\fR]
+.PP
+Attach to the primary process of a running KodeOps container.
+Use Ctrl+P then Ctrl+Q to detach while leaving the container running.
+.TP
+.BR \-\-name " " \fINAME\fR
+Container name
+.SH EXEC COMMAND
+.B kdo exec
+[\fIOPTIONS\fR]
+[\fICOMMAND\fR]
+.PP
+Execute a command inside the running KodeOps container.
+If no command is specified, opens an interactive bash shell.
+.TP
+.BR \-\-workdir " " \fIPATH\fR
+Working directory inside container
+.TP
+.BR \-\-user " " \fIUSER\fR
+User to run command as
+.TP
+.BR \-\-no\-tty
+Disable TTY allocation
+.TP
+.BR \-\-name " " \fINAME\fR
+Container name
+.SH LOGS COMMAND
+.B kdo logs
+[\fIOPTIONS\fR]
+.PP
+Display logs from the KodeOps container.
+.TP
+.BR \-f ", " \-\-follow
+Follow log output
+.TP
+.BR \-\-tail " " \fINUM\fR
+Number of lines from the end of the logs
+.TP
+.BR \-\-since " " \fIDURATION\fR
+Show logs since a duration (e.g., 10m, 1h, 2d)
+.TP
+.BR \-t ", " \-\-timestamps
+Show timestamps
+.TP
+.BR \-\-name " " \fINAME\fR
+Container name
+.SH CLEAN COMMAND
+.B kdo clean
+[\fIOPTIONS\fR]
+.PP
+Remove stopped containers and unused images to reclaim disk space.
+.TP
+.BR \-\-images
+Remove unused KDO images
+.TP
+.BR \-\-all
+Remove all KDO containers and images
+.TP
+.BR \-\-force
+Skip confirmation prompts
+.TP
+.BR \-\-dry\-run
+Show what would be removed
+.SH CONFIG COMMAND
+.B kdo config
+\fISUBCOMMAND\fR
+[\fIOPTIONS\fR]
+.PP
+Manage kdo configuration settings.
+.SS Subcommands
+.TP
+.B list
+List all configuration values with their sources
+.TP
+.B get \fIKEY\fR
+Get a specific configuration value
+.TP
+.B set \fIKEY\fR \fIVALUE\fR
+Set a configuration value in the config file
+.TP
+.B unset \fIKEY\fR
+Remove a configuration key from the config file
+.TP
+.B init
+Create a default config file with commented examples
+.TP
+.B path
+Show the config file path
+.SS Configuration Keys
+.TP
+.B api\-key
+OpenRouter API key
+.TP
+.B model
+AI model to use (default: anthropic/claude-sonnet-4)
+.TP
+.B github\-token
+GitHub personal access token
+.TP
+.B tavily\-api\-key
+Tavily API key for web search
+.TP
+.B default\-mode
+Default start mode: prod or dev
+.TP
+.B image
+Container image name
+.TP
+.B image\-tag
+Container image tag
+.TP
+.B workdir
+Default workspace directory
+.TP
+.B container\-name
+Default container name
+.TP
+.B stop\-timeout
+Seconds to wait before force stop
+.SH VERSION COMMAND
+.B kdo version
+[\fIOPTIONS\fR]
+.PP
+Display kdo CLI version information.
+.TP
+.BR \-\-short
+Show only the version number
+.TP
+.BR \-\-json
+Output version info as JSON
+.TP
+.BR \-\-check
+Check for updates
+.SH MCP COMMAND
+.B kdo mcp serve
+[\fIOPTIONS\fR]
+.PP
+Start an MCP server that exposes Mage build targets and memory tools.
+The server communicates via stdio using the JSON-RPC protocol.
+.TP
+.BR \-\-worktree " " \fIPATH\fR
+Worktree path for memory tools (default: current directory)
+.TP
+.BR \-\-session\-id " " \fIID\fR
+Session ID for memory tools (default: auto-generated UUID)
+.SH LESSON COMMAND
+.B kdo lesson
+[\fISUBCOMMAND\fR]
+[\fIOPTIONS\fR]
+.PP
+Manage operational lessons stored in the repository's .kdo/lessons-learned.md file.
+.SS Subcommands
+.TP
+.B list
+List all repo lessons (default when no subcommand given)
+.TP
+.B save \fITITLE\fR
+Promote a session issue to repo lessons
+.TP
+.B add
+Add a lesson interactively
+.TP
+.B remove \fITITLE\fR
+Remove a lesson from repo lessons
+.TP
+.B check
+Validate lessons file and show statistics
+.SH COMPLETION COMMAND
+.B kdo completion
+\fISHELL\fR
+.PP
+Generate shell completion scripts.
+.SS Supported Shells
+.TP
+.B bash
+Generate bash completion script
+.TP
+.B zsh
+Generate zsh completion script
+.TP
+.B fish
+Generate fish completion script
+.TP
+.B powershell
+Generate PowerShell completion script
+.SS Installation
+.PP
+For bash:
+.RS
+.nf
+kdo completion bash > /etc/bash_completion.d/kdo
+.fi
+.RE
+.PP
+For zsh:
+.RS
+.nf
+kdo completion zsh > "${fpath[1]}/_kdo"
+.fi
+.RE
+.PP
+For fish:
+.RS
+.nf
+kdo completion fish > ~/.config/fish/completions/kdo.fish
+.fi
+.RE
+.SH ENVIRONMENT
+.TP
+.B OPENROUTER_API_KEY
+OpenRouter API key for LLM access (required)
+.TP
+.B OPENROUTER_MODEL
+AI model to use (default: anthropic/claude-sonnet-4)
+.TP
+.B GITHUB_TOKEN
+GitHub personal access token for GitHub integration
+.TP
+.B TAVILY_API_KEY
+Tavily API key for web search capabilities
+.TP
+.B KDO_IMAGE_TAG
+Container image tag to use
+.TP
+.B KDO_DEFAULT_MODE
+Default start mode (dev or prod)
+.TP
+.B KDO_SESSION_ID
+Session ID for memory persistence
+.TP
+.B KDO_VERBOSE
+Enable verbose output (set to "true" or "1")
+.TP
+.B KDO_QUIET
+Suppress non-essential output (set to "true" or "1")
+.TP
+.B KDO_NO_COLOR
+Disable colored output (set to "true" or "1")
+.SH FILES
+.TP
+.I ~/.kdo/config.yaml
+User configuration file
+.TP
+.I ~/.kdo/lessons-learned.md
+Repository lessons file (when in repo root)
+.TP
+.I ~/.local/state/kdo/sessions/
+Session data directory
+.TP
+.I .kdo/lessons-learned.md
+Project-specific lessons file
+.SH GETTING STARTED
+.SS Prerequisites
+.PP
+Before using KodeOps, ensure you have:
+.IP \(bu 2
+Docker installed and running
+.IP \(bu 2
+An OpenRouter API key (get one at https://openrouter.ai/keys)
+.IP \(bu 2
+Optionally: GitHub token for repository integration
+.SS First-Time Setup
+.PP
+.RS
+.nf
+# 1. Set your API key
+export OPENROUTER_API_KEY="sk-or-v1-xxxxx"
+
+# 2. Install the KodeOps container (~2GB download)
+kdo install
+
+# 3. Navigate to your project
+cd /path/to/your/project
+
+# 4. Start KodeOps
+kdo start
+.fi
+.RE
+.PP
+You'll enter the OpenCode TUI (Terminal User Interface). Type your requests
+or use slash commands to interact with the AI.
+.SS Basic TUI Navigation
+.TP
+.B Enter
+Submit your message
+.TP
+.B Ctrl+C
+Cancel current operation
+.TP
+.B Ctrl+D
+Exit session
+.TP
+.B /
+Start a slash command
+.TP
+.B @
+Invoke a specific agent
+.TP
+.B Tab
+Autocomplete commands
+.TP
+.B Up/Down
+Navigate command history
+.SS Getting Help Inside TUI
+.PP
+.RS
+.nf
+/help                    # List all commands
+/help sdlc/prfaq         # Help on specific command
+/agents                  # List available agents
+.fi
+.RE
+.SH SPEC-DRIVEN DEVELOPMENT
+.PP
+KodeOps provides a structured workflow for implementing features using
+specifications. This ensures requirements are captured, designs are documented,
+and implementations are traceable.
+.SS The Workflow
+.PP
+The spec-driven workflow consists of five phases:
+.PP
+.RS
+.nf
+/dev/spec "<description>"   # 1. Capture requirements
+/dev/design <feature>       # 2. Create technical design
+/dev/tasks <feature>        # 3. Break into tasks
+/dev/implement-all <feature> # 4. Implement all tasks
+/dev/review <feature>       # 5. Review implementation
+.fi
+.RE
+.SS Phase 1: Requirements (/dev/spec)
+.PP
+Capture and document requirements by describing the feature you want to build:
+.PP
+.RS
+.nf
+/dev/spec "Add user authentication with email/password login and JWT tokens"
+.fi
+.RE
+.PP
+This creates \fBspecs/user-authentication/requirements.md\fR containing:
+.IP \(bu 2
+Introduction with context
+.IP \(bu 2
+Glossary of domain terms
+.IP \(bu 2
+User stories with EARS acceptance criteria
+.PP
+The requirements analyst agent analyzes your codebase and generates
+comprehensive requirements based on your feature description.
+.SS Phase 2: Technical Design (/dev/design)
+.PP
+Create a technical design based on the requirements:
+.PP
+.RS
+.nf
+/dev/design user-authentication
+.fi
+.RE
+.PP
+This creates \fBspecs/user-authentication/design.md\fR containing:
+.IP \(bu 2
+Architecture overview and design principles
+.IP \(bu 2
+Component interfaces with code definitions
+.IP \(bu 2
+Data models and type definitions
+.IP \(bu 2
+Correctness properties (invariants that must hold)
+.IP \(bu 2
+Error handling strategy
+.IP \(bu 2
+Testing strategy
+.PP
+The software architect agent ensures the design follows existing patterns
+in your codebase.
+.SS Phase 3: Task Breakdown (/dev/tasks)
+.PP
+Break the design into discrete, actionable tasks:
+.PP
+.RS
+.nf
+/dev/tasks user-authentication
+.fi
+.RE
+.PP
+This creates \fBspecs/user-authentication/tasks.md\fR containing:
+.IP \(bu 2
+Hierarchical task list with checkbox tracking
+.IP \(bu 2
+Requirement traceability on every task
+.IP \(bu 2
+Property test tasks referencing design properties
+.IP \(bu 2
+Checkpoint tasks for validation
+.PP
+Tasks are organized by architectural layer (infrastructure \(-> domain \(->
+application \(-> interface) to ensure proper dependency ordering.
+.SS Phase 4: Implementation (/dev/implement-all)
+.PP
+Implement all pending tasks automatically:
+.PP
+.RS
+.nf
+/dev/implement-all user-authentication
+.fi
+.RE
+.PP
+The implementer agent:
+.IP \(bu 2
+Processes tasks in dependency order
+.IP \(bu 2
+Creates files and writes code
+.IP \(bu 2
+Runs tests after each task
+.IP \(bu 2
+Updates task status in tasks.md
+.IP \(bu 2
+Pauses at checkpoints for verification
+.PP
+You can also implement individual tasks:
+.PP
+.RS
+.nf
+/dev/implement 1.1 user-authentication
+/dev/implement 2.3 user-authentication
+.fi
+.RE
+.SS Phase 5: Review (/dev/review)
+.PP
+Review the implementation against specifications:
+.PP
+.RS
+.nf
+/dev/review user-authentication
+.fi
+.RE
+.PP
+The reviewer agent checks:
+.IP \(bu 2
+All requirements are satisfied
+.IP \(bu 2
+Design was followed correctly
+.IP \(bu 2
+Code quality and patterns
+.IP \(bu 2
+Test coverage
+.SS Checking Status
+.PP
+View implementation progress at any time:
+.PP
+.RS
+.nf
+/dev/status user-authentication
+.fi
+.RE
+.SS Full Feature Workflow
+.PP
+For a complete feature workflow in one command:
+.PP
+.RS
+.nf
+/dev/feature user-authentication
+.fi
+.RE
+.PP
+This runs spec \(-> design \(-> tasks \(-> implement-all \(-> review sequentially.
+.SS Output Structure
+.PP
+After running the workflow, your specs directory contains:
+.PP
+.RS
+.nf
+specs/
+\(bu user-authentication/
+  \(bu requirements.md    # From /dev/spec
+  \(bu design.md          # From /dev/design
+  \(bu tasks.md           # From /dev/tasks
+.fi
+.RE
+.SS Tips for Effective Use
+.IP \(bu 2
+Use kebab-case for feature names (user-authentication, not "User Authentication")
+.IP \(bu 2
+Review requirements.md before running /dev/design
+.IP \(bu 2
+Review design.md before running /dev/tasks
+.IP \(bu 2
+Use /dev/status to track progress during implementation
+.IP \(bu 2
+At checkpoints, verify tests pass before continuing
+.IP \(bu 2
+Use /dev/implement for individual tasks if you need more control
+.SH EXAMPLES
+.SS Quick Start
+.PP
+Install and start KodeOps:
+.RS
+.nf
+export OPENROUTER_API_KEY="sk-or-v1-xxxxx"
+kdo install
+kdo start
+.fi
+.RE
+.SS Development Mode
+.PP
+Start in development mode with hot-reloading:
+.RS
+.nf
+kdo start --dev
+.fi
+.RE
+.SS Background Mode
+.PP
+Run container in background and attach later:
+.RS
+.nf
+kdo start --detach
+kdo attach
+.fi
+.RE
+.SS Execute Commands
+.PP
+Run commands inside the container:
+.RS
+.nf
+kdo exec ls -la /workspace
+kdo exec bash
+.fi
+.RE
+.SS View Logs
+.PP
+Follow container logs:
+.RS
+.nf
+kdo logs -f
+kdo logs --tail 100 --since 10m
+.fi
+.RE
+.SS Cleanup
+.PP
+Clean up resources:
+.RS
+.nf
+kdo stop
+kdo clean --images
+kdo uninstall
+.fi
+.RE
+.SS Configuration
+.PP
+Initialize and manage configuration:
+.RS
+.nf
+kdo config init
+kdo config set default-mode dev
+kdo config list
+.fi
+.RE
+.SS Operational Lessons
+.PP
+Manage team knowledge:
+.RS
+.nf
+kdo lesson list
+kdo lesson add
+kdo lesson check
+.fi
+.RE
+.SS Spec-Driven Development
+.PP
+Implement a feature using the full spec workflow:
+.RS
+.nf
+# Start KodeOps
+kdo start
+
+# Inside TUI - run the full workflow
+/dev/spec "Add user authentication with JWT tokens"
+/dev/design user-authentication
+/dev/tasks user-authentication
+/dev/implement-all user-authentication
+/dev/review user-authentication
+
+# Or use the shortcut for all phases
+/dev/feature "Add user authentication with JWT tokens"
+
+# Check progress at any time
+/dev/status user-authentication
+.fi
+.RE
+.SH EXIT STATUS
+.TP
+.B 0
+Success
+.TP
+.B 1
+General error (build failed, test failed, etc.)
+.TP
+.B 2
+Usage error (invalid arguments, missing required values)
+.SH REQUIREMENTS
+.TP
+.B Docker
+Docker must be installed and running. KodeOps runs entirely within a Docker container.
+.TP
+.B OpenRouter API Key
+An OpenRouter API key is required for LLM access. Get one at https://openrouter.ai/
+.SH BUGS
+Report bugs at https://github.com/actualyze-ai/kdo/issues
+.SH AUTHOR
+Actualyze AI <david@actualyze.ai>
+.SH SEE ALSO
+.BR docker (1),
+.BR docker-compose (1)
+.PP
+Full documentation: https://github.com/actualyze-ai/kdo
+.SH COPYRIGHT
+Copyright \(co 2024-2026 Actualyze AI. Licensed under Apache License 2.0.

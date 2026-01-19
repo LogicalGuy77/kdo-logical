@@ -1,6 +1,6 @@
 ---
 description: Generate a requirements specification for a new feature
-agent: requirements
+agent: requirements-analyst
 subtask: true
 ---
 
