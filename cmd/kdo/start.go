@@ -191,39 +191,61 @@ func init() {
 }
 
 func buildStartMounts(devMode, skipLocal bool, repoRoot, workdir, homeDir string) []docker.MountConfig {
-	// Ensure ~/.kdo directory exists before mounting
-	kdoDir := filepath.Join(homeDir, ".kdo")
-	if err := os.MkdirAll(kdoDir, 0o755); err != nil {
-		// Log warning but continue - mount will fail with clearer error if needed
-		printWarning(fmt.Sprintf("Failed to create %s: %v", kdoDir, err))
-	}
+	kdoDir := ensureKdoDir(homeDir)
 
 	mounts := []docker.MountConfig{
 		{Source: workdir, Target: "/workspace", ReadOnly: false},
 		{Source: kdoDir, Target: "/root/.kdo", ReadOnly: false},
 	}
 
+	mounts = appendGitConfigMount(mounts, homeDir)
+
 	if devMode {
+		mounts = appendDevMounts(mounts, repoRoot, homeDir)
+	}
+
+	if skipLocal {
+		mounts = appendSkipLocalMount(mounts, workdir)
+	}
+
+	return mounts
+}
+
+func ensureKdoDir(homeDir string) string {
+	kdoDir := filepath.Join(homeDir, ".kdo")
+	if err := os.MkdirAll(kdoDir, 0o755); err != nil {
+		printWarning(fmt.Sprintf("Failed to create %s: %v", kdoDir, err))
+	}
+	return kdoDir
+}
+
+func appendGitConfigMount(mounts []docker.MountConfig, homeDir string) []docker.MountConfig {
+	gitConfig := filepath.Join(homeDir, ".gitconfig")
+	if _, err := os.Stat(gitConfig); err == nil {
 		mounts = append(mounts,
-			docker.MountConfig{Source: filepath.Join(repoRoot, "defaults"), Target: "/root/.opencode", ReadOnly: false},
-			docker.MountConfig{Source: filepath.Join(repoRoot, "cmd"), Target: "/app/cmd", ReadOnly: false},
-			docker.MountConfig{Source: filepath.Join(repoRoot, "internal"), Target: "/app/internal", ReadOnly: false},
-			docker.MountConfig{Source: filepath.Join(repoRoot, "go.mod"), Target: "/app/go.mod", ReadOnly: false},
-			docker.MountConfig{Source: filepath.Join(repoRoot, "go.sum"), Target: "/app/go.sum", ReadOnly: false},
-			docker.MountConfig{Source: filepath.Join(homeDir, ".ssh"), Target: "/root/.ssh", ReadOnly: true},
+			docker.MountConfig{Source: gitConfig, Target: "/root/.gitconfig", ReadOnly: true},
 		)
 	}
+	return mounts
+}
 
-	// If --skip-local is set, mount tmpfs over .opencode to hide workspace config
-	// This MUST come LAST to ensure it shadows the workspace bind mount's subdirectory
-	if skipLocal {
-		workspaceOpencode := filepath.Join(workdir, ".opencode")
-		if _, err := os.Stat(workspaceOpencode); err == nil {
-			mounts = append(mounts,
-				docker.MountConfig{Source: "", Target: "/workspace/.opencode", ReadOnly: false, TmpFS: true},
-			)
-		}
+func appendDevMounts(mounts []docker.MountConfig, repoRoot, homeDir string) []docker.MountConfig {
+	return append(mounts,
+		docker.MountConfig{Source: filepath.Join(repoRoot, "defaults"), Target: "/root/.opencode", ReadOnly: false},
+		docker.MountConfig{Source: filepath.Join(repoRoot, "cmd"), Target: "/app/cmd", ReadOnly: false},
+		docker.MountConfig{Source: filepath.Join(repoRoot, "internal"), Target: "/app/internal", ReadOnly: false},
+		docker.MountConfig{Source: filepath.Join(repoRoot, "go.mod"), Target: "/app/go.mod", ReadOnly: false},
+		docker.MountConfig{Source: filepath.Join(repoRoot, "go.sum"), Target: "/app/go.sum", ReadOnly: false},
+		docker.MountConfig{Source: filepath.Join(homeDir, ".ssh"), Target: "/root/.ssh", ReadOnly: true},
+	)
+}
+
+func appendSkipLocalMount(mounts []docker.MountConfig, workdir string) []docker.MountConfig {
+	workspaceOpencode := filepath.Join(workdir, ".opencode")
+	if _, err := os.Stat(workspaceOpencode); err == nil {
+		mounts = append(mounts,
+			docker.MountConfig{Source: "", Target: "/workspace/.opencode", ReadOnly: false, TmpFS: true},
+		)
 	}
-
 	return mounts
 }
