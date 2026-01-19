@@ -1,0 +1,178 @@
+name: ✨ Feature Request
+description: Propose a new feature or capability for KodeOps
+title: "[Feature]: "
+labels: ["feature", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Feature Request Template
+        Use this template to propose new features that solve specific customer problems.
+
+  - type: textarea
+    id: customer_problem
+    attributes:
+      label: Customer Problem Statement
+      description: What customer problem does this solve?
+      placeholder: "Describe the specific pain point or unmet need customers face"
+    validations:
+      required: true
+
+  - type: textarea
+    id: target_customers
+    attributes:
+      label: Who experiences this problem?
+      description: Target customer segment and personas
+      placeholder: "Engineering teams, OSS maintainers, individual developers, etc."
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_workarounds
+    attributes:
+      label: Current Workarounds
+      description: How do customers work around this today?
+      placeholder: "Describe current alternatives and their limitations"
+
+  - type: textarea
+    id: proposed_solution
+    attributes:
+      label: Proposed Solution
+      description: Clear, concise description of what you're proposing
+      placeholder: "Describe the feature and how customers will interact with it"
+    validations:
+      required: true
+
+  - type: textarea
+    id: key_capabilities
+    attributes:
+      label: Key Capabilities
+      description: 3-5 core capabilities this feature must deliver
+      placeholder: |
+        - Capability 1: Description
+        - Capability 2: Description
+        - Capability 3: Description
+    validations:
+      required: true
+
+  - type: textarea
+    id: customer_benefits
+    attributes:
+      label: Customer Impact & Benefits
+      description: Primary and supporting benefits for customers
+      placeholder: |
+        **Primary Benefit:** Main value delivered to customers
+        
+        **Supporting Benefits:**
+        - Benefit 1 with specific impact
+        - Benefit 2 with specific impact
+        - Benefit 3 with specific impact
+    validations:
+      required: true
+
+  - type: textarea
+    id: success_metrics
+    attributes:
+      label: Success Metrics
+      description: How we'll measure success of this feature
+      placeholder: |
+        - Customer satisfaction metric
+        - Usage/adoption metric
+        - Business impact metric
+
+  - type: dropdown
+    id: effort_estimate
+    attributes:
+      label: Effort Estimate
+      description: T-shirt size estimate for implementation
+      options:
+        - "S (Small - 1-2 weeks)"
+        - "M (Medium - 3-4 weeks)"
+        - "L (Large - 1-2 months)"
+        - "XL (Extra Large - 2+ months)"
+        - "Unknown"
+      default: 4
+
+  - type: textarea
+    id: technical_approach
+    attributes:
+      label: Technical Approach
+      description: High-level technical overview and key integrations
+      placeholder: |
+        **High-Level Architecture:** Brief technical overview
+        **Key Integrations:** Systems this must work with
+        **Scalability Considerations:** Performance and scale requirements
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies & Risks
+      description: What must be built first and potential risks
+      placeholder: |
+        **Dependencies:**
+        - What must be built or available first
+        
+        **Risks:**
+        - Technical or business risks to consider
+
+  - type: textarea
+    id: customer_validation
+    attributes:
+      label: Customer Validation
+      description: Evidence of customer demand and validation plan
+      placeholder: |
+        **Research Conducted:** Customer interviews, surveys, data analysis
+        **Evidence of Demand:** Specific customer requests, usage data
+        **Validation Plan:** How will we test this with customers?
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Other approaches considered and why this is preferred
+      placeholder: |
+        **Option 1:** Alternative approach and why it's less optimal
+        **Option 2:** Another alternative and its trade-offs
+        **Do Nothing:** Cost of not solving this problem
+
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: KodeOps Pillar
+      description: Which pillar does this feature belong to?
+      options:
+        - "Pillar 1: SDLC Automation (Ideation → Backlog)"
+        - "Pillar 2: Development Workflow Automation"
+        - "Pillar 3: Business Intelligence & Reporting"
+        - "Cross-Pillar"
+      default: 0
+
+  - type: input
+    id: related_epic
+    attributes:
+      label: Related Epic
+      description: Link to parent epic (if applicable)
+      placeholder: "#123 - Epic Name"
+
+  - type: input
+    id: milestone
+    attributes:
+      label: Target Milestone
+      description: Target milestone for delivery
+      placeholder: "v1.0.0, Q1 2025, etc."
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Feature Request Checklist
+      options:
+        - label: Customer problem clearly defined with specific pain points
+          required: true
+        - label: Proposed solution addresses the customer problem
+          required: true
+        - label: Success metrics identified for measuring feature impact
+          required: true
+        - label: Effort estimate provided based on technical complexity
+          required: true

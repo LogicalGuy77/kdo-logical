@@ -1,0 +1,7 @@
+# This file preserves the common directory in Git.
+# Shared utilities will be implemented here.
+#
+# Planned utilities:
+# - config.go: Configuration loading and validation
+# - errors.go: Common error types
+# - logging.go: Structured logging utilities

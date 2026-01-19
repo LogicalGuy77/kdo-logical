@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Community Discussion
+    url: https://github.com/actualyze-ai/kdo/discussions
+    about: Ask questions, share ideas, and discuss KodeOps with the community
+  - name: 📚 Documentation
+    url: https://docs.kodeops.dev
+    about: Check our comprehensive documentation for guides and API references
+  - name: 🔒 Security Issues
+    url: https://github.com/actualyze-ai/kdo/security/advisories/new
+    about: Report security vulnerabilities privately through GitHub Security Advisories
+  - name: 📧 Support
+    url: mailto:davidlapsleyio@gmail.com
+    about: Contact our support team for help with KodeOps

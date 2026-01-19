@@ -1,0 +1,293 @@
+name: 👤 Customer Persona
+description: Create or update a customer persona profile
+title: "[Persona]: "
+labels: ["persona", "customer-research", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Customer Persona Template
+        Use this template to define detailed customer personas based on research and data.
+
+  - type: input
+    id: persona_name
+    attributes:
+      label: Persona Name
+      description: Name for this persona
+      placeholder: "Alex Chen - Engineering Product Owner"
+    validations:
+      required: true
+
+  - type: input
+    id: role_title
+    attributes:
+      label: Role/Job Title
+      description: Primary job title and function
+      placeholder: "Senior Software Engineer / Product Owner"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: company_size
+    attributes:
+      label: Company Size
+      description: Typical company size for this persona
+      options:
+        - "Startup (1-10 employees)"
+        - "Small Business (11-50 employees)"
+        - "Medium Business (51-200 employees)"
+        - "Large Enterprise (200+ employees)"
+        - "Varies"
+      default: 1
+
+  - type: input
+    id: industry
+    attributes:
+      label: Industry Vertical
+      description: Primary industry or sector
+      placeholder: "Technology, SaaS, Fintech, etc."
+
+  - type: dropdown
+    id: experience_level
+    attributes:
+      label: Experience Level
+      description: Professional experience level
+      options:
+        - "Beginner (0-2 years)"
+        - "Intermediate (3-7 years)"
+        - "Expert (8+ years)"
+      default: 1
+
+  - type: dropdown
+    id: team_size
+    attributes:
+      label: Team Size
+      description: Size of team they work with
+      options:
+        - "Individual contributor"
+        - "Small team (2-5 people)"
+        - "Medium team (6-15 people)"
+        - "Large team (16+ people)"
+      default: 1
+
+  - type: dropdown
+    id: budget_authority
+    attributes:
+      label: Budget Authority
+      description: Level of budget decision-making authority
+      options:
+        - "None - No budget authority"
+        - "Limited - Can influence decisions"
+        - "Moderate - Can approve small purchases"
+        - "Full - Can make major budget decisions"
+      default: 1
+
+  - type: textarea
+    id: primary_responsibilities
+    attributes:
+      label: Primary Responsibilities
+      description: Key responsibilities in their role
+      placeholder: |
+        - Responsibility 1: Description
+        - Responsibility 2: Description
+        - Responsibility 3: Description
+    validations:
+      required: true
+
+  - type: textarea
+    id: daily_workflow
+    attributes:
+      label: Daily Workflow
+      description: Typical tasks and activities
+      placeholder: |
+        - Daily task 1: Description
+        - Daily task 2: Description
+        - Daily task 3: Description
+    validations:
+      required: true
+
+  - type: textarea
+    id: current_tools
+    attributes:
+      label: Tools Currently Used
+      description: Tools and systems they use regularly
+      placeholder: |
+        - Tool 1: Purpose and usage
+        - Tool 2: Purpose and usage
+        - Tool 3: Purpose and usage
+    validations:
+      required: true
+
+  - type: textarea
+    id: jobs_to_be_done
+    attributes:
+      label: Jobs to Be Done
+      description: What they're trying to accomplish
+      placeholder: |
+        1. **Primary Job:** Description of what they're trying to accomplish
+        2. **Secondary Job:** Description of supporting task
+        3. **Tertiary Job:** Description of related need
+    validations:
+      required: true
+
+  - type: textarea
+    id: pain_points
+    attributes:
+      label: Pain Points
+      description: Current frustrations and challenges
+      placeholder: |
+        - **Pain Point 1:** Specific frustration or blocker
+        - **Pain Point 2:** Efficiency or cost issue
+        - **Pain Point 3:** Skill or knowledge gap
+    validations:
+      required: true
+
+  - type: textarea
+    id: success_metrics
+    attributes:
+      label: Success Metrics
+      description: How they measure success in their role
+      placeholder: |
+        - Metric 1: Target/Goal
+        - Metric 2: Target/Goal
+        - Metric 3: Target/Goal
+    validations:
+      required: true
+
+  - type: textarea
+    id: customer_journey
+    attributes:
+      label: Customer Journey
+      description: How they discover, evaluate, and adopt solutions
+      placeholder: |
+        **Awareness Stage:**
+        **Trigger:** What causes them to look for a solution
+        **Research Behavior:** How they discover options
+        **Information Sources:** Where they go for information
+        
+        **Evaluation Stage:**
+        **Decision Criteria:** What factors matter most
+        **Evaluation Process:** How they compare options
+        **Key Stakeholders:** Who influences the decision
+        
+        **Adoption Stage:**
+        **Onboarding Needs:** What they need to get started
+        **Success Factors:** What makes them successful
+        **Expansion Opportunities:** How usage grows
+    validations:
+      required: true
+
+  - type: textarea
+    id: value_proposition
+    attributes:
+      label: Value Proposition
+      description: Primary and supporting benefits for this persona
+      placeholder: |
+        **Primary Benefit:** Main value delivered
+        **Supporting Benefits:**
+        - Benefit 1: Specific impact
+        - Benefit 2: Specific impact
+        - Benefit 3: Specific impact
+    validations:
+      required: true
+
+  - type: textarea
+    id: key_messages
+    attributes:
+      label: Key Messages
+      description: Messages that resonate with this persona
+      placeholder: |
+        - **Headline:** Primary message that resonates
+        - **Supporting Points:**
+          - Point 1: Specific message
+          - Point 2: Specific message
+          - Point 3: Specific message
+    validations:
+      required: true
+
+  - type: textarea
+    id: proof_points
+    attributes:
+      label: Proof Points
+      description: Evidence that validates our value proposition
+      placeholder: |
+        - Specific metric or outcome
+        - Customer testimonial theme
+        - Competitive advantage
+    validations:
+      required: true
+
+  - type: textarea
+    id: product_requirements
+    attributes:
+      label: Product Requirements
+      description: Features and capabilities this persona needs
+      placeholder: |
+        **Must-Have Features:**
+        1. Feature 1 - Why it's critical
+        2. Feature 2 - Why it's critical
+        3. Feature 3 - Why it's critical
+        
+        **Nice-to-Have Features:**
+        - Feature A - Added value
+        - Feature B - Added value
+        - Feature C - Added value
+        
+        **Integration Requirements:**
+        - System 1 - Integration need
+        - System 2 - Integration need
+    validations:
+      required: true
+
+  - type: textarea
+    id: quotes_insights
+    attributes:
+      label: Quotes & Insights
+      description: Direct quotes from research or customer interviews
+      placeholder: |
+        > "[Direct quote expressing their main frustration]"
+        
+        > "[Quote about what success looks like]"
+        
+        > "[Quote about decision-making process]"
+
+  - type: dropdown
+    id: pillar_focus
+    attributes:
+      label: Primary KodeOps Pillar Focus
+      description: Which pillar is most relevant to this persona?
+      options:
+        - "Pillar 1: SDLC Automation (Ideation → Backlog)"
+        - "Pillar 2: Development Workflow Automation"
+        - "Pillar 3: Business Intelligence & Reporting"
+        - "All Pillars"
+      default: 0
+
+  - type: textarea
+    id: research_sources
+    attributes:
+      label: Research Sources
+      description: Sources of information for this persona
+      placeholder: |
+        - Customer interviews: Number and details
+        - Surveys: Response count and key findings
+        - Usage data: Analytics and behavioral insights
+        - Market research: External studies and reports
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Persona Checklist
+      options:
+        - label: Based on real customer research and data
+          required: true
+        - label: Pain points clearly identified and validated
+          required: true
+        - label: Jobs to be done defined with specific outcomes
+          required: true
+        - label: Customer journey mapped from awareness to adoption
+          required: true
+        - label: Product requirements aligned with persona needs
+          required: true

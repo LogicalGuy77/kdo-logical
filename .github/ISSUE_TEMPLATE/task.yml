@@ -1,0 +1,202 @@
+name: ⚡ Task
+description: Create a specific implementation task or technical work item
+title: "[Task]: "
+labels: ["task", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Task Template
+        Use this template for specific implementation tasks, technical work items, or development activities.
+
+  - type: textarea
+    id: task_description
+    attributes:
+      label: Task Description
+      description: Clear description of what needs to be done
+      placeholder: "Implement GitHub API integration for issue creation"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: task_type
+    attributes:
+      label: Task Type
+      description: Category of work this task represents
+      options:
+        - "Feature Implementation"
+        - "Bug Fix"
+        - "Technical Debt"
+        - "Documentation"
+        - "Testing"
+        - "Infrastructure"
+        - "Research/Investigation"
+        - "Refactoring"
+      default: 0
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Task priority level
+      options:
+        - "P0 (Critical - Blocking)"
+        - "P1 (High - Important)"
+        - "P2 (Medium - Normal)"
+        - "P3 (Low - Nice to have)"
+      default: 2
+
+  - type: dropdown
+    id: effort_estimate
+    attributes:
+      label: Effort Estimate
+      description: Estimated effort to complete this task
+      options:
+        - "XS (< 1 day)"
+        - "S (1-2 days)"
+        - "M (3-5 days)"
+        - "L (1-2 weeks)"
+        - "XL (2+ weeks)"
+        - "Unknown"
+      default: 2
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Specific criteria that must be met for this task to be complete
+      placeholder: |
+        - [ ] Specific outcome 1
+        - [ ] Specific outcome 2
+        - [ ] Specific outcome 3
+        - [ ] Tests written and passing
+        - [ ] Documentation updated
+    validations:
+      required: true
+
+  - type: textarea
+    id: technical_approach
+    attributes:
+      label: Technical Approach
+      description: High-level approach or implementation details
+      placeholder: |
+        **Implementation Plan:**
+        - Step 1: Description
+        - Step 2: Description
+        - Step 3: Description
+        
+        **Technical Considerations:**
+        - Key technical decisions
+        - Architecture or design patterns
+        - Performance considerations
+
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: Other tasks, features, or external dependencies
+      placeholder: |
+        **Blocked By:**
+        - Task/Issue #123: Description
+        - External dependency: Description
+        
+        **Blocks:**
+        - Task/Issue #456: Description
+
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: KodeOps Pillar
+      description: Which pillar does this task belong to?
+      options:
+        - "Pillar 1: SDLC Automation (Ideation → Backlog)"
+        - "Pillar 2: Development Workflow Automation"
+        - "Pillar 3: Business Intelligence & Reporting"
+        - "Cross-Pillar/Infrastructure"
+        - "Documentation/Process"
+      default: 3
+
+  - type: input
+    id: related_epic
+    attributes:
+      label: Related Epic
+      description: Link to parent epic (if applicable)
+      placeholder: "#123 - Epic Name"
+
+  - type: input
+    id: related_feature
+    attributes:
+      label: Related Feature
+      description: Link to parent feature (if applicable)
+      placeholder: "#456 - Feature Name"
+
+  - type: input
+    id: related_use_case
+    attributes:
+      label: Related Use Case
+      description: Link to related use case (if applicable)
+      placeholder: "#789 - UC-SDLC-001"
+
+  - type: textarea
+    id: testing_requirements
+    attributes:
+      label: Testing Requirements
+      description: Specific testing needs for this task
+      placeholder: |
+        **Unit Tests:**
+        - Test scenarios to cover
+        
+        **Integration Tests:**
+        - Integration points to test
+        
+        **Manual Testing:**
+        - Manual test cases or scenarios
+
+  - type: textarea
+    id: documentation_requirements
+    attributes:
+      label: Documentation Requirements
+      description: Documentation that needs to be created or updated
+      placeholder: |
+        - API documentation updates
+        - User guide sections
+        - Technical documentation
+        - Code comments and inline docs
+
+  - type: textarea
+    id: risks_considerations
+    attributes:
+      label: Risks & Considerations
+      description: Potential risks or important considerations
+      placeholder: |
+        **Technical Risks:**
+        - Risk 1: Description and mitigation
+        - Risk 2: Description and mitigation
+        
+        **Business Considerations:**
+        - Customer impact considerations
+        - Performance implications
+        - Security considerations
+
+  - type: input
+    id: target_milestone
+    attributes:
+      label: Target Milestone
+      description: Target milestone or release
+      placeholder: "v1.0.0, Sprint 5, Q1 2025"
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Task Checklist
+      options:
+        - label: Task description is clear and specific
+          required: true
+        - label: Acceptance criteria are measurable and testable
+          required: true
+        - label: Dependencies identified and documented
+          required: true
+        - label: Testing requirements specified
+          required: true

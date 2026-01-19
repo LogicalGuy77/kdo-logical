@@ -1,0 +1,7 @@
+# Test /dev/tasks command generates task breakdown
+# Note: File creation happens in /workspace (mounted repo), not $WORK
+# Task breakdown can involve extensive analysis
+
+timeout 15m
+opencode run '/dev/tasks hello-world'
+stdout '[Tt]ask'

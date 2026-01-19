@@ -1,0 +1,243 @@
+name: 📝 Use Case
+description: Define a specific user story with acceptance criteria and success metrics
+title: "[UC-XXX-###]: "
+labels: ["use-case", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Use Case Template
+        Use this template to define specific user stories with clear acceptance criteria.
+
+  - type: input
+    id: use_case_id
+    attributes:
+      label: Use Case ID
+      description: Unique identifier (e.g., UC-SDLC-001, UC-DEV-002, UC-BI-003)
+      placeholder: "UC-SDLC-001"
+    validations:
+      required: true
+
+  - type: textarea
+    id: user_story
+    attributes:
+      label: User Story Statement
+      description: Complete user story in standard format
+      placeholder: 'As a **[Primary Actor/Persona]**, I want to **[Specific Goal/Capability]** so that **[Clear Benefit/Value]**.'
+    validations:
+      required: true
+
+  - type: input
+    id: primary_actor
+    attributes:
+      label: Primary Actor
+      description: Specific customer persona or role
+      placeholder: "Engineering Team Lead, OSS Maintainer, Product Owner"
+    validations:
+      required: true
+
+  - type: textarea
+    id: customer_goal
+    attributes:
+      label: Customer Goal
+      description: What the customer is trying to accomplish
+      placeholder: "Transform a rough idea into a structured PRFAQ document"
+    validations:
+      required: true
+
+  - type: textarea
+    id: business_value
+    attributes:
+      label: Business Value
+      description: Why this matters to the customer and business
+      placeholder: "Reduces planning time from weeks to minutes, improves requirement quality"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: Usage Frequency
+      description: How often this use case occurs
+      options:
+        - "Daily"
+        - "Weekly"
+        - "Monthly"
+        - "Quarterly"
+        - "Ad-hoc"
+      default: 2
+
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      description: Business priority level
+      options:
+        - "P0 (Critical - Must Have)"
+        - "P1 (High - Should Have)"
+        - "P2 (Medium - Could Have)"
+        - "P3 (Low - Won't Have This Release)"
+      default: 1
+
+  - type: textarea
+    id: customer_problem
+    attributes:
+      label: Customer Problem
+      description: Current friction or pain the customer faces
+      placeholder: |
+        **Current Experience:** What friction or pain does the customer face today?
+        **Desired Experience:** What would success look like for the customer?
+        **Business Impact:** How does solving this create value?
+    validations:
+      required: true
+
+  - type: textarea
+    id: preconditions
+    attributes:
+      label: Preconditions
+      description: What must be true before this use case can execute
+      placeholder: |
+        **Customer State:**
+        - Required customer knowledge or setup
+        - Customer authentication/permissions
+        
+        **System State:**
+        - Required system configuration
+        - Available dependencies
+    validations:
+      required: true
+
+  - type: textarea
+    id: success_scenario
+    attributes:
+      label: Success Scenario (Happy Path)
+      description: Step-by-step flow of the successful use case
+      placeholder: |
+        1. **Customer Action:** What the customer does to start
+        2. **System Response:** How the system responds
+        3. **Customer Action:** Next customer step
+        4. **System Response:** System behavior
+        5. **Outcome:** Final result delivered to customer
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternative_scenarios
+    attributes:
+      label: Alternative Scenarios
+      description: Alternative paths and error cases
+      placeholder: |
+        **Scenario A: [Alternative Path Name]**
+        - **Trigger:** What causes this alternative
+        - **Flow:** Key steps that differ from happy path
+        - **Outcome:** How this resolves
+        
+        **Scenario B: [Error/Exception Case]**
+        - **Trigger:** What goes wrong
+        - **System Behavior:** How system handles the error
+        - **Customer Experience:** What customer sees/does
+
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Specific, measurable criteria for completion
+      placeholder: |
+        - [ ] **Customer Outcome:** Specific result customer achieves
+        - [ ] **Performance:** Speed, reliability, or quality threshold
+        - [ ] **Usability:** Ease of use or learning requirement
+        - [ ] **Business Impact:** Measurable business benefit
+    validations:
+      required: true
+
+  - type: textarea
+    id: success_metrics
+    attributes:
+      label: Success Metrics
+      description: How we'll measure success of this use case
+      placeholder: |
+        **Customer Metrics:**
+        - Customer satisfaction measurement
+        - Usage or completion rate targets
+        
+        **Business Metrics:**
+        - Revenue, cost, or efficiency impact
+        - Competitive or market advantage
+        
+        **Operational Metrics:**
+        - System performance or reliability measures
+    validations:
+      required: true
+
+  - type: textarea
+    id: nonfunctional_requirements
+    attributes:
+      label: Non-Functional Requirements
+      description: Performance, security, and usability requirements
+      placeholder: |
+        **Performance:** Response time, throughput, capacity requirements
+        **Reliability:** Availability, error rate, recovery requirements
+        **Security:** Authentication, authorization, data protection needs
+        **Usability:** Accessibility, learnability, user experience standards
+
+  - type: textarea
+    id: dependencies_assumptions
+    attributes:
+      label: Dependencies & Assumptions
+      description: External dependencies and key assumptions
+      placeholder: |
+        **External Dependencies:**
+        - Third-party services or integrations required
+        - Other teams or systems this depends on
+        
+        **Key Assumptions:**
+        - Customer behavior or capability assumptions
+        - Technical or business environment assumptions
+
+  - type: textarea
+    id: risks_mitigations
+    attributes:
+      label: Risks & Mitigations
+      description: Potential issues and how to address them
+      placeholder: |
+        **Risk 1:** Description of potential issue
+        *Impact:* Effect on customer or business
+        *Mitigation:* How we'll prevent or handle this
+        
+        **Risk 2:** Another potential issue
+        *Impact:* Effect on customer or business
+        *Mitigation:* Prevention or handling strategy
+
+  - type: input
+    id: related_epic
+    attributes:
+      label: Related Epic
+      description: Link to parent epic
+      placeholder: "#123 - Epic Name"
+
+  - type: textarea
+    id: related_features
+    attributes:
+      label: Related Features
+      description: Features that implement this use case
+      placeholder: |
+        - Feature 1: Description
+        - Feature 2: Description
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Use Case Checklist
+      options:
+        - label: User story clearly states actor, goal, and benefit
+          required: true
+        - label: Success scenario provides step-by-step customer flow
+          required: true
+        - label: Acceptance criteria are specific and measurable
+          required: true
+        - label: Success metrics defined for customer and business impact
+          required: true
+        - label: Dependencies and assumptions clearly identified
+          required: true

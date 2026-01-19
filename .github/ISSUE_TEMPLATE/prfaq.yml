@@ -1,0 +1,227 @@
+name: 📰 PR/FAQ Document
+description: Create or update a Press Release and FAQ document
+title: "[PRFAQ]: "
+labels: ["prfaq", "documentation", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## PR/FAQ Template
+        Use this template to create customer-focused press releases and frequently asked questions.
+
+  - type: input
+    id: product_feature_name
+    attributes:
+      label: Product/Feature Name
+      description: Name of the product or feature
+      placeholder: "KodeOps SDLC Automation Platform"
+    validations:
+      required: true
+
+  - type: textarea
+    id: customer_value_proposition
+    attributes:
+      label: Customer-Focused Value Proposition
+      description: One sentence describing the customer benefit and problem solved
+      placeholder: "AI-powered platform that transforms ideas into prioritized backlogs in 30 minutes instead of 3 weeks"
+    validations:
+      required: true
+
+  - type: input
+    id: location_date
+    attributes:
+      label: Location and Date
+      description: Press release location and date
+      placeholder: "Seattle, WA - January 15, 2025"
+    validations:
+      required: true
+
+  - type: textarea
+    id: press_release_opening
+    attributes:
+      label: Press Release Opening
+      description: First paragraph describing the announcement
+      placeholder: "[Company] today announced [Product/Feature Name], [one-sentence description focused on customer benefit and problem solved]. [Product/Feature Name] addresses [specific customer pain point] by [how it solves the problem for customers]. [Key customer outcome or transformation enabled]."
+    validations:
+      required: true
+
+  - type: textarea
+    id: customer_quote
+    attributes:
+      label: Customer Quote
+      description: Quote from a customer about the problem and value
+      placeholder: '"[Customer quote about the problem this solves and the value delivered]," said [Customer Name], [Title] at [Company]. "[Additional detail about customer impact]."'
+    validations:
+      required: true
+
+  - type: textarea
+    id: key_customer_outcomes
+    attributes:
+      label: Key Customer Outcomes
+      description: 3-5 specific benefits customers will experience
+      placeholder: |
+        [Product/Feature Name] enables customers to:
+        - Key customer outcome 1 with specific benefit
+        - Key customer outcome 2 with specific benefit
+        - Key customer outcome 3 with specific benefit
+    validations:
+      required: true
+
+  - type: textarea
+    id: internal_leader_quote
+    attributes:
+      label: Internal Leader Quote
+      description: Quote from internal leader about customer obsession
+      placeholder: '"[Quote from internal leader about customer obsession and why this matters to customers]," said [Leader Name], [Title] at [Company]. "[Additional context about customer focus]."'
+    validations:
+      required: true
+
+  - type: textarea
+    id: availability_pricing
+    attributes:
+      label: Availability and Pricing
+      description: When and how customers can access this
+      placeholder: "[Product/Feature Name] is available [when/how] at [pricing/availability details]. Customers can get started by [simple next step]."
+    validations:
+      required: true
+
+  - type: input
+    id: more_info_url
+    attributes:
+      label: More Information URL
+      description: URL for additional information
+      placeholder: "https://kodeops.dev"
+
+  - type: textarea
+    id: faq_customer_value
+    attributes:
+      label: FAQ - Customer Value & Benefits
+      description: Questions and answers about customer value
+      placeholder: |
+        **Q: What customer problem does [Product/Feature Name] solve?**
+        A: [Clear explanation of the specific customer pain point and why current workarounds fall short]
+        
+        **Q: How will this improve my experience as a customer?**
+        A: [Specific benefits customers will experience, with concrete examples]
+        
+        **Q: Who should use [Product/Feature Name]?**
+        A: [Target customer personas and specific use cases where this adds value]
+        
+        **Q: What makes this different from current workarounds?**
+        A: [Key differentiators focused on customer benefits, not just features]
+    validations:
+      required: true
+
+  - type: textarea
+    id: faq_getting_started
+    attributes:
+      label: FAQ - Getting Started & Implementation
+      description: Questions about onboarding and setup
+      placeholder: |
+        **Q: How do I get started with [Product/Feature Name]?**
+        A: [Simple, clear onboarding process and first steps]
+        
+        **Q: What do I need to have in place before using this?**
+        A: [Prerequisites, dependencies, and setup requirements]
+        
+        **Q: How does this integrate with my existing systems?**
+        A: [Integration approach and compatibility details]
+        
+        **Q: What support is available to help me succeed?**
+        A: [Support model, documentation, and success resources]
+
+  - type: textarea
+    id: faq_technical
+    attributes:
+      label: FAQ - Technical Details
+      description: Technical questions customers might have
+      placeholder: |
+        **Q: How does [Product/Feature Name] work?**
+        A: [High-level technical explanation focused on customer understanding]
+        
+        **Q: What are the performance and reliability characteristics?**
+        A: [Performance metrics, SLAs, and reliability commitments]
+        
+        **Q: How secure is [Product/Feature Name]?**
+        A: [Security approach and compliance standards]
+
+  - type: textarea
+    id: faq_business_pricing
+    attributes:
+      label: FAQ - Business & Pricing
+      description: Business-related questions
+      placeholder: |
+        **Q: How much does [Product/Feature Name] cost?**
+        A: [Pricing model with clear value justification]
+        
+        **Q: What's the return on investment for customers?**
+        A: [Expected customer ROI and value realization timeline]
+        
+        **Q: When will [Product/Feature Name] be available?**
+        A: [Availability timeline and rollout plan]
+
+  - type: textarea
+    id: faq_future_roadmap
+    attributes:
+      label: FAQ - Future & Roadmap
+      description: Questions about future development
+      placeholder: |
+        **Q: What's planned for future releases?**
+        A: [Roadmap highlights focused on customer value]
+        
+        **Q: How will [Product/Feature Name] evolve based on customer feedback?**
+        A: [Feedback collection and iteration approach]
+        
+        **Q: How does this fit into the broader product strategy?**
+        A: [Strategic context and long-term customer value vision]
+
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: KodeOps Pillar
+      description: Which pillar does this PRFAQ relate to?
+      options:
+        - "Pillar 1: SDLC Automation (Ideation → Backlog)"
+        - "Pillar 2: Development Workflow Automation"
+        - "Pillar 3: Business Intelligence & Reporting"
+        - "Cross-Pillar"
+        - "Platform/Foundation"
+      default: 0
+
+  - type: input
+    id: target_audience
+    attributes:
+      label: Target Audience
+      description: Primary audience for this PRFAQ
+      placeholder: "Engineering teams, Product managers, Developer community"
+
+  - type: textarea
+    id: success_metrics
+    attributes:
+      label: Success Metrics
+      description: How we'll measure success of this announcement
+      placeholder: |
+        - Customer awareness and interest metrics
+        - Sign-up or trial conversion rates
+        - Media coverage and community engagement
+        - Customer feedback and satisfaction scores
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: PRFAQ Checklist
+      options:
+        - label: Press release focuses on customer benefits, not just features
+          required: true
+        - label: Customer quote demonstrates real value and problem solving
+          required: true
+        - label: Key customer outcomes are specific and measurable
+          required: true
+        - label: FAQ addresses common customer questions and concerns
+          required: true
+        - label: Technical details explained in customer-friendly language
+          required: true
+        - label: Pricing and availability information is clear and actionable
+          required: true

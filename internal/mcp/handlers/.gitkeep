@@ -1,0 +1,7 @@
+# This file preserves the handlers directory in Git.
+# Individual tool handlers will be implemented here.
+#
+# Planned handlers:
+# - sdlc.go: SDLC automation handlers (PRFAQ, MRD, PRD)
+# - dev.go: Development workflow handlers (branch, commit, PR)
+# - reports.go: Business intelligence handlers (WBR, MBR, QBR)

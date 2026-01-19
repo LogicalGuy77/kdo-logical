@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  ci:
+    name: CI Pipeline
+    runs-on: ubuntu-latest
+    env:
+      KDO_RUN_INTEGRATION: ${{ vars.KDO_RUN_INTEGRATION || 'false' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.3'
+          cache: true
+
+      - name: Install Mage
+        run: go install github.com/magefile/mage@latest
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          args: --timeout 5m
+
+      - name: Run CI pipeline
+        run: mage ci
+
+      - name: Run integration tests (optional)
+        if: env.KDO_RUN_INTEGRATION == 'true'
+        env:
+          KDO_INTEGRATION: "true"
+        run: mage test:integration

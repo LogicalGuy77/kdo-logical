@@ -1,0 +1,284 @@
+name: 🗺️ Product Roadmap
+description: Create or update product roadmap planning
+title: "[Roadmap]: "
+labels: ["roadmap", "planning", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Product Roadmap Template
+        Use this template to create or update product roadmap planning documents.
+
+  - type: input
+    id: document_version
+    attributes:
+      label: Document Version
+      description: Version number for this roadmap
+      placeholder: "1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: owner_author
+    attributes:
+      label: Owner/Author
+      description: Roadmap owner and primary author
+      placeholder: "Product Team"
+    validations:
+      required: true
+
+  - type: textarea
+    id: stakeholders
+    attributes:
+      label: Stakeholders
+      description: Key reviewers, approvers, and consumers
+      placeholder: "Engineering Leadership, Product Management, Customer Success, Executive Team"
+
+  - type: dropdown
+    id: review_cycle
+    attributes:
+      label: Review Cycle
+      description: How often this roadmap is reviewed and updated
+      options:
+        - "Monthly"
+        - "Quarterly"
+        - "Bi-annually"
+        - "Annually"
+      default: 1
+
+  - type: textarea
+    id: executive_summary
+    attributes:
+      label: Executive Summary
+      description: High-level roadmap overview
+      placeholder: |
+        **Product Vision:** One sentence describing the long-term product vision
+        **Strategic Objectives:** 2-3 key business objectives this roadmap supports
+        **Timeline:** Overall roadmap timeframe (e.g., 18 months)
+        **Success Metrics:** Primary measures of roadmap success
+    validations:
+      required: true
+
+  - type: textarea
+    id: customer_principles
+    attributes:
+      label: Customer-Centric Principles
+      description: How this roadmap prioritizes customer value
+      placeholder: |
+        **Customer Obsession:** How this roadmap prioritizes customer value
+        **Customer Problems Solved:** Ranked list of customer pain points addressed
+        **Customer Success Definition:** How customers will measure success
+        
+        **Long-Term Vision (2-3 years):**
+        **Customer Experience Vision:** What the ideal customer experience looks like
+        **Market Position Goal:** Where we want to be in the market
+        **Platform Capabilities:** Core platform strengths we're building toward
+    validations:
+      required: true
+
+  - type: textarea
+    id: strategic_context
+    attributes:
+      label: Strategic Context & Market Drivers
+      description: Business strategy alignment and market forces
+      placeholder: |
+        **Business Strategy Alignment:**
+        **Company Priorities:** How roadmap aligns with company-wide strategic priorities
+        **Market Opportunity:** Market size, growth, and competitive dynamics
+        **Customer Segments:** Primary and secondary customer segments served
+        
+        **Key Market Drivers:**
+        1. **Driver 1:** Market force or trend - *Impact:* How this affects our roadmap
+        2. **Driver 2:** Technology or customer shift - *Impact:* Strategic implication
+        3. **Driver 3:** Competitive or regulatory change - *Impact:* Roadmap consideration
+    validations:
+      required: true
+
+  - type: textarea
+    id: phase_1
+    attributes:
+      label: Phase 1 - Timeline and Deliverables
+      description: First phase of the roadmap
+      placeholder: |
+        **Phase 1:** [Phase Name] - [Timeline]
+        **Customer Value Delivered:** What customers can accomplish after this phase
+        **Business Objectives:** Specific business goals achieved
+        **Success Metrics:** How we measure phase success
+        
+        **Key Deliverables:**
+        - **Deliverable 1:** Feature/Capability - *Customer Impact:* Value delivered
+        - **Deliverable 2:** Feature/Capability - *Customer Impact:* Value delivered
+        - **Deliverable 3:** Feature/Capability - *Customer Impact:* Value delivered
+        
+        **Dependencies & Risks:**
+        - **Dependency:** Critical dependency - *Owner:* Responsible team
+        - **Risk:** Key risk - *Mitigation:* How we'll address it
+    validations:
+      required: true
+
+  - type: textarea
+    id: phase_2
+    attributes:
+      label: Phase 2 - Timeline and Deliverables
+      description: Second phase of the roadmap
+      placeholder: |
+        **Phase 2:** [Phase Name] - [Timeline]
+        **Customer Value Delivered:** Additional customer capabilities
+        **Business Objectives:** Next level business goals
+        **Success Metrics:** Phase 2 success measurement
+        
+        **Key Deliverables:**
+        - **Deliverable 1:** Feature/Capability - *Customer Impact:* Value delivered
+        - **Deliverable 2:** Feature/Capability - *Customer Impact:* Value delivered
+        - **Deliverable 3:** Feature/Capability - *Customer Impact:* Value delivered
+        
+        **Dependencies & Risks:**
+        - **Dependency:** Critical dependency - *Owner:* Responsible team
+        - **Risk:** Key risk - *Mitigation:* How we'll address it
+
+  - type: textarea
+    id: phase_3
+    attributes:
+      label: Phase 3 - Timeline and Deliverables
+      description: Third phase of the roadmap
+      placeholder: |
+        **Phase 3:** [Phase Name] - [Timeline]
+        **Customer Value Delivered:** Complete customer experience
+        **Business Objectives:** Strategic business outcomes
+        **Success Metrics:** Final success measurement
+        
+        **Key Deliverables:**
+        - **Deliverable 1:** Feature/Capability - *Customer Impact:* Value delivered
+        - **Deliverable 2:** Feature/Capability - *Customer Impact:* Value delivered
+        - **Deliverable 3:** Feature/Capability - *Customer Impact:* Value delivered
+        
+        **Dependencies & Risks:**
+        - **Dependency:** Critical dependency - *Owner:* Responsible team
+        - **Risk:** Key risk - *Mitigation:* How we'll address it
+
+  - type: textarea
+    id: customer_journey_evolution
+    attributes:
+      label: Customer Journey Evolution
+      description: How customer experience evolves through roadmap phases
+      placeholder: |
+        **Current State Customer Journey:**
+        **Pain Points:** Current customer frustrations and friction
+        **Workarounds:** How customers solve problems today
+        **Limitations:** What customers can't accomplish
+        
+        **Phase 1 Customer Journey:**
+        **Improved Experience:** How customer experience improves
+        **New Capabilities:** What customers can now accomplish
+        **Remaining Gaps:** What still needs to be solved
+        
+        **Target State Customer Journey:**
+        **Ideal Experience:** Complete customer experience vision
+        **Full Capabilities:** All customer needs addressed
+        **Competitive Advantage:** How this differentiates us
+    validations:
+      required: true
+
+  - type: textarea
+    id: success_metrics
+    attributes:
+      label: Success Metrics & Measurement Plan
+      description: How we'll measure roadmap success
+      placeholder: |
+        **Customer Success Metrics:**
+        **Adoption Metrics:**
+        - Metric 1: Current baseline → Phase 1 target → Phase 2 target → Phase 3 target
+        - Metric 2: Current baseline → Phase 1 target → Phase 2 target → Phase 3 target
+        
+        **Engagement Metrics:**
+        - Metric 1: Current baseline → Phase 1 target → Phase 2 target → Phase 3 target
+        - Metric 2: Current baseline → Phase 1 target → Phase 2 target → Phase 3 target
+        
+        **Business Success Metrics:**
+        **Revenue Impact:**
+        - Metric: Current → Phase 1 → Phase 2 → Phase 3
+        
+        **Leading Indicators:**
+        - Indicator 1: Early signal of success - *Target:* Threshold for success
+        - Indicator 2: Predictive metric - *Target:* Success threshold
+    validations:
+      required: true
+
+  - type: textarea
+    id: resource_requirements
+    attributes:
+      label: Resource Requirements & Investment
+      description: Team, technology, and budget requirements
+      placeholder: |
+        **Team Structure:**
+        **Core Team:** Team size and key roles required
+        **Supporting Teams:** Dependencies on other teams
+        **External Resources:** Contractors, consultants, or partners needed
+        
+        **Technology Investment:**
+        **Infrastructure:** Platform, tools, and infrastructure requirements
+        **Third-Party Services:** External services and API costs
+        **Development Tools:** Required development and deployment tooling
+        
+        **Budget Considerations:**
+        **Development Costs:** Estimated development investment per phase
+        **Operational Costs:** Ongoing operational expenses
+        **ROI Projection:** Expected return on investment timeline
+
+  - type: textarea
+    id: risk_management
+    attributes:
+      label: Risk Management & Contingency Planning
+      description: High-impact risks and mitigation strategies
+      placeholder: |
+        **High-Impact Risks:**
+        **Risk 1:** Description
+        *Impact:* Effect on roadmap and business
+        *Likelihood:* High/Medium/Low
+        *Mitigation:* Prevention strategy
+        *Contingency:* Backup plan if risk occurs
+        
+        **Risk 2:** Description
+        *Impact:* Effect on roadmap and business
+        *Likelihood:* High/Medium/Low
+        *Mitigation:* Prevention strategy
+        *Contingency:* Backup plan if risk occurs
+        
+        **Risk Monitoring:**
+        **Early Warning Indicators:** Signals that risks are materializing
+        **Review Frequency:** How often we assess and update risk status
+        **Escalation Process:** When and how to escalate risk concerns
+
+  - type: textarea
+    id: governance_process
+    attributes:
+      label: Roadmap Governance & Review Process
+      description: Decision-making and review processes
+      placeholder: |
+        **Decision-Making Framework:**
+        **Prioritization Criteria:** How we make roadmap priority decisions
+        **Trade-off Principles:** How we handle competing priorities
+        **Change Management:** How we handle roadmap adjustments
+        
+        **Review and Update Process:**
+        **Review Frequency:** How often we review and update roadmap
+        **Stakeholder Involvement:** Who participates in roadmap reviews
+        **Communication Plan:** How we communicate roadmap changes
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Roadmap Checklist
+      options:
+        - label: Customer value clearly defined for each phase
+          required: true
+        - label: Success metrics identified with specific targets
+          required: true
+        - label: Dependencies and risks identified with mitigation strategies
+          required: true
+        - label: Resource requirements estimated for each phase
+          required: true
+        - label: Governance process defined for reviews and updates
+          required: true

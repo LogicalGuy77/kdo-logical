@@ -1,0 +1,4 @@
+# Test /sdlc/concept command generates a concept document
+
+opencode run '/sdlc/concept AI-powered code review tool'
+stdout '[Pp]roblem|[Ss]olution|[Cc]oncept'

@@ -1,0 +1,4 @@
+# Test /sdlc/usecase command generates a use case document
+
+opencode run '/sdlc/usecase User authenticates with OAuth'
+stdout '[Uu]se [Cc]ase|[Aa]uthenticat|OAuth'

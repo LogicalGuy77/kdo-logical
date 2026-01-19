@@ -1,0 +1,5 @@
+# Test /dev/design command generates design document
+# Note: File creation happens in /workspace (mounted repo), not $WORK
+
+opencode run '/dev/design hello-world'
+stdout '[Dd]esign'

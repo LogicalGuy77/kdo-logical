@@ -1,0 +1,7 @@
+# Test /reports/wbr command generates weekly business review
+# WBR requires extensive git and GitHub data collection
+# Note: This command runs many git/gh subcommands and may take longer
+
+timeout 20m
+opencode run '/reports/wbr'
+stdout '[Ww]eekly|[Rr]eview|WBR|[Rr]eport'

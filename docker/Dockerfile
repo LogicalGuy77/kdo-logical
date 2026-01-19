@@ -1,0 +1,73 @@
+# Production Dockerfile for KodeOps
+# This image contains all dependencies for running KodeOps in production.
+
+FROM ubuntu:24.04
+
+LABEL org.opencontainers.image.source="https://github.com/kodeops-ai/kdo"
+LABEL org.opencontainers.image.description="KodeOps AI-Powered SDLC Automation"
+LABEL org.opencontainers.image.licenses="Apache-2.0"
+
+# Prevent interactive prompts during package installation
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    ca-certificates \
+    gnupg \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Node.js 22.x for MCP server support
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv (Python package manager) for Python-based MCP servers
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:${PATH}"
+
+# Install Go 1.24
+# Note: Update the URL when Go 1.24 is released. Using 1.23 as placeholder.
+ARG GO_VERSION=1.23.4
+RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xzf -
+ENV PATH="/usr/local/go/bin:${PATH}"
+
+# Pre-install required MCP servers globally
+RUN npm install -g \
+    @modelcontextprotocol/server-github \
+    @modelcontextprotocol/server-memory \
+    @upstash/context7-mcp \
+    && npm cache clean --force
+
+# Install OpenCode CLI
+RUN curl -fsSL https://opencode.ai/install | bash -s -- --no-modify-path \
+    && ln -sf /root/.opencode/bin/opencode /usr/local/bin/opencode
+
+# Copy all OpenCode components to /root/.opencode (single location)
+COPY defaults/opencode.json /root/.opencode/opencode.json
+COPY defaults/command/ /root/.opencode/commands/
+COPY defaults/agent/ /root/.opencode/agents/
+COPY defaults/skill/ /root/.opencode/skills/
+COPY defaults/docs/ /root/.opencode/docs/
+COPY defaults/templates/ /root/.opencode/templates/
+
+# Copy compiled binary
+COPY bin/kdo /usr/local/bin/kdo
+RUN chmod +x /usr/local/bin/kdo
+
+# Copy entrypoint script
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Create workspace directory
+RUN mkdir -p /workspace
+
+# Set working directory
+WORKDIR /workspace
+
+# Use entrypoint for runtime configuration
+ENTRYPOINT ["/entrypoint.sh"]
+
+# Default command: OpenCode TUI
+CMD ["opencode"]

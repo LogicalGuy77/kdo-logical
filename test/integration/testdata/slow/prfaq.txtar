@@ -1,0 +1,6 @@
+# Test /sdlc/prfaq command generates a PRFAQ document
+# PRFAQ generation is comprehensive and may take longer
+
+timeout 15m
+opencode run '/sdlc/prfaq A CLI tool that generates shopping lists from recipes'
+stdout '[Pp]ress [Rr]elease|FAQ|PRFAQ'

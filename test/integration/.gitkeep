@@ -1,0 +1,2 @@
+# Integration tests will be implemented here.
+# Use //go:build integration build constraint for these tests.

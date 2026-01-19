@@ -1,0 +1,175 @@
+name: 📋 Epic
+description: Create a new epic to track a major customer outcome or business objective
+title: "[Epic]: "
+labels: ["epic", "needs-triage"]
+assignees: []
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Epic Template
+        Use this template to define a major customer outcome that spans multiple features and use cases.
+
+  - type: input
+    id: customer_outcome
+    attributes:
+      label: Customer Outcome
+      description: What will customers be able to accomplish that they can't today?
+      placeholder: "Customers can transform ideas into prioritized backlogs in 30 minutes"
+    validations:
+      required: true
+
+  - type: input
+    id: business_objective
+    attributes:
+      label: Business Objective
+      description: What business goal does this epic advance?
+      placeholder: "Establish KodeOps as the leading SDLC automation platform"
+    validations:
+      required: true
+
+  - type: textarea
+    id: success_definition
+    attributes:
+      label: Success Definition
+      description: How will we know this epic succeeded?
+      placeholder: "95% reduction in planning time, 4.5/5 customer satisfaction rating"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem_statement
+    attributes:
+      label: Customer Problem Statement
+      description: What customer pain point does this epic address?
+      placeholder: "Engineering teams spend 3 weeks on manual planning for each new feature"
+    validations:
+      required: true
+
+  - type: textarea
+    id: market_opportunity
+    attributes:
+      label: Market Opportunity
+      description: What's the business opportunity if we solve this well?
+      placeholder: "Address $4B developer productivity tools market with 54.7% annual growth"
+
+  - type: textarea
+    id: customer_segments
+    attributes:
+      label: Customer Segments
+      description: Which customer types will benefit most?
+      placeholder: "Engineering teams (10-50 developers), OSS maintainers, individual developers"
+
+  - type: textarea
+    id: scope_in
+    attributes:
+      label: In Scope
+      description: Major capabilities included in this epic
+      placeholder: |
+        - PRFAQ generation from ideas
+        - MRD/PRD creation
+        - Work breakdown into epics/features
+        - GitHub backlog population
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope_out
+    attributes:
+      label: Out of Scope
+      description: What we're explicitly not doing in this epic
+      placeholder: |
+        - Development workflow automation
+        - Business intelligence reporting
+        - Advanced AI model training
+
+  - type: textarea
+    id: key_results
+    attributes:
+      label: Key Results
+      description: Measurable outcomes for this epic
+      placeholder: |
+        - 500 weekly active users
+        - 30-minute average time from idea to backlog
+        - 85% user retention rate
+    validations:
+      required: true
+
+  - type: textarea
+    id: user_stories
+    attributes:
+      label: User Stories & Features
+      description: List the main user stories and features this epic encompasses
+      placeholder: |
+        - [ ] **UC-SDLC-001**: Generate PRFAQ from idea - Transform rough ideas into structured requirements
+        - [ ] **UC-SDLC-002**: Create MRD from PRFAQ - Market requirements documentation
+        - [ ] **UC-SDLC-003**: Generate PRD from MRD - Technical product requirements
+
+  - type: textarea
+    id: success_metrics
+    attributes:
+      label: Success Metrics
+      description: How we'll measure customer satisfaction, business impact, and operational success
+      placeholder: |
+        **Customer Metrics:**
+        - Customer satisfaction: 4.5/5 rating
+        - Usage adoption: 80% feature utilization
+        
+        **Business Metrics:**
+        - Revenue impact: $250K ARR
+        - Market position: 0.05% market share
+        
+        **Operational Metrics:**
+        - System performance: <2s response time
+        - Reliability: 99.9% uptime
+
+  - type: textarea
+    id: dependencies_risks
+    attributes:
+      label: Dependencies & Risks
+      description: Critical dependencies and key risks with mitigation strategies
+      placeholder: |
+        **Critical Dependencies:**
+        - OpenAI API stability and rate limits
+        - GitHub API integration
+        
+        **Key Risks:**
+        - Risk: Market timing - Mitigation: Customer validation program
+        - Risk: Competitive response - Mitigation: Focus on CLI-native differentiation
+
+  - type: textarea
+    id: timeline
+    attributes:
+      label: Timeline & Milestones
+      description: Target timeline and key milestones
+      placeholder: |
+        **Target Timeline:** 6 months (Q1-Q2 2025)
+        **Key Milestones:**
+        - Month 2: PRFAQ generation MVP
+        - Month 4: Complete requirements pipeline
+        - Month 6: GitHub backlog integration
+
+  - type: textarea
+    id: validation_plan
+    attributes:
+      label: Customer Validation Plan
+      description: How we'll validate customer value and success criteria
+      placeholder: |
+        **Research Methods:** 25 design partner customers, weekly feedback sessions
+        **Success Criteria:** 85% customer problem validation, 4.5/5 solution rating
+        **Feedback Loops:** Monthly customer interviews, usage analytics
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Epic Checklist
+      options:
+        - label: Customer outcome clearly defined and measurable
+          required: true
+        - label: Success metrics identified with specific targets
+          required: true
+        - label: Scope clearly defined (in/out of scope)
+          required: true
+        - label: Dependencies and risks identified with mitigation strategies
+          required: true

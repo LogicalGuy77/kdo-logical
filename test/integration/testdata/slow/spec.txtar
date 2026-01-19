@@ -1,0 +1,7 @@
+# Test /dev/spec command generates requirements specification
+# Note: File creation happens in /workspace (mounted repo), not $WORK
+# Spec generation may spawn subagents for requirements gathering
+
+timeout 15m
+opencode run '/dev/spec hello-world'
+stdout 'spec'

@@ -1,0 +1,62 @@
+# Development Dockerfile for KodeOps
+# This image is optimized for development with hot-reloading support.
+
+FROM ubuntu:24.04
+
+LABEL org.opencontainers.image.source="https://github.com/kodeops-ai/kdo"
+LABEL org.opencontainers.image.description="KodeOps Development Environment"
+
+# Prevent interactive prompts during package installation
+ENV DEBIAN_FRONTEND=noninteractive
+ENV DOCKER_CONTAINER=1
+
+# Install system dependencies including development tools
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    ca-certificates \
+    gnupg \
+    vim \
+    less \
+    jq \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Node.js 22.x for MCP server support
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Go 1.24
+# Note: Update the URL when Go 1.24 is released. Using 1.23 as placeholder.
+ARG GO_VERSION=1.23.4
+RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xzf -
+ENV PATH="/usr/local/go/bin:${PATH}"
+ENV GOPATH="/root/go"
+ENV PATH="${GOPATH}/bin:${PATH}"
+
+# Install OpenCode CLI and required MCP servers globally
+RUN npm install -g \
+    opencode-ai \
+    @modelcontextprotocol/server-github \
+    @modelcontextprotocol/server-memory \
+    @upstash/context7-mcp \
+    && npm cache clean --force
+
+# Install golangci-lint for development
+RUN curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b /usr/local/bin v1.62.2
+
+# Copy entrypoint script
+COPY docker/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+# Create directories for volume mounts
+RUN mkdir -p /app /workspace /root/.kdo /root/.ssh /root/.opencode
+
+# Set working directory
+WORKDIR /workspace
+
+# Use entrypoint for runtime configuration
+ENTRYPOINT ["/entrypoint.sh"]
+
+# Default command: OpenCode TUI
+CMD ["opencode"]

@@ -1,0 +1,4 @@
+# Test /sdlc/persona command generates a persona document
+
+opencode run '/sdlc/persona Senior backend developer at a startup'
+stdout '[Pp]ersona|[Dd]eveloper|[Ss]tartup'
