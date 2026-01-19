@@ -78,28 +78,50 @@ Examples:
 		}
 
 		if existing, ok := selectContainerByName(containers, containerName); ok {
-			if existing.State == "running" {
-				printInfo(fmt.Sprintf("Container %s is already running.", containerName))
+			// Check if the existing container uses a different image than requested
+			existingImage := existing.Image
+			if existingImage != imageName {
+				// User explicitly requested a different image - replace the container
+				printInfo(fmt.Sprintf("Replacing container %s (was using %s, now using %s)", containerName, existingImage, imageName))
+
+				// Stop if running
+				if existing.State == "running" {
+					if err = client.StopContainer(ctx, existing.ID, 10); err != nil {
+						return fmt.Errorf("stopping old container: %w", err)
+					}
+				}
+
+				// Remove the old container
+				if err = client.RemoveContainer(ctx, existing.ID, true); err != nil {
+					return fmt.Errorf("removing old container: %w", err)
+				}
+
+				// Fall through to create new container below
+			} else {
+				// Same image - reuse existing container
+				if existing.State == "running" {
+					printInfo(fmt.Sprintf("Container %s is already running.", containerName))
+					printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", containerName))
+					printInfo(fmt.Sprintf("Stop with:   kdo stop --name %s", containerName))
+					return nil
+				}
+
+				if err = client.StartContainer(ctx, existing.ID); err != nil {
+					return err
+				}
+
+				printSuccess(fmt.Sprintf("Started existing container %s", containerName))
+
+				if !startDetach {
+					resp, attachErr := client.AttachContainer(ctx, existing.ID)
+					if attachErr != nil {
+						return attachErr
+					}
+					return streamHijackedResponse(resp, true)
+				}
 				printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", containerName))
-				printInfo(fmt.Sprintf("Stop with:   kdo stop --name %s", containerName))
 				return nil
 			}
-
-			if err = client.StartContainer(ctx, existing.ID); err != nil {
-				return err
-			}
-
-			printSuccess(fmt.Sprintf("Started existing container %s", containerName))
-
-			if !startDetach {
-				resp, attachErr := client.AttachContainer(ctx, existing.ID)
-				if attachErr != nil {
-					return attachErr
-				}
-				return streamHijackedResponse(resp, true)
-			}
-			printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", containerName))
-			return nil
 		}
 
 		workdir, err := resolveWorkDir(startWorkdir)
