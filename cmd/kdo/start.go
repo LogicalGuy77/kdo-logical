@@ -117,7 +117,7 @@ Examples:
 					if attachErr != nil {
 						return attachErr
 					}
-					return streamHijackedResponse(resp, true)
+					return streamWithResize(ctx, existing.ID, resp, true)
 				}
 				printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", containerName))
 				return nil
@@ -175,7 +175,7 @@ Examples:
 		if err != nil {
 			return err
 		}
-		return streamHijackedResponse(resp, true)
+		return streamWithResize(ctx, containerID, resp, true)
 	},
 }
 

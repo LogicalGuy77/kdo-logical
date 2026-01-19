@@ -18,6 +18,8 @@ RUN apt-get update && apt-get install -y \
     ca-certificates \
     gnupg \
     shellcheck \
+    gcc \
+    libc6-dev \
     && rm -rf /var/lib/apt/lists/* \
     && git lfs install
 

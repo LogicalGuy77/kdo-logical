@@ -21,6 +21,8 @@ RUN apt-get update && apt-get install -y \
     less \
     jq \
     shellcheck \
+    gcc \
+    libc6-dev \
     && rm -rf /var/lib/apt/lists/* \
     && git lfs install
 

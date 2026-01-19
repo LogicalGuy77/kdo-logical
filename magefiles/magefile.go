@@ -80,11 +80,15 @@ type Test mg.Namespace
 // Unit runs unit tests with race detection (includes magefiles tests).
 func (Test) Unit() error {
 	fmt.Println("Running unit tests with race detection...")
-	if err := sh.RunWith(goEnv(), "go", "test", "-race", "-v", "./..."); err != nil {
+	args := append([]string{"test"}, raceFlag()...)
+	args = append(args, "-v", "./...")
+	if err := sh.RunWith(goEnv(), "go", args...); err != nil {
 		return err
 	}
 	fmt.Println("Running magefiles tests...")
-	return sh.RunWith(goEnv(), "go", "test", "-race", "-v", "-tags=mage", "./magefiles/...")
+	args = append([]string{"test"}, raceFlag()...)
+	args = append(args, "-v", "-tags=mage", "./magefiles/...")
+	return sh.RunWith(goEnv(), "go", args...)
 }
 
 // Integration runs integration tests (requires KDO_INTEGRATION=1).
@@ -94,25 +98,35 @@ func (Test) Integration() error {
 		return nil
 	}
 	fmt.Println("Running integration tests...")
-	return sh.RunWith(goEnv(), "go", "test", "-race", "-tags=integration", "-v", "./test/integration/...")
+	args := append([]string{"test"}, raceFlag()...)
+	args = append(args, "-tags=integration", "-v", "./test/integration/...")
+	return sh.RunWith(goEnv(), "go", args...)
 }
 
 // Property runs property-based tests using gopter.
 func (Test) Property() error {
 	fmt.Println("Running property-based tests...")
-	if err := sh.RunWith(goEnv(), "go", "test", "-race", "-tags=property", "-v", "./..."); err != nil {
+	args := append([]string{"test"}, raceFlag()...)
+	args = append(args, "-tags=property", "-v", "./...")
+	if err := sh.RunWith(goEnv(), "go", args...); err != nil {
 		return err
 	}
-	return sh.RunWith(goEnv(), "go", "test", "-race", "-tags=mage,property", "-v", "./magefiles/...")
+	args = append([]string{"test"}, raceFlag()...)
+	args = append(args, "-tags=mage,property", "-v", "./magefiles/...")
+	return sh.RunWith(goEnv(), "go", args...)
 }
 
 // Coverage runs tests and generates HTML coverage report.
 func (Test) Coverage() error {
 	fmt.Println("Running tests with coverage...")
-	if err := sh.RunWith(goEnv(), "go", "test", "-race", "-coverprofile=coverage.out", "./..."); err != nil {
+	args := append([]string{"test"}, raceFlag()...)
+	args = append(args, "-coverprofile=coverage.out", "./...")
+	if err := sh.RunWith(goEnv(), "go", args...); err != nil {
 		return err
 	}
-	if err := sh.RunWith(goEnv(), "go", "test", "-race", "-coverprofile=coverage-mage.out", "-tags=mage", "./magefiles/..."); err != nil {
+	args = append([]string{"test"}, raceFlag()...)
+	args = append(args, "-coverprofile=coverage-mage.out", "-tags=mage", "./magefiles/...")
+	if err := sh.RunWith(goEnv(), "go", args...); err != nil {
 		return err
 	}
 	fmt.Println("Generating HTML coverage report...")
@@ -529,6 +543,12 @@ func getDockerTag() string {
 func goEnv() map[string]string {
 	toolchain := readToolchain()
 	env := map[string]string{"GOROOT": ""}
+	// Only enable CGO if a C compiler is available
+	if cgoAvailable() {
+		env["CGO_ENABLED"] = "1"
+	} else {
+		env["CGO_ENABLED"] = "0"
+	}
 	if toolchain == "" {
 		return env
 	}
@@ -538,6 +558,26 @@ func goEnv() map[string]string {
 	}
 	env["GOTOOLCHAIN"] = toolchain
 	return env
+}
+
+// cgoAvailable checks if a C compiler is available for CGO.
+func cgoAvailable() bool {
+	// Check for common C compilers
+	for _, cc := range []string{"cc", "gcc", "clang"} {
+		if _, err := exec.LookPath(cc); err == nil {
+			return true
+		}
+	}
+	return false
+}
+
+// raceFlag returns "-race" if CGO is available, empty slice otherwise.
+func raceFlag() []string {
+	if cgoAvailable() {
+		return []string{"-race"}
+	}
+	fmt.Println("Warning: CGO not available, skipping race detection")
+	return []string{}
 }
 
 func readToolchain() string {

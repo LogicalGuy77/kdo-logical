@@ -52,7 +52,7 @@ Examples:
 		if err != nil {
 			return err
 		}
-		return streamHijackedResponse(resp, true)
+		return streamWithResize(ctx, target.ID, resp, true)
 	},
 }
 
