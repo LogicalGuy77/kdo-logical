@@ -299,6 +299,80 @@ Toolchain isolation provides a **zero-configuration, maximum-consistency** devel
 
 This approach eliminates entire classes of "works on my machine" problems while maintaining the simplicity and performance of native Go development.
 
+## Container Go Toolchain Sync
+
+When running KodeOps in a container, the entrypoint script automatically synchronizes the Go toolchain with the mounted workspace's requirements. This ensures the container uses the exact Go version specified in your project's `go.mod`.
+
+### How It Works
+
+1. **Version Detection**: On container startup, the entrypoint reads `/workspace/go.mod` and extracts the required Go version from the `toolchain` directive (preferred) or `go` directive (fallback).
+
+2. **Cache Check**: The script checks if the required toolchain is already cached in `/root/.kdo/toolchains/`.
+
+3. **Download**: If not cached, the toolchain is downloaded from `go.dev` with a progress bar.
+
+4. **Activation**: The toolchain's `bin` directory is prepended to `PATH`, making it the active Go version.
+
+### Environment Variables
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `KDO_GO_VERSION` | Override automatic version detection | `1.24.3` |
+| `KDO_GO_VERSION=base` | Use the container's base Go version | `base` |
+| `KDO_GO_SKIP_SETUP` | Skip development setup (mage/make) | `1` |
+
+### Cache Persistence
+
+The toolchain cache is stored at `/root/.kdo/toolchains/`. To persist downloaded toolchains across container restarts, mount a volume:
+
+```bash
+docker run -v ~/.kdo:/root/.kdo ...
+```
+
+### Startup Phases
+
+The container startup follows these phases:
+
+1. **Phase 1: Environment Validation** - Checks required environment variables (OPENROUTER_API_KEY)
+2. **Phase 2: Go Toolchain Sync** - Detects, downloads (if needed), and activates the correct Go version
+3. **Phase 3: Development Setup** - Runs `mage setup` or `make setup` if available
+4. **Phase 4: Ready** - Container is ready for use
+
+### Example Output
+
+```
+━━━ Phase 1: Environment Validation ━━━
+→ Checking required environment variables...
+✓ OPENROUTER_API_KEY is set
+✓ GITHUB_TOKEN is set
+✓ KodeOps defaults configured at /root/.opencode
+
+━━━ Phase 2: Go Toolchain Sync ━━━
+→ Resolving Go version...
+  Required Go version: 1.24.3
+  Toolchain not cached, downloading...
+→ Downloading Go 1.24.3 for linux/amd64...
+  URL: https://go.dev/dl/go1.24.3.linux-amd64.tar.gz
+     [████████████████████████████████░] 97%
+→ Extracting to /root/.kdo/toolchains/go1.24.3...
+✓ Go 1.24.3 downloaded and cached
+→ Activating Go 1.24.3...
+✓ Go toolchain activated: go version go1.24.3 linux/amd64
+
+━━━ Phase 3: Development Setup ━━━
+→ Detected magefiles/ - running mage setup...
+✓ Development setup complete (mage setup)
+
+━━━ Phase 4: Ready ━━━
+✓ KodeOps container is ready
+```
+
+### Fallback Behavior
+
+- If `go.mod` doesn't exist, the base Go version is used
+- If download fails, the base Go version is used with a warning
+- If `KDO_GO_VERSION` is invalid, it falls back to `go.mod` detection
+
 ## References
 
 - [Go Toolchain Management](https://go.dev/doc/toolchain)

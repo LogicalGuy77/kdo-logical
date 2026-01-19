@@ -312,6 +312,8 @@ KodeOps uses a **hybrid naming convention**:
 | `KDO_VERBOSE` | No | Enable verbose output |
 | `KDO_QUIET` | No | Suppress non-essential output |
 | `KDO_NO_COLOR` | No | Disable colored output |
+| `KDO_GO_VERSION` | No | Override Go version detection (e.g., `1.24.3` or `base`) |
+| `KDO_GO_SKIP_SETUP` | No | Skip development setup (mage/make) on container start |
 
 ## Current State
 
