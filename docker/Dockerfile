@@ -36,6 +36,11 @@ ENV PATH="/root/.local/bin:${PATH}"
 ARG GO_VERSION=1.23.4
 RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xzf -
 ENV PATH="/usr/local/go/bin:${PATH}"
+ENV GOPATH="/root/go"
+ENV PATH="${GOPATH}/bin:${PATH}"
+
+# Install Mage build tool
+RUN go install github.com/magefile/mage@latest
 
 # Create toolchain cache directory for Go version synchronization
 # This directory stores downloaded Go toolchains and persists via volume mount
