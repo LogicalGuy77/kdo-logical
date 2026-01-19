@@ -8,6 +8,22 @@ subtask: true
 
 Break down the implementation of **$ARGUMENTS** into discrete, actionable tasks.
 
+## CRITICAL: This command creates ONLY tasks.md
+
+**DO NOT:**
+- Write any code files (.go, .py, .js, .ts, etc.)
+- Create implementation files
+- Create test files
+- Create Dockerfiles, Makefiles, or configuration files
+- Modify any existing source code
+
+**DO:**
+- Create `specs/<feature-name>/tasks.md` ONLY
+
+If you find yourself about to write code, STOP. Run `/dev/implement` for implementation.
+
+---
+
 ## Feature Name Normalization (CRITICAL)
 
 **BEFORE creating any files**, normalize the feature name to kebab-case:
@@ -76,6 +92,17 @@ Before proceeding, verify these conditions IN ORDER. If ANY fail, STOP and repor
 
 6. **Summarize** the implementation roadmap when complete
 
+7. **State the next step**: Tell the user to run `/dev/implement-all $1` to implement all tasks, or `/dev/implement <task-id> $1` for individual tasks
+
+## Next Step (MUST include in summary)
+
+After creating the tasks, tell the user:
+
+```
+Next step: Run `/dev/implement-all <feature-name>` to implement all tasks.
+Or run `/dev/implement <task-id> <feature-name>` to implement individual tasks.
+```
+
 ## Output Format
 
 Use the task-breakdown skill for the document structure.
@@ -94,7 +121,7 @@ The document MUST include:
 specs/<normalized-feature-name>/
 ├── requirements.md    <-- Must exist
 ├── design.md          <-- Must exist  
-└── tasks.md           <-- Create this file
+└── tasks.md           <-- Create this file ONLY
 ```
 
 **Remember**: Feature name MUST be lowercase with dashes (e.g., `user-authentication`, not `User Authentication`).

@@ -8,6 +8,22 @@ subtask: true
 
 Create a technical design document for: **$ARGUMENTS**
 
+## CRITICAL: This command creates ONLY design.md
+
+**DO NOT:**
+- Write any code files (.go, .py, .js, .ts, etc.)
+- Create implementation files
+- Create test files
+- Create Dockerfiles, Makefiles, or configuration files
+- Modify any existing source code
+
+**DO:**
+- Create `specs/<feature-name>/design.md` ONLY
+
+If you find yourself about to write code, STOP. Run `/dev/implement` for implementation.
+
+---
+
 ## Feature Name Normalization (CRITICAL)
 
 **BEFORE creating any files**, normalize the feature name to kebab-case:
@@ -68,6 +84,18 @@ Before proceeding, verify these conditions. If ANY fail, STOP and report to user
 
 5. **Summarize** the key architectural decisions when complete
 
+6. **State the next step**: Tell the user to run `/dev/tasks $1` to break down the design into implementation tasks
+
+## Next Step (MUST include in summary)
+
+After creating the design, tell the user:
+
+```
+Next step: Run `/dev/tasks <feature-name>` to break down this design into implementation tasks.
+```
+
+Do NOT suggest `/dev/implement` - that comes after `/dev/tasks`.
+
 ## Output Format
 
 Use the technical-design skill for the document structure.
@@ -85,7 +113,7 @@ The document MUST include:
 ```
 specs/<normalized-feature-name>/
 ├── requirements.md    <-- Must exist
-└── design.md          <-- Create this file
+└── design.md          <-- Create this file ONLY
 ```
 
 **Remember**: Feature name MUST be lowercase with dashes (e.g., `user-authentication`, not `User Authentication`).

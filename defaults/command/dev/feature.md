@@ -42,15 +42,21 @@ Use the normalized name for `$1` in all file paths and commands below.
 └──────────┬──────────┘
            │ WAIT for completion
            ▼
+┌─────────────────────────┐
+│  /dev/implement-all $1  │ ─── Implements all tasks (reads tasks.md)
+└──────────┬──────────────┘
+           │ WAIT for completion
+           ▼
 ┌─────────────────────┐
-│  /dev/implement $1  │ ─── Implements tasks (reads tasks.md)
+│  /dev/review $1     │ ─── Reviews implementation against specs
 └─────────────────────┘
 ```
 
 **Why Sequential?**
 - Design decisions depend on requirements analysis
 - Task breakdown depends on architectural decisions from design
-- Parallel execution causes misalignment between artifacts
+- Implementation depends on task definitions
+- Review validates the complete implementation
 
 ---
 
@@ -107,9 +113,16 @@ This will create `specs/$1/tasks.md` containing:
 
 ### Phase 4: Implementation
 
-Implement each task in order.
+Implement all tasks automatically.
 
-**Run:** `/dev/implement <task-id> $1` for each task
+**Run:** `/dev/implement-all $ARGUMENTS`
+
+This will:
+- Process all pending tasks in order
+- Create files and write code
+- Run tests after each task
+- Update task status in tasks.md
+- Pause at checkpoints for verification
 
 Tasks are tracked with:
 - `- [ ]` Pending
@@ -122,6 +135,12 @@ Tasks are tracked with:
 Review implementation against specifications.
 
 **Run:** `/dev/review $ARGUMENTS`
+
+The reviewer will check:
+- All requirements are satisfied
+- Design was followed correctly
+- Code quality and patterns
+- Test coverage
 
 ---
 

@@ -8,6 +8,22 @@ subtask: true
 
 Generate a comprehensive requirements specification for: **$ARGUMENTS**
 
+## CRITICAL: This command creates ONLY requirements.md
+
+**DO NOT:**
+- Write any code files (.go, .py, .js, .ts, etc.)
+- Create implementation files
+- Create test files
+- Create Dockerfiles, Makefiles, or configuration files
+- Modify any existing source code
+
+**DO:**
+- Create `specs/<feature-name>/requirements.md` ONLY
+
+If you find yourself about to write code, STOP. Run `/dev/implement` for implementation.
+
+---
+
 ## Feature Name Normalization (CRITICAL)
 
 **BEFORE creating any files**, normalize the feature name to kebab-case:
@@ -29,7 +45,7 @@ Use the normalized name for `$1` in all file paths below.
    - This follows the Kiro spec-driven development structure
    - One directory per feature with requirements.md, design.md, tasks.md
 
-2. **Analyze the existing codebase** to understand:
+2. **Analyze the existing codebase** (READ-ONLY) to understand:
    - Current architecture and patterns
    - Related existing functionality
    - Technology stack and conventions
@@ -46,6 +62,18 @@ Use the normalized name for `$1` in all file paths below.
 
 5. **Summarize** the key requirements when complete
 
+6. **State the next step**: Tell the user to run `/dev/design $1` to create the technical design
+
+## Next Step (MUST include in summary)
+
+After creating the requirements, tell the user:
+
+```
+Next step: Run `/dev/design <feature-name>` to create the technical design.
+```
+
+Do NOT suggest `/dev/implement` - that comes after `/dev/design` and `/dev/tasks`.
+
 ## Output Format
 
 Use the requirements-gathering skill for the document structure.
@@ -60,7 +88,7 @@ The document MUST include:
 
 ```
 specs/<normalized-feature-name>/
-└── requirements.md    <-- Create this file
+└── requirements.md    <-- Create this file ONLY
 ```
 
 **Remember**: Feature name MUST be lowercase with dashes (e.g., `user-authentication`, not `User Authentication`).
