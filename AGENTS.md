@@ -59,20 +59,20 @@ mage test:integration  # Run integration tests (-tags=integration)
 mage test:property     # Run property-based tests (-tags=mage,property)
 mage test:coverage     # Generate coverage report
 mage test:all     # Run all test types
-mage lint         # Run golangci-lint
+mage lint:check   # Run golangci-lint
 mage ci           # Full pipeline: lint → test:unit → build
 mage dev:start    # Start development container
 mage dev:rebuild  # Rebuild and start dev container
 mage mcpServer    # Start isolated MCP server for AI assistants
-mage clean        # Remove build artifacts
+mage build:clean  # Remove build artifacts
 ```
 
 ### Build Targets Reference
 
 | Target | Purpose |
 |--------|---------|
-| `build` | Build binary for current OS/arch |
-| `buildAll` | Build for all platforms (linux/darwin/windows, amd64/arm64) |
+| `build:binary` | Build binary for current OS/arch |
+| `build:all` | Build for all platforms (linux/darwin/windows, amd64/arm64) |
 | `docker:build` | Build all Docker images (prod + dev) |
 | `docker:buildProd` | Build production Docker image |
 | `docker:buildDev` | Build development Docker image |
@@ -265,7 +265,7 @@ mage setup    # Install golangci-lint
 
 ```bash
 export OPENROUTER_API_KEY="sk-or-v1-xxxxx"
-mage dev      # Mounts repo into container with hot-reload for markdown components
+mage dev:start      # Mounts repo into container with hot-reload for markdown components
 ```
 
 ## Key Files
@@ -276,7 +276,7 @@ mage dev      # Mounts repo into container with hot-reload for markdown componen
 | `docker/Dockerfile` | Production container |
 | `docker/Dockerfile.dev` | Development container |
 | `docker/entrypoint.sh` | Container startup script |
-| `defaults/base-config.json` | OpenCode base configuration |
+| `defaults/opencode.json` | OpenCode base configuration |
 | `.goreleaser.yml` | GoReleaser configuration |
 | `.golangci.yml` | Linter configuration |
 

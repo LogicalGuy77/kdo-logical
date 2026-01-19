@@ -344,7 +344,7 @@ graph TD
 - Checkout code
 - Setup Go
 - Install Mage
-- Build binary (`mage build`)
+- Build binary (`mage build:binary`)
 - Setup Docker Buildx
 - Login to GHCR
 - Detect pre-release status
@@ -705,7 +705,7 @@ If the docker job fails but you need to publish containers manually:
 git checkout v1.2.3
 
 # 2. Build the binary
-mage build
+mage build:binary
 
 # 3. Login to GHCR
 echo $GITHUB_TOKEN | docker login ghcr.io -u USERNAME --password-stdin

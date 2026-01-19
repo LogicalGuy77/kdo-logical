@@ -162,7 +162,7 @@ go test -v -tags=integration ./test/release/... -run TestProperty_VersionInforma
 
 Tests that version command output is never empty and always contains required fields (version, commit, build date).
 
-Runs against locally built binary at `../../bin/kdo` (run `mage build` first).
+Runs against locally built binary at `../../bin/kdo` (run `mage build:binary` first).
 
 ### TestProperty_VersionFormatConsistency
 
@@ -171,7 +171,7 @@ Runs against locally built binary at `../../bin/kdo` (run `mage build` first).
 
 Tests that version command output is deterministic and produces consistent results across multiple invocations.
 
-Runs against locally built binary at `../../bin/kdo` (run `mage build` first).
+Runs against locally built binary at `../../bin/kdo` (run `mage build:binary` first).
 
 **Running Property Tests**:
 ```bash

@@ -370,32 +370,32 @@ mage setup
 mage -l
 
 # Start developer mode (interactive container with hot-reloading)
-mage dev
+mage dev:start
 ```
 
 ### Development Commands
 
 ```bash
 # Build the Go binary
-mage build
+mage build:binary
 
-# Run all tests
-mage test
+# Run unit tests
+mage test:unit
 
 # Run linters
-mage lint
+mage lint:check
 
 # Run full CI pipeline (lint → test → build)
 mage ci
 
-# Build Docker image
+# Build Docker images
 mage docker:build
 
 # Start isolated MCP server (for AI assistant integration)
 mage mcpServer
 
 # Clean build artifacts
-mage clean
+mage build:clean
 ```
 
 ### MCP Server Integration
@@ -441,10 +441,10 @@ Developer mode mounts the repository into a container, enabling hot-reloading of
 
 ```bash
 # Start developer mode
-mage dev
+mage dev:start
 
 # Changes to markdown components (agents, commands, skills) are instant
-# Changes to Go code require: mage build, then restart
+# Changes to Go code require: mage build:binary, then restart
 ```
 
 | Component Type | Hot Reload |
@@ -452,7 +452,7 @@ mage dev
 | Agents (`.md`) | ✅ Instant |
 | Commands (`.md`) | ✅ Instant |
 | Skills (`.md`) | ✅ Instant |
-| Plugins (`.ts`) | ⚠️ Session restart |
+| Templates (`.md`) | ✅ Instant |
 | Go MCP (`.go`) | ⚠️ Rebuild required |
 
 ### Project Structure
@@ -470,10 +470,9 @@ kdo/
 ├── internal/                 # Go internal packages
 │   └── mcp/                 # MCP server implementation
 ├── defaults/                 # Container default components
-│   ├── agents/              # AI agent definitions
-│   ├── commands/            # Slash commands
-│   ├── skills/              # Reusable knowledge modules
-│   ├── plugins/             # OpenCode plugins
+│   ├── agent/               # AI agent definitions
+│   ├── command/             # Slash commands
+│   ├── skill/               # Reusable knowledge modules
 │   └── templates/           # Document templates
 ├── docker/                   # Docker configuration
 │   ├── Dockerfile           # Production image
@@ -493,7 +492,7 @@ We welcome contributions! Please see our [Contributing Guide](./CONTRIBUTING.md)
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feat/amazing-feature`)
-3. Start developer mode: `mage dev`
+3. Start developer mode: `mage dev:start`
 4. Make your changes (markdown components hot-reload automatically)
 5. Ensure CI passes: `mage ci`
 6. Commit with conventional commits: `git commit -m 'feat(scope): description'`
@@ -590,13 +589,9 @@ curl https://openrouter.ai/api/v1/models \
 # For markdown components: they should hot-reload
 # Check you're editing the right file in defaults/
 
-# For plugins: restart the session
-exit
-mage dev
-
 # For Go code: rebuild and restart
-mage build
-mage dev
+mage build:binary
+mage dev:start
 ```
 
 #### Go Build Fails
@@ -605,9 +600,9 @@ mage dev
 go version
 
 # Clean and rebuild
-mage clean
+mage build:clean
 go mod tidy
-mage build
+mage build:binary
 ```
 
 ### Getting Help

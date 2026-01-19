@@ -21,7 +21,7 @@
    - [Agents](#agents)
    - [Commands](#commands)
    - [Skills](#skills)
-   - [Plugins](#plugins)
+   - [Plugins (Future)](#plugins-future)
    - [Go MCP Server](#go-mcp-server)
 5. [Testing](#testing)
    - [Testing OpenCode Components](#testing-opencode-components)
@@ -136,7 +136,7 @@ export GITHUB_TOKEN="ghp_xxxxx"  # Optional but recommended
 mage -l
 
 # 5. Start developer mode
-mage dev
+mage dev:start
 
 # You're now inside the KodeOps container with hot-reloading enabled
 ```
@@ -147,14 +147,15 @@ mage dev
 kdo/
 ├── magefiles/                    # Mage build system
 │   ├── magefile.go              # Main build targets
-│   ├── docker.go                # Docker build targets
-│   ├── test.go                  # Test targets
-│   ├── lint.go                  # Lint targets
-│   └── release.go               # Release targets
+│   ├── mcp-server.go            # Isolated MCP server entry point
+│   ├── mcp-isolated.go          # MCP server core logic
+│   ├── mcp-tools.go             # MCP tool definitions
+│   ├── mcp-executor.go          # Build target execution engine
+│   └── mcp-handlers.go          # MCP tool handlers
 │
 ├── cmd/
 │   └── kdo/
-│       └── main.go              # Go MCP server entry point
+│       └── main.go              # Go CLI entry point
 │
 ├── internal/                     # Go internal packages
 │   ├── mcp/                     # MCP server implementation
@@ -167,7 +168,7 @@ kdo/
 │   └── common/                  # Shared utilities
 │
 ├── defaults/                     # Container default components (Layer 1)
-│   ├── agents/                  # Default agent definitions (7 agents)
+│   ├── agent/                   # Default agent definitions (7 agents)
 │   │   ├── product-strategist.md
 │   │   ├── requirements-analyst.md
 │   │   ├── software-architect.md
@@ -175,19 +176,15 @@ kdo/
 │   │   ├── reviewer.md
 │   │   ├── program-manager.md
 │   │   └── roadmap.md
-│   ├── commands/                # Default slash commands
+│   ├── command/                 # Default slash commands
 │   │   ├── sdlc/
 │   │   ├── dev/
 │   │   └── reports/
-│   ├── skills/                  # Default skills
-│   │   ├── amazon-prfaq/
-│   │   ├── amazon-hld/
+│   ├── skill/                   # Default skills
+│   │   ├── prfaq/
+│   │   ├── hld/
 │   │   └── requirements-gathering/
-│   ├── templates/               # Document templates
-│   └── plugins/                 # Default plugins
-│       ├── context-persistence/
-│       ├── verification-gates/
-│       └── spec-tracking/
+│   └── templates/               # Document templates
 │
 ├── docker/
 │   ├── Dockerfile               # Production container build
@@ -220,59 +217,58 @@ All build, test, lint, and release operations are defined in Go using Mage.
 mage -l
 
 Targets:
-  build            Build the kdo binary
+  build:binary*    Build the kdo binary for current OS/arch
   build:all        Build for all platforms
-  build:linux      Build for Linux
-  build:darwin     Build for macOS
-  build:windows    Build for Windows
+  build:clean      Remove build artifacts
   
-  dev              Start developer mode (interactive container)
+  dev:start        Start developer mode (interactive container)
   dev:rebuild      Rebuild dev container image
   
   mcpServer        Start isolated MCP server for AI assistants
   
-  docker:build     Build production Docker image
+  docker:build     Build all Docker images (prod + dev)
+  docker:buildProd Build production Docker image
+  docker:buildDev  Build development Docker image
   docker:push      Push image to registry
   docker:multiarch Build multi-architecture image
   
-  test             Run all tests
   test:unit        Run unit tests only
   test:integration Run integration tests
+  test:property    Run property-based tests
   test:coverage    Run tests with coverage report
+  test:all         Run all test types
   
-  lint             Run all linters
-  lint:go          Run Go linters
-  lint:markdown    Lint markdown files
+  lint:check       Run all linters
+  lint:fmt         Format Go code
+  lint:sanity      Quick validation (fmt + lint + unit)
   
-  fmt              Format all code
-  fmt:go           Format Go code
-  
-  clean            Clean build artifacts
-  
-  release:prepare  Prepare a release
-  release:publish  Publish a release
+  release:check    Validate goreleaser config
+  release:dry      Dry-run release
+  release:local    Build artifacts locally
+  release:publish  Tag and push for release
   
   hooks:install    Install pre-commit and pre-push hooks
   hooks:uninstall  Remove kdo-managed hooks
   hooks:status     Display hook installation status
   
   ci               Run full CI pipeline (lint, test, build)
+  setup            Install development dependencies
 ```
 
 #### Running Targets
 
 ```bash
 # Run a single target
-mage build
+mage build:binary
 
 # Run a namespaced target
 mage docker:build
 
 # Run with verbose output
-mage -v test
+mage -v test:unit
 
 # Run multiple targets
-mage lint test build
+mage lint:check test:unit build:binary
 
 # Get help on a target
 mage -h docker:build
@@ -516,7 +512,7 @@ Developer mode mounts the repository into the container, enabling hot-reloading 
 
 ```bash
 # Start developer mode
-mage dev
+mage dev:start
 
 # Rebuild dev image and start
 mage dev:rebuild
@@ -536,14 +532,13 @@ This target:
 | **Commands** (`.md`) | ✅ Instant | OpenCode re-reads on each invocation |
 | **Skills** (`.md`) | ✅ Instant | OpenCode re-reads on each invocation |
 | **Templates** (`.md`) | ✅ Instant | Read at generation time |
-| **Plugins** (`.ts`) | ⚠️ Session restart | Exit and re-run `mage dev` |
-| **Go MCP** (`.go`) | ⚠️ Rebuild required | Run `mage build` in another terminal, then restart |
+| **Go MCP** (`.go`) | ⚠️ Rebuild required | Run `mage build:binary` in another terminal, then restart |
 
 #### Developer Workflow
 
 ```
 1. Start Developer Mode
-   $ mage dev
+   $ mage dev:start
 
 2. Edit Components (in your host editor)
    $ vim defaults/agent/implementer.md
@@ -557,12 +552,12 @@ This target:
    $ vim internal/mcp/handlers/git_metrics.go
 
 5. Rebuild Go MCP (in another terminal)
-   $ mage build
+   $ mage build:binary
    # Then restart the container or use the rebuilt binary
 
-6. Exit and Restart (if needed for plugins)
+6. Exit and Restart (if needed)
    > exit
-   $ mage dev
+   $ mage dev:start
 ```
 
 ---
@@ -633,7 +628,7 @@ When asked to [do something], you should:
 vim defaults/agent/my-new-agent.md
 
 # 2. Test in developer mode
-mage dev
+mage dev:start
 
 # 3. Inside the container, invoke the agent
 > @my-new-agent Help me with [task]
@@ -756,54 +751,14 @@ Avoid these common mistakes:
 See the `examples/` directory for complete examples.
 ```
 
-### Plugins
+### Plugins (Future)
 
-Plugins hook into OpenCode's lifecycle events. They are written in TypeScript.
+> **Note:** Plugin support is planned for future releases. Currently, KodeOps focuses on agents, commands, and skills for extensibility.
 
-#### Plugin File Structure
-
-```
-defaults/plugins/my-plugin/
-├── plugin.ts             # Main plugin code
-├── package.json          # Dependencies
-└── tsconfig.json         # TypeScript config
-```
-
-```typescript
-// defaults/plugins/my-plugin/plugin.ts
-import { Plugin, PluginContext } from '@opencode/plugin-api';
-
-export default class MyPlugin implements Plugin {
-  name = 'my-plugin';
-  
-  async onSessionStart(ctx: PluginContext): Promise<void> {
-    // Called when a session starts
-    console.log('Session started');
-  }
-  
-  async onSessionEnd(ctx: PluginContext): Promise<void> {
-    // Called when a session ends
-  }
-  
-  async onToolExecution(ctx: PluginContext, tool: string, args: any): Promise<void> {
-    // Called before each tool execution
-    if (tool === 'Write') {
-      // Track file modifications
-    }
-  }
-  
-  async onSessionIdle(ctx: PluginContext): Promise<void> {
-    // Called when session becomes idle
-  }
-}
-```
-
-#### Plugin Design Principles
-
-1. **Thin plugins, thick MCP**: Plugins should orchestrate, not compute
-2. **Delegate heavy work**: Call Go MCP tools for intensive operations
-3. **Minimize dependencies**: Keep plugins lightweight
-4. **Handle errors gracefully**: Never crash the session
+Plugins will hook into OpenCode's lifecycle events to provide:
+- Context persistence across sessions
+- Verification gates for workflows
+- Spec tracking and compliance
 
 ### Go MCP Server
 
@@ -907,10 +862,10 @@ func (s *Server) handleToolCall(name string, input json.RawMessage) (interface{}
 
 ```bash
 # Build the binary
-mage build
+mage build:binary
 
 # Start dev mode (or restart if already running)
-mage dev
+mage dev:start
 
 # Test the tool
 > Use the my_new_tool with param1="test"
@@ -928,7 +883,7 @@ OpenCode components are tested interactively in developer mode.
 
 ```bash
 # 1. Start developer mode
-mage dev
+mage dev:start
 
 # 2. Test an agent
 > @my-agent Help me with [specific task]
@@ -1251,18 +1206,13 @@ func (Docker) Clean() error {
 
 ```bash
 # Build Go binary only
-mage build
-
-# Build for specific platform
-mage build:linux
-mage build:darwin
-mage build:windows
+mage build:binary
 
 # Build for all platforms
 mage build:all
 
 # Clean build artifacts
-mage clean
+mage build:clean
 ```
 
 ### CI/CD Pipeline
@@ -1517,7 +1467,7 @@ docs(development): add plugin development guide
 
 2. **Make changes and test**:
    ```bash
-   mage dev
+   mage dev:start
    # Test changes
    mage ci
    ```
@@ -1568,15 +1518,11 @@ mage dev:rebuild
 
 ```bash
 # For markdown components: they should hot-reload
-# Check you're editing the right file
-
-# For plugins: restart the session
-exit
-mage dev
+# Check you're editing the right file in defaults/
 
 # For Go code: rebuild
-mage build
-# Then restart: mage dev
+mage build:binary
+# Then restart: mage dev:start
 ```
 
 #### Go Build Fails
@@ -1586,8 +1532,8 @@ mage build
 go version
 
 # Clean and rebuild
-mage clean
-mage build
+mage build:clean
+mage build:binary
 
 # Check for missing dependencies
 go mod tidy

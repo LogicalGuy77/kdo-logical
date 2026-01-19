@@ -108,7 +108,7 @@ Branch naming conventions:
 **For markdown components** (agents, commands, skills):
 ```bash
 # Start developer mode with hot-reload
-mage dev
+mage dev:start
 
 # Edit files in defaults/ - changes apply immediately
 ```
@@ -116,9 +116,9 @@ mage dev
 **For Go code**:
 ```bash
 # Make changes, then build and test
-mage build
+mage build:binary
 mage test:unit
-mage lint
+mage lint:check
 ```
 
 #### 4. Test Your Changes
@@ -193,7 +193,7 @@ kdo/
 #### Go Code
 
 - Follow standard Go conventions (`gofmt`, `go vet`)
-- Run `mage lint` before committing
+- Run `mage lint:check` before committing
 - No `//nolint` directives without justification in comments
 - Write tests for new functionality
 
@@ -269,7 +269,7 @@ func TestIntegration(t *testing.T) {
 2. Include YAML frontmatter with required fields
 3. Define clear capabilities and limitations
 4. Set appropriate permissions
-5. Test with `mage dev`
+5. Test with `mage dev:start`
 
 ### Adding Commands
 

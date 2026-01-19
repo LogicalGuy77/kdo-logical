@@ -9,6 +9,7 @@
     - [macOS (Homebrew - Recommended)](#macos-homebrew---recommended)
     - [Binary Installation](#binary-installation)
     - [Upgrading](#upgrading)
+    - [Uninstalling](#uninstalling)
     - [Development Image](#development-image)
     - [Advanced: Docker Direct](#advanced-docker-direct)
     - [From Source (Development Only)](#from-source-development-only)
@@ -246,7 +247,7 @@ go install github.com/magefile/mage@latest
 mage setup
 
 # Build the binary
-mage build
+mage build:binary
 
 # Binary is at ./bin/kdo
 ./bin/kdo version
@@ -390,6 +391,8 @@ Plugins hook into OpenCode lifecycle events to provide:
 - Context persistence across sessions
 - Verification gates for workflows
 - Spec tracking and compliance
+
+> **Note:** Plugin support is planned for future releases. Currently, KodeOps focuses on agents, commands, and skills.
 
 ### MCP Servers
 
