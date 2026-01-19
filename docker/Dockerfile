@@ -14,9 +14,12 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y \
     curl \
     git \
+    git-lfs \
     ca-certificates \
     gnupg \
-    && rm -rf /var/lib/apt/lists/*
+    shellcheck \
+    && rm -rf /var/lib/apt/lists/* \
+    && git lfs install
 
 # Install Node.js 22.x for MCP server support
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
@@ -29,9 +32,14 @@ ENV PATH="/root/.local/bin:${PATH}"
 
 # Install Go 1.24
 # Note: Update the URL when Go 1.24 is released. Using 1.23 as placeholder.
+# This is the base Go version used when no specific version is required.
 ARG GO_VERSION=1.23.4
 RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xzf -
 ENV PATH="/usr/local/go/bin:${PATH}"
+
+# Create toolchain cache directory for Go version synchronization
+# This directory stores downloaded Go toolchains and persists via volume mount
+RUN mkdir -p /root/.kdo/toolchains
 
 # Pre-install required MCP servers globally
 RUN npm install -g \
