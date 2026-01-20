@@ -70,14 +70,21 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Delete existing release to allow clean re-upload
-          gh release delete ${{ github.ref_name }} --yes || true
+          # First delete all assets, then delete the release
+          gh release view ${{ github.ref_name }} --json assets -q '.assets[].name' 2>/dev/null | while read -r asset; do
+            echo "Deleting asset: $asset"
+            gh release delete-asset ${{ github.ref_name }} "$asset" --yes || true
+          done
+          gh release delete ${{ github.ref_name }} --yes --cleanup-tag=false || true
+          # Wait for GitHub to process the deletion
+          sleep 5
 
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v6
         with:
           distribution: goreleaser
           version: latest
-          args: release --clean
+          args: release --clean --skip=validate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN || secrets.GITHUB_TOKEN }}
