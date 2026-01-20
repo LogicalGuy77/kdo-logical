@@ -36,13 +36,20 @@ ENV PATH="/root/.local/bin:${PATH}"
 # Note: Update the URL when Go 1.24 is released. Using 1.23 as placeholder.
 # This is the base Go version used when no specific version is required.
 ARG GO_VERSION=1.23.4
-RUN curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz" | tar -C /usr/local -xzf -
+ARG TARGETARCH
+RUN GOARCH=$(echo ${TARGETARCH} | sed 's/arm64/arm64/;s/amd64/amd64/') && \
+    curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${GOARCH}.tar.gz" | tar -C /usr/local -xzf -
 ENV PATH="/usr/local/go/bin:${PATH}"
 ENV GOPATH="/root/go"
 ENV PATH="${GOPATH}/bin:${PATH}"
 
 # Install Mage build tool
-RUN go install github.com/magefile/mage@latest
+# Download pre-built binary to avoid QEMU emulation issues with go install
+ARG MAGE_VERSION=1.15.0
+RUN MAGE_ARCH=$([ "${TARGETARCH}" = "arm64" ] && echo "ARM64" || echo "64bit") && \
+    curl -fsSL "https://github.com/magefile/mage/releases/download/v${MAGE_VERSION}/mage_${MAGE_VERSION}_Linux-${MAGE_ARCH}.tar.gz" | tar -xzf - -C /tmp && \
+    mv /tmp/mage /usr/local/bin/mage && \
+    chmod +x /usr/local/bin/mage
 
 # Create toolchain cache directory for Go version synchronization
 # This directory stores downloaded Go toolchains and persists via volume mount
