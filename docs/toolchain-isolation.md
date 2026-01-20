@@ -317,7 +317,7 @@ When running KodeOps in a container, the entrypoint script automatically synchro
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `KDO_GO_VERSION` | Override automatic version detection | `1.24.3` |
+| `KDO_GO_VERSION` | Override automatic version detection | `1.24.12` |
 | `KDO_GO_VERSION=base` | Use the container's base Go version | `base` |
 | `KDO_GO_SKIP_SETUP` | Skip development setup (mage/make) | `1` |
 
@@ -349,15 +349,15 @@ The container startup follows these phases:
 
 ━━━ Phase 2: Go Toolchain Sync ━━━
 → Resolving Go version...
-  Required Go version: 1.24.3
+  Required Go version: 1.24.12
   Toolchain not cached, downloading...
-→ Downloading Go 1.24.3 for linux/amd64...
-  URL: https://go.dev/dl/go1.24.3.linux-amd64.tar.gz
+→ Downloading Go 1.24.12 for linux/amd64...
+  URL: https://go.dev/dl/go1.24.12.linux-amd64.tar.gz
      [████████████████████████████████░] 97%
-→ Extracting to /root/.kdo/toolchains/go1.24.3...
-✓ Go 1.24.3 downloaded and cached
-→ Activating Go 1.24.3...
-✓ Go toolchain activated: go version go1.24.3 linux/amd64
+→ Extracting to /root/.kdo/toolchains/go1.24.12...
+✓ Go 1.24.12 downloaded and cached
+→ Activating Go 1.24.12...
+✓ Go toolchain activated: go version go1.24.12 linux/amd64
 
 ━━━ Phase 3: Development Setup ━━━
 → Detected magefiles/ - running mage setup...

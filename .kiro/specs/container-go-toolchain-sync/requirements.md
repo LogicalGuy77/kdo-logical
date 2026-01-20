@@ -8,10 +8,10 @@ This document specifies requirements for the Container Go Toolchain Sync feature
 
 - **Container**: The Docker container running KodeOps (either production or development mode)
 - **Workspace**: The directory mounted at `/workspace` inside the container, typically the user's project repository
-- **Toolchain**: The Go compiler and associated tools at a specific version (e.g., go1.24.3)
+- **Toolchain**: The Go compiler and associated tools at a specific version (e.g., go1.24.12)
 - **Entrypoint**: The shell script (`/entrypoint.sh`) that runs when the container starts
 - **Go_Mod**: The `go.mod` file that specifies Go module dependencies and toolchain requirements
-- **Toolchain_Directive**: The `toolchain` line in go.mod specifying the exact Go version to use (e.g., `toolchain go1.24.3`)
+- **Toolchain_Directive**: The `toolchain` line in go.mod specifying the exact Go version to use (e.g., `toolchain go1.24.12`)
 - **Go_Directive**: The `go` line in go.mod specifying the minimum Go version required (e.g., `go 1.24.0`)
 - **Toolchain_Cache**: A persistent directory (`/root/.kdo/toolchains`) for storing downloaded Go toolchains
 - **Base_Go_Version**: The Go version installed in the container image at build time (currently 1.23.4)

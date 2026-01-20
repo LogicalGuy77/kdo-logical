@@ -32,7 +32,7 @@ built: 2025-12-28T09:18:45Z
 ### ✅ Requirement 5.2: Tool Isolation and Version Control
 **Status**: PASSED
 
-- **Go Version Consistency**: Local Go 1.24.3 matches go.mod toolchain directive
+- **Go Version Consistency**: Local Go 1.24.12 matches go.mod toolchain directive
 - **Tool Availability**: All development tools (golangci-lint, gosec, gopherbadger) work correctly
 - **Version Pinning**: Tools use `@version` syntax for reproducible builds
 
@@ -56,7 +56,7 @@ $ make verify-setup
 ```bash
 $ make validate-ci-parity
 ✓ CI uses go-version-file: 'go.mod'
-✓ Local Go version matches go.mod: go1.24.3
+✓ Local Go version matches go.mod: go1.24.12
 ✓ CI uses 'make test'
 ✓ CI uses 'make lint'
 ✓ CI uses 'make build'
@@ -79,9 +79,9 @@ $ make validate-ci-parity
 
 ```bash
 $ make troubleshoot
-✓ Go is installed: go version go1.24.3 darwin/arm64
+✓ Go is installed: go version go1.24.12 darwin/arm64
 ✓ go.mod exists
-✓ toolchain directive found: toolchain go1.24.3
+✓ toolchain directive found: toolchain go1.24.12
 ✓ Can access Go module proxy
 ✓ All dependencies downloaded successfully
 ✓ golangci-lint works

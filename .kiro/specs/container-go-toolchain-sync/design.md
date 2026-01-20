@@ -94,7 +94,7 @@ flowchart TD
 **Interface**:
 ```bash
 # detect_go_version <go_mod_path>
-# Returns: Go version string (e.g., "1.24.3") or empty string if not found
+# Returns: Go version string (e.g., "1.24.12") or empty string if not found
 # Exit code: 0 on success, 1 on parse error
 
 detect_go_version() {
@@ -260,14 +260,14 @@ print_error() {
    ```
    ━━━ Go Toolchain Sync ━━━
    → Detecting Go version from /workspace/go.mod...
-     Found: toolchain go1.24.3
+     Found: toolchain go1.24.12
    → Checking toolchain cache...
-     Cache miss - downloading go1.24.3
-   → Downloading Go 1.24.3 for linux/amd64...
-     Downloading from https://go.dev/dl/go1.24.3.linux-amd64.tar.gz
+     Cache miss - downloading go1.24.12
+   → Downloading Go 1.24.12 for linux/amd64...
+     Downloading from https://go.dev/dl/go1.24.12.linux-amd64.tar.gz
      [████████████████████████████████] 100%
-   → Extracting to /root/.kdo/toolchains/go1.24.3...
-   ✓ Go toolchain ready: go1.24.3
+   → Extracting to /root/.kdo/toolchains/go1.24.12...
+   ✓ Go toolchain ready: go1.24.12
    ```
 
 3. **Development Setup Phase**
@@ -281,7 +281,7 @@ print_error() {
 4. **Ready Phase**
    ```
    ━━━ KodeOps Ready ━━━
-   ✓ Go version: go1.24.3 linux/amd64
+   ✓ Go version: go1.24.12 linux/amd64
    ✓ Workspace: /workspace
    ✓ OpenCode defaults: /root/.opencode
    
@@ -325,14 +325,14 @@ Go versions follow the pattern `<major>.<minor>.<patch>` where:
 - Minor: Feature release number (e.g., 24)
 - Patch: Bug fix release number (e.g., 3)
 
-Examples: `1.24.3`, `1.23.4`, `1.22.0`
+Examples: `1.24.12`, `1.23.4`, `1.22.0`
 
 ### Cache Directory Structure
 
 ```
 /root/.kdo/
 └── toolchains/
-    ├── go1.24.3/
+    ├── go1.24.12/
     │   ├── bin/
     │   │   ├── go
     │   │   └── gofmt
@@ -357,7 +357,7 @@ Examples: `1.24.3`, `1.23.4`, `1.22.0`
 
 ```
 # Toolchain directive (preferred)
-toolchain go1.24.3
+toolchain go1.24.12
 
 # Go directive (fallback)
 go 1.24.0
@@ -462,7 +462,7 @@ Unit tests focus on the pure functions that can be tested in isolation:
    - Malformed content
 
 2. **Cache path tests**: Test `get_cached_toolchain_path` with various versions
-   - Standard versions (1.24.3)
+   - Standard versions (1.24.12)
    - Two-part versions (1.24)
    - Edge cases
 

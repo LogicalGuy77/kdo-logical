@@ -62,7 +62,7 @@ These variables use the `KDO_` prefix for namespace separation:
 | `KDO_VERBOSE` | Enable verbose output (`true` or `false`) | `false` | No |
 | `KDO_QUIET` | Suppress non-essential output (`true` or `false`) | `false` | No |
 | `KDO_NO_COLOR` | Disable colored output (`true` or `false`) | `false` | No |
-| `KDO_GO_VERSION` | Override Go version detection (e.g., `1.24.3` or `base` to skip sync) | auto-detected | No |
+| `KDO_GO_VERSION` | Override Go version detection (e.g., `1.24.12` or `base` to skip sync) | auto-detected | No |
 | `KDO_GO_SKIP_SETUP` | Skip development setup (mage/make) on container start (`1` to skip) | - | No |
 
 ## Testing Pre-Release Containers

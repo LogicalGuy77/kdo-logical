@@ -73,7 +73,7 @@ print_error() {
 #   go_mod_path - Path to the go.mod file
 #
 # Returns:
-#   Prints the Go version string (e.g., "1.24.3") to stdout
+#   Prints the Go version string (e.g., "1.24.12") to stdout
 #   Returns empty string if file doesn't exist or can't be parsed
 #
 # Exit codes:
@@ -137,14 +137,14 @@ TOOLCHAIN_CACHE="/root/.kdo/toolchains"
 # Checks if a Go toolchain version is already cached and functional.
 #
 # Arguments:
-#   version - Go version string (e.g., "1.24.3")
+#   version - Go version string (e.g., "1.24.12")
 #
 # Returns:
 #   0 - Toolchain is cached and the go binary exists
 #   1 - Toolchain is not cached or incomplete
 #
 # Example:
-#   if is_toolchain_cached "1.24.3"; then
+#   if is_toolchain_cached "1.24.12"; then
 #       echo "Using cached toolchain"
 #   fi
 is_toolchain_cached() {
@@ -164,15 +164,15 @@ is_toolchain_cached() {
 # Returns the path to a cached toolchain's root directory.
 #
 # Arguments:
-#   version - Go version string (e.g., "1.24.3")
+#   version - Go version string (e.g., "1.24.12")
 #
 # Returns:
 #   Prints the path to the toolchain root directory
 #   Format: /root/.kdo/toolchains/go<version>
 #
 # Example:
-#   path=$(get_cached_toolchain_path "1.24.3")
-#   # Returns: /root/.kdo/toolchains/go1.24.3
+#   path=$(get_cached_toolchain_path "1.24.12")
+#   # Returns: /root/.kdo/toolchains/go1.24.12
 get_cached_toolchain_path() {
     local version="$1"
     echo "${TOOLCHAIN_CACHE}/go${version}"
@@ -216,7 +216,7 @@ detect_architecture() {
 # Generates the download URL for a Go toolchain from the official Go download server.
 #
 # Arguments:
-#   version - Go version string (e.g., "1.24.3")
+#   version - Go version string (e.g., "1.24.12")
 #
 # Returns:
 #   Prints the complete download URL to stdout
@@ -226,9 +226,9 @@ detect_architecture() {
 #   0 - Always succeeds
 #
 # Example:
-#   url=$(get_download_url "1.24.3")
-#   # On amd64: https://go.dev/dl/go1.24.3.linux-amd64.tar.gz
-#   # On arm64: https://go.dev/dl/go1.24.3.linux-arm64.tar.gz
+#   url=$(get_download_url "1.24.12")
+#   # On amd64: https://go.dev/dl/go1.24.12.linux-amd64.tar.gz
+#   # On arm64: https://go.dev/dl/go1.24.12.linux-arm64.tar.gz
 #
 # Requirements: 6.2
 get_download_url() {
@@ -265,7 +265,7 @@ get_download_url() {
 #   - Displays progress bar to stdout during download
 #
 # Example:
-#   if download_with_progress "https://go.dev/dl/go1.24.3.linux-amd64.tar.gz" "/tmp/go.tar.gz"; then
+#   if download_with_progress "https://go.dev/dl/go1.24.12.linux-amd64.tar.gz" "/tmp/go.tar.gz"; then
 #       echo "Download complete"
 #   else
 #       echo "Download failed"
@@ -322,7 +322,7 @@ download_with_progress() {
 # and cleans up temporary files.
 #
 # Arguments:
-#   version - Go version string (e.g., "1.24.3")
+#   version - Go version string (e.g., "1.24.12")
 #
 # Returns:
 #   0 - Success (toolchain downloaded and extracted)
@@ -334,7 +334,7 @@ download_with_progress() {
 #   - Displays progress messages during download
 #
 # Example:
-#   if download_toolchain "1.24.3"; then
+#   if download_toolchain "1.24.12"; then
 #       echo "Toolchain downloaded successfully"
 #   else
 #       echo "Download failed"
@@ -462,7 +462,7 @@ download_toolchain() {
 #
 # Arguments:
 #   toolchain_path - Path to the toolchain root directory
-#                    (e.g., "/root/.kdo/toolchains/go1.24.3")
+#                    (e.g., "/root/.kdo/toolchains/go1.24.12")
 #
 # Returns:
 #   0 - Success (toolchain activated and verified)
@@ -473,7 +473,7 @@ download_toolchain() {
 #   - Exports the updated PATH
 #
 # Example:
-#   if activate_toolchain "/root/.kdo/toolchains/go1.24.3"; then
+#   if activate_toolchain "/root/.kdo/toolchains/go1.24.12"; then
 #       echo "Toolchain activated"
 #       go version  # Uses the activated toolchain
 #   else
@@ -545,12 +545,12 @@ activate_toolchain() {
 #
 # Valid formats:
 #   - X.Y (e.g., "1.24", "2.0")
-#   - X.Y.Z (e.g., "1.24.3", "2.0.0")
+#   - X.Y.Z (e.g., "1.24.12", "2.0.0")
 #
 # Invalid formats:
 #   - go1.24 (has "go" prefix)
-#   - v1.24.3 (has "v" prefix)
-#   - 1.24.3.4 (too many parts)
+#   - v1.24.12 (has "v" prefix)
+#   - 1.24.12.4 (too many parts)
 #   - abc (non-numeric)
 #   - empty string
 #
@@ -562,7 +562,7 @@ activate_toolchain() {
 #   1 - Invalid version format
 #
 # Example:
-#   if is_valid_go_version "1.24.3"; then
+#   if is_valid_go_version "1.24.12"; then
 #       echo "Valid version"
 #   fi
 #
@@ -603,7 +603,7 @@ is_valid_go_version() {
 #   go_mod_path - Optional path to go.mod file (default: /workspace/go.mod)
 #
 # Returns:
-#   Prints the resolved Go version string to stdout (e.g., "1.24.3")
+#   Prints the resolved Go version string to stdout (e.g., "1.24.12")
 #   Returns empty string if:
 #     - KDO_GO_VERSION is "base"
 #     - No version could be detected from go.mod
@@ -615,12 +615,12 @@ is_valid_go_version() {
 # Environment variables:
 #   KDO_GO_VERSION - Override automatic version detection
 #                    Set to "base" to use the container's base Go version
-#                    Set to a version like "1.24.3" to use that specific version
+#                    Set to a version like "1.24.12" to use that specific version
 #
 # Example:
 #   # Use environment variable override
-#   export KDO_GO_VERSION="1.24.3"
-#   version=$(resolve_go_version)  # Returns "1.24.3"
+#   export KDO_GO_VERSION="1.24.12"
+#   version=$(resolve_go_version)  # Returns "1.24.12"
 #
 #   # Use base Go version
 #   export KDO_GO_VERSION="base"
@@ -652,7 +652,7 @@ resolve_go_version() {
         
         # Invalid format - log warning and fall back to go.mod detection
         print_warning "KDO_GO_VERSION='${KDO_GO_VERSION}' is not a valid version format"
-        print_progress "Valid formats: X.Y (e.g., 1.24) or X.Y.Z (e.g., 1.24.3)"
+        print_progress "Valid formats: X.Y (e.g., 1.24) or X.Y.Z (e.g., 1.24.12)"
         print_progress "Falling back to go.mod detection..."
     fi
     
@@ -796,7 +796,7 @@ run_dev_setup() {
 # Environment variables:
 #   KDO_GO_VERSION - Override automatic version detection
 #                    Set to "base" to use the container's base Go version
-#                    Set to a version like "1.24.3" to use that specific version
+#                    Set to a version like "1.24.12" to use that specific version
 #
 # Side effects:
 #   - May download Go toolchain to cache directory

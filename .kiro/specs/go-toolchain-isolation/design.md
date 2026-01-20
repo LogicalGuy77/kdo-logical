@@ -39,7 +39,7 @@ graph TB
 ### ✅ Already Compliant
 
 1. **Go Toolchain Pinning**:
-   - `go.mod` has `go 1.24.0` and `toolchain go1.24.3` ✅
+   - `go.mod` has `go 1.24.0` and `toolchain go1.24.12` ✅
    - Exact toolchain version specified ✅
 
 2. **Dependency Management**:
@@ -66,7 +66,7 @@ graph TB
 
 **Key Insight**: When using `go run <module>@<version>`, there are **two separate versions**:
 
-1. **Go Toolchain Version**: Controlled by `toolchain go1.24.3` in go.mod
+1. **Go Toolchain Version**: Controlled by `toolchain go1.24.12` in go.mod
 2. **Tool Version**: Controlled by `@version` in the `go run` command
 
 **How it works:**
@@ -75,20 +75,20 @@ graph TB
 go run github.com/golangci/golangci-lint/cmd/golangci-lint@v1.55.2
 
 # Go automatically:
-# 1. Uses Go 1.24.3 (from toolchain directive in go.mod)
+# 1. Uses Go 1.24.12 (from toolchain directive in go.mod)
 # 2. Downloads golangci-lint v1.55.2 (from @version)
-# 3. Runs golangci-lint v1.55.2 using Go 1.24.3
+# 3. Runs golangci-lint v1.55.2 using Go 1.24.12
 ```
 
 **Verification Commands:**
 ```bash
 # Check which Go version is being used
 go version
-# Output: go version go1.24.3 darwin/arm64
+# Output: go version go1.24.12 darwin/arm64
 
 # Check project's required Go version
 grep "^toolchain" go.mod
-# Output: toolchain go1.24.3
+# Output: toolchain go1.24.12
 
 # These should match for consistency
 ```

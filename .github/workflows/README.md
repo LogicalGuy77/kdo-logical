@@ -20,7 +20,7 @@ Runs on every push and pull request to the `main` branch.
 │                      CI Pipeline                            │
 ├─────────────────────────────────────────────────────────────┤
 │  1. Checkout code                                           │
-│  2. Setup Go 1.24.3                                         │
+│  2. Setup Go 1.24.12                                        │
 │  3. Install Mage build system                               │
 │  4. Run golangci-lint (5 minute timeout)                    │
 │  5. Run `mage ci` (lint → test:unit → build)                │

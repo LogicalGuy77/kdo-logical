@@ -5,7 +5,7 @@ inclusion: always
 
 ## Language & Runtime
 
-- **Go 1.24+** (toolchain go1.24.3)
+- **Go 1.24+** (toolchain go1.24.12)
 - Module: `github.com/actualyze-ai/kdo`
 - **Container-First Design**: Zero-dependency Docker deployment with OpenCode inside
 
@@ -206,7 +206,7 @@ KDO_DEFAULT_MODE=dev                # Default start mode
 KDO_VERBOSE=true                    # Enable verbose output
 KDO_QUIET=false                     # Suppress non-essential output
 KDO_NO_COLOR=false                  # Disable colored output
-KDO_GO_VERSION=1.24.3               # Override Go version detection (or "base" to skip sync)
+KDO_GO_VERSION=1.24.12               # Override Go version detection (or "base" to skip sync)
 KDO_GO_SKIP_SETUP=1                 # Skip development setup (mage/make) on container start
 ```
 

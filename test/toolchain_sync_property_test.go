@@ -1630,9 +1630,9 @@ func TestProperty_EnvironmentVariableOverride(t *testing.T) {
 
 // genInvalidGoVersion generates invalid Go version strings for testing.
 // Invalid formats include:
-// - Versions with "go" prefix (e.g., "go1.24.3")
-// - Versions with "v" prefix (e.g., "v1.24.3")
-// - Versions with too many parts (e.g., "1.24.3.4")
+// - Versions with "go" prefix (e.g., "go1.24.12")
+// - Versions with "v" prefix (e.g., "v1.24.12")
+// - Versions with too many parts (e.g., "1.24.12.4")
 // - Non-numeric strings (e.g., "abc", "latest")
 // - Single numbers (missing minor version)
 // - Versions with spaces
@@ -1811,7 +1811,7 @@ resolve_go_version() {
         
         # Invalid format - log warning and fall back to go.mod detection
         print_warning "KDO_GO_VERSION='${KDO_GO_VERSION}' is not a valid version format"
-        print_progress "Valid formats: X.Y (e.g., 1.24) or X.Y.Z (e.g., 1.24.3)"
+        print_progress "Valid formats: X.Y (e.g., 1.24) or X.Y.Z (e.g., 1.24.12)"
         print_progress "Falling back to go.mod detection..."
     fi
     
@@ -1994,7 +1994,7 @@ resolve_go_version() {
         
         # Invalid format - log warning and fall back to go.mod detection
         print_warning "KDO_GO_VERSION='${KDO_GO_VERSION}' is not a valid version format"
-        print_progress "Valid formats: X.Y (e.g., 1.24) or X.Y.Z (e.g., 1.24.3)"
+        print_progress "Valid formats: X.Y (e.g., 1.24) or X.Y.Z (e.g., 1.24.12)"
         print_progress "Falling back to go.mod detection..."
     fi
     
