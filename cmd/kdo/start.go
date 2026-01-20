@@ -153,6 +153,9 @@ Examples:
 			EnvVars:     buildEnvVars(apiKey),
 			Mounts:      mounts,
 			Interactive: !startDetach,
+			Ports: []docker.PortBinding{
+				{HostPort: "1455", ContainerPort: "1455", Protocol: "tcp"}, // OpenCode OAuth callback
+			},
 		}
 
 		containerID, err := client.CreateContainer(ctx, cfg)

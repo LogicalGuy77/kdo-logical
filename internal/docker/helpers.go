@@ -7,6 +7,7 @@ import (
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
+	"github.com/docker/go-connections/nat"
 )
 
 func buildEnvSlice(envMap map[string]string) []string {
@@ -99,4 +100,32 @@ func formatBytes(bytes int64) string {
 
 func isKDOImage(tag string) bool {
 	return strings.Contains(tag, "ghcr.io/actualyze-ai/kdo")
+}
+
+// buildPortBindings converts PortBinding slice to Docker's port binding format.
+func buildPortBindings(ports []PortBinding) (nat.PortSet, nat.PortMap) {
+	if len(ports) == 0 {
+		return nil, nil
+	}
+
+	exposedPorts := nat.PortSet{}
+	portBindings := nat.PortMap{}
+
+	for _, p := range ports {
+		protocol := p.Protocol
+		if protocol == "" {
+			protocol = "tcp"
+		}
+
+		containerPort := nat.Port(fmt.Sprintf("%s/%s", p.ContainerPort, protocol))
+		exposedPorts[containerPort] = struct{}{}
+		portBindings[containerPort] = []nat.PortBinding{
+			{
+				HostIP:   "0.0.0.0",
+				HostPort: p.HostPort,
+			},
+		}
+	}
+
+	return exposedPorts, portBindings
 }

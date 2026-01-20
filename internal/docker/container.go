@@ -16,6 +16,8 @@ import (
 
 // CreateContainer creates a new KDO container.
 func (c *Client) CreateContainer(ctx context.Context, cfg ContainerConfig) (string, error) {
+	exposedPorts, portBindings := buildPortBindings(cfg.Ports)
+
 	containerCfg := &container.Config{
 		Image:        cfg.Image,
 		Tty:          cfg.Interactive,
@@ -26,6 +28,7 @@ func (c *Client) CreateContainer(ctx context.Context, cfg ContainerConfig) (stri
 		Env:          buildEnvSlice(cfg.EnvVars),
 		WorkingDir:   "/workspace",
 		Cmd:          cfg.Cmd,
+		ExposedPorts: exposedPorts,
 		Labels: map[string]string{
 			"com.kodeops.managed": "true",
 			"com.kodeops.mode":    modeLabel(cfg.DevMode),
@@ -33,7 +36,8 @@ func (c *Client) CreateContainer(ctx context.Context, cfg ContainerConfig) (stri
 	}
 
 	hostCfg := &container.HostConfig{
-		Mounts: buildMounts(cfg.Mounts),
+		Mounts:       buildMounts(cfg.Mounts),
+		PortBindings: portBindings,
 	}
 
 	resp, err := c.api.ContainerCreate(ctx, containerCfg, hostCfg, nil, nil, cfg.Name)

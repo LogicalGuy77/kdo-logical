@@ -16,6 +16,14 @@ type ContainerConfig struct {
 	EnvVars     map[string]string
 	Mounts      []MountConfig
 	Interactive bool
+	Ports       []PortBinding // Port bindings (host:container)
+}
+
+// PortBinding represents a port mapping between host and container.
+type PortBinding struct {
+	HostPort      string
+	ContainerPort string
+	Protocol      string // "tcp" or "udp", defaults to "tcp"
 }
 
 // MountConfig represents a volume mount.
