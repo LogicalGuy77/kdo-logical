@@ -5,7 +5,6 @@ import (
 	"io"
 	"os"
 	"os/signal"
-	"syscall"
 
 	"github.com/docker/docker/api/types"
 	"github.com/docker/docker/api/types/container"
@@ -42,9 +41,9 @@ func streamWithResize(ctx context.Context, containerID string, resp types.Hijack
 	// Set initial terminal size
 	resizeContainer(ctx, cli, containerID)
 
-	// Handle window resize signals
+	// Handle window resize signals (Unix only, no-op on Windows)
 	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, syscall.SIGWINCH)
+	setupResizeSignal(sigChan)
 	defer signal.Stop(sigChan)
 
 	go func() {
