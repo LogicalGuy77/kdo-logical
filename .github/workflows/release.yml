@@ -79,6 +79,28 @@ jobs:
           # Wait for GitHub to process the deletion
           sleep 5
 
+      - name: Get previous stable tag for changelog
+        id: prev_tag
+        run: |
+          CURRENT_TAG="${{ github.ref_name }}"
+          
+          # Check if current tag is a stable release (no alpha/beta/rc)
+          if [[ "$CURRENT_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            # For stable releases, find the previous stable tag
+            PREV=$(git tag --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | grep -v "^${CURRENT_TAG}$" | head -1)
+            if [ -n "$PREV" ]; then
+              echo "Stable release detected. Using previous stable tag: $PREV"
+              echo "tag=$PREV" >> $GITHUB_OUTPUT
+            else
+              echo "No previous stable tag found, using default behavior"
+              echo "tag=" >> $GITHUB_OUTPUT
+            fi
+          else
+            # For pre-releases, use default GoReleaser behavior (previous tag)
+            echo "Pre-release detected, using default changelog behavior"
+            echo "tag=" >> $GITHUB_OUTPUT
+          fi
+
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v6
         with:
@@ -88,6 +110,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN || secrets.GITHUB_TOKEN }}
+          GORELEASER_PREVIOUS_TAG: ${{ steps.prev_tag.outputs.tag || '' }}
 
       - name: Sign checksums with Cosign
         run: |
