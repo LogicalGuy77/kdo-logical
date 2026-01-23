@@ -17,6 +17,9 @@ type ContainerConfig struct {
 	Mounts      []MountConfig
 	Interactive bool
 	Ports       []PortBinding // Port bindings (host:container)
+	User        string        // Username to run as inside container
+	UID         int           // User ID to run as inside container
+	GID         int           // Group ID to run as inside container
 }
 
 // PortBinding represents a port mapping between host and container.

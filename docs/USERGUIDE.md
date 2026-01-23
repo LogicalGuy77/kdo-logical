@@ -225,9 +225,21 @@ docker pull ghcr.io/actualyze-ai/kdo:latest
 docker run -it --rm \
   -v $(pwd):/workspace \
   -e OPENROUTER_API_KEY \
+  -e KDO_UID=$(id -u) \
+  -e KDO_GID=$(id -g) \
   -w /workspace \
   ghcr.io/actualyze-ai/kdo:latest
 ```
+
+#### Container User Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `KDO_UID` | `1001` | User ID for the container process. Set to your host UID to ensure files created in the workspace are owned by you. |
+| `KDO_GID` | `1001` | Group ID for the container process. Set to your host GID for proper file permissions. |
+| `KDO_USER` | `kdouser` | Username created inside the container. |
+
+> **Security:** Running as root (UID 0) is not allowed. The container will exit with an error if `KDO_UID=0` is specified.
 
 ### From Source (Development Only)
 
@@ -427,6 +439,23 @@ kdo start --dev
 ```
 
 You'll see the TUI interface. Type your request or use a slash command.
+
+#### User and File Ownership
+
+By default, KodeOps runs container processes as your host user (auto-detected UID/GID). This ensures files created in the workspace are owned by you, not root.
+
+```bash
+# Default: auto-detect current user
+kdo start
+
+# Override with specific UID/GID
+kdo start --uid 1000 --gid 1000
+
+# Specify username (for display purposes)
+kdo start --user myuser --uid 1000 --gid 1000
+```
+
+> **Security Note:** Running as root (UID 0) is not allowed for security reasons. KodeOps will reject attempts to run with `--uid 0` or `--gid 0`.
 
 ### Basic Navigation
 

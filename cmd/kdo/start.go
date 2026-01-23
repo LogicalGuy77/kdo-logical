@@ -20,6 +20,9 @@ var (
 	startName      string
 	startImageTag  string
 	startSkipLocal bool
+	startUser      string
+	startUID       int
+	startGID       int
 )
 
 var startCmd = &cobra.Command{
@@ -27,13 +30,18 @@ var startCmd = &cobra.Command{
 	Short: "Start the KodeOps container",
 	Long: `Start the KodeOps container in production or development mode.
 
+By default, the container runs processes as the current host user (auto-detected).
+This ensures files created in the workspace are owned by you, not root.
+Running as root (UID 0) is not allowed for security reasons.
+
 Examples:
   kdo start
   kdo start --dev
   kdo start --detach
   kdo start --workdir /path/to/workspace
   kdo start --name my-kdo
-  kdo start --image-tag v0.1.0-alpha.1`,
+  kdo start --image-tag v0.1.0-alpha.1
+  kdo start --uid 1000 --gid 1000`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		devMode := startDev
 		if !startDev && viper.GetString("default-mode") == "dev" {
@@ -142,6 +150,12 @@ Examples:
 			return err
 		}
 
+		// Resolve user configuration (auto-detect or use flag overrides)
+		userInfo, err := resolveUserConfig(startUser, startUID, startGID)
+		if err != nil {
+			return fmt.Errorf("resolving user config: %w", err)
+		}
+
 		mounts := buildStartMounts(devMode, startSkipLocal, repoRoot, workdir, homeDir)
 
 		cfg := docker.ContainerConfig{
@@ -156,6 +170,9 @@ Examples:
 			Ports: []docker.PortBinding{
 				{HostPort: "1455", ContainerPort: "1455", Protocol: "tcp"}, // OpenCode OAuth callback
 			},
+			User: userInfo.Username,
+			UID:  userInfo.UID,
+			GID:  userInfo.GID,
 		}
 
 		containerID, err := client.CreateContainer(ctx, cfg)
@@ -190,6 +207,9 @@ func init() {
 	startCmd.Flags().StringVar(&startName, "name", "", "container name")
 	startCmd.Flags().StringVar(&startImageTag, "image-tag", "", "container image tag to use (e.g., v0.1.0-alpha.1)")
 	startCmd.Flags().BoolVar(&startSkipLocal, "skip-local", false, "ignore .opencode directory in workspace (use only KodeOps defaults)")
+	startCmd.Flags().StringVar(&startUser, "user", "", "username to run as inside container (default: auto-detect)")
+	startCmd.Flags().IntVar(&startUID, "uid", -1, "user ID to run as inside container (default: auto-detect)")
+	startCmd.Flags().IntVar(&startGID, "gid", -1, "group ID to run as inside container (default: auto-detect)")
 	registerContainerNameCompletion(startCmd)
 }
 

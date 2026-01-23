@@ -79,3 +79,84 @@ func mountExists(mounts []docker.MountConfig, source, target string, ro bool) bo
 	}
 	return false
 }
+
+func TestValidateUserIDs(t *testing.T) {
+	tests := []struct {
+		name    string
+		uid     int
+		gid     int
+		wantErr bool
+		errMsg  string
+	}{
+		{"valid non-root", 1000, 1000, false, ""},
+		{"root uid rejected", 0, 1000, true, "UID 0"},
+		{"root gid rejected", 1000, 0, true, "GID 0"},
+		{"both root rejected", 0, 0, true, "UID 0"},
+		{"negative uid allowed", -1, 1000, false, ""},
+		{"negative gid allowed", 1000, -1, false, ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := validateUserIDs(tt.uid, tt.gid)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("expected error containing %q, got nil", tt.errMsg)
+				}
+			} else {
+				if err != nil {
+					t.Fatalf("unexpected error: %v", err)
+				}
+			}
+		})
+	}
+}
+
+func TestResolveUserConfigRejectsRoot(t *testing.T) {
+	tests := []struct {
+		name    string
+		uid     int
+		gid     int
+		wantErr bool
+	}{
+		{"explicit uid 0 rejected", 0, 1000, true},
+		{"explicit gid 0 rejected", 1000, 0, true},
+		{"valid explicit ids", 1000, 1000, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, err := resolveUserConfig("", tt.uid, tt.gid)
+			if tt.wantErr && err == nil {
+				t.Fatal("expected error for root user/group")
+			}
+			if !tt.wantErr && err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+		})
+	}
+}
+
+func TestResolveUserConfigAutoDetect(t *testing.T) {
+	// Test auto-detection (no explicit flags)
+	info, err := resolveUserConfig("", -1, -1)
+
+	// If running as root, expect error; otherwise expect success
+	if err != nil {
+		if info != nil {
+			t.Fatal("expected nil info on error")
+		}
+		// Running as root is expected to fail
+		return
+	}
+
+	if info.UID <= 0 {
+		t.Fatalf("expected positive UID, got %d", info.UID)
+	}
+	if info.GID <= 0 {
+		t.Fatalf("expected positive GID, got %d", info.GID)
+	}
+	if info.Username == "" {
+		t.Fatal("expected non-empty username")
+	}
+}

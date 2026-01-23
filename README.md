@@ -267,6 +267,7 @@ export TAVILY_API_KEY="tvly-xxxxx"
 
 ```bash
 # Start the container (interactive by default)
+# Automatically runs as your host user (not root) for proper file ownership
 kdo start
 
 # Check status and logs
@@ -279,6 +280,8 @@ kdo exec bash
 # Stop the container
 kdo stop
 ```
+
+> **Note:** By default, KodeOps runs container processes as your host user (auto-detected UID/GID). This ensures files created in the workspace are owned by you, not root. Running as root is not allowed for security reasons.
 
 ### Development Mode (Hot Reloading)
 

@@ -64,6 +64,35 @@ These variables use the `KDO_` prefix for namespace separation:
 | `KDO_NO_COLOR` | Disable colored output (`true` or `false`) | `false` | No |
 | `KDO_GO_VERSION` | Override Go version detection (e.g., `1.24.12` or `base` to skip sync) | auto-detected | No |
 | `KDO_GO_SKIP_SETUP` | Skip development setup (mage/make) on container start (`1` to skip) | - | No |
+| `KDO_USER` | Username for container user (display purposes) | auto-detected | No |
+| `KDO_UID` | User ID to run container processes as | auto-detected | No |
+| `KDO_GID` | Group ID to run container processes as | auto-detected | No |
+
+## Container User Configuration
+
+By default, KodeOps runs container processes as your host user (auto-detected UID/GID). This ensures files created in the workspace are owned by you, not root.
+
+### Command-Line Flags
+
+```bash
+# Default: auto-detect current user
+kdo start
+
+# Override with specific UID/GID
+kdo start --uid 1000 --gid 1000
+
+# Specify username (for display purposes)
+kdo start --user myuser --uid 1000 --gid 1000
+```
+
+### Security
+
+Running as root (UID 0) is **not allowed** for security reasons. KodeOps will reject:
+- `--uid 0` flag
+- `--gid 0` flag
+- Running `kdo` as the root user
+
+This follows the principle of least privilege and prevents accidental file permission issues.
 
 ## Testing Pre-Release Containers
 

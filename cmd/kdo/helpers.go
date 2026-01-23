@@ -5,7 +5,9 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"os/user"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -282,4 +284,90 @@ func loadConfigFileValues() map[string]interface{} {
 	}
 	_ = yaml.Unmarshal(data, &values)
 	return values
+}
+
+// UserInfo holds information about the current user.
+type UserInfo struct {
+	Username string
+	UID      int
+	GID      int
+}
+
+// detectCurrentUser returns information about the current user.
+func detectCurrentUser() (*UserInfo, error) {
+	currentUser, err := user.Current()
+	if err != nil {
+		return nil, fmt.Errorf("getting current user: %w", err)
+	}
+
+	uid, err := strconv.Atoi(currentUser.Uid)
+	if err != nil {
+		return nil, fmt.Errorf("parsing uid: %w", err)
+	}
+
+	gid, err := strconv.Atoi(currentUser.Gid)
+	if err != nil {
+		return nil, fmt.Errorf("parsing gid: %w", err)
+	}
+
+	return &UserInfo{
+		Username: currentUser.Username,
+		UID:      uid,
+		GID:      gid,
+	}, nil
+}
+
+// validateUserIDs checks that UID and GID are not root (0).
+func validateUserIDs(uid, gid int) error {
+	if uid == 0 {
+		return fmt.Errorf("running as root (UID 0) is not allowed for security reasons")
+	}
+	if gid == 0 {
+		return fmt.Errorf("running with root group (GID 0) is not allowed for security reasons")
+	}
+	return nil
+}
+
+// resolveExplicitUserConfig handles explicit UID/GID flag overrides.
+func resolveExplicitUserConfig(userFlag string, uidFlag, gidFlag int) (*UserInfo, error) {
+	if err := validateUserIDs(uidFlag, gidFlag); err != nil {
+		return nil, err
+	}
+
+	info := &UserInfo{Username: userFlag, UID: uidFlag, GID: gidFlag}
+
+	if uidFlag < 0 || gidFlag < 0 {
+		detected, err := detectCurrentUser()
+		if err != nil {
+			return nil, err
+		}
+		if uidFlag < 0 {
+			info.UID = detected.UID
+		}
+		if gidFlag < 0 {
+			info.GID = detected.GID
+		}
+		if info.Username == "" {
+			info.Username = detected.Username
+		}
+	}
+	return info, nil
+}
+
+// resolveUserConfig returns user configuration based on flags and auto-detection.
+func resolveUserConfig(userFlag string, uidFlag, gidFlag int) (*UserInfo, error) {
+	if uidFlag >= 0 || gidFlag >= 0 {
+		return resolveExplicitUserConfig(userFlag, uidFlag, gidFlag)
+	}
+
+	detected, err := detectCurrentUser()
+	if err != nil {
+		return nil, err
+	}
+
+	if detected.UID == 0 {
+		return nil, fmt.Errorf("running as root (UID 0) is not allowed; please run kdo as a non-root user")
+	}
+
+	return detected, nil
 }

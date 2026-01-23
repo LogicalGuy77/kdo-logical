@@ -2,7 +2,8 @@
 set -e
 
 # KodeOps Container Entrypoint
-# This script validates environment variables before starting OpenCode.
+# This script validates environment variables, sets up the user environment,
+# and starts OpenCode as the specified user.
 
 # Color codes for output
 RED='\033[0;31m'
@@ -11,6 +12,145 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 CYAN='\033[0;36m'
 NC='\033[0m' # No Color
+
+# =============================================================================
+# User Setup Functions
+# =============================================================================
+# These functions handle creating the container user based on KDO_UID/KDO_GID
+# environment variables passed from the host.
+
+# Global variable to track if we're running as a non-root user
+KDO_RUN_AS_USER=""
+
+# setup_user
+# Creates a user and group matching the host user's UID/GID.
+# This ensures files created in the workspace are owned by the host user.
+#
+# Environment variables:
+#   KDO_USER - Username to create (default: kdouser)
+#   KDO_UID  - User ID (default: 1001, cannot be 0)
+#   KDO_GID  - Group ID (default: 1001)
+#
+# Returns:
+#   Sets KDO_RUN_AS_USER to the username if non-root user is configured
+setup_user() {
+    # Default UID/GID to 1001 if not set
+    KDO_UID="${KDO_UID:-1001}"
+    KDO_GID="${KDO_GID:-1001}"
+
+    # UID must be non-zero for security
+    if [ "$KDO_UID" = "0" ]; then
+        print_error "Running as root (UID 0) is not allowed for security reasons"
+        exit 1
+    fi
+
+    local username="${KDO_USER:-kdouser}"
+
+    # Reject root username explicitly to prevent privilege escalation
+    if [ "$username" = "root" ]; then
+        print_error "Running as root user is not allowed for security reasons"
+        exit 1
+    fi
+    local uid="$KDO_UID"
+    local gid="$KDO_GID"
+    local home_dir="/home/${username}"
+
+    # Remove default ubuntu user/group to free up UID/GID 1000
+    userdel ubuntu 2>/dev/null || true
+    groupdel ubuntu 2>/dev/null || true
+
+    # Create group if it doesn't exist
+    if ! getent group "$gid" > /dev/null 2>&1; then
+        if ! groupadd -g "$gid" "${username}group" 2>&1; then
+            print_error "Failed to create group '${username}group' with GID=${gid}"
+            print_error "groupadd command failed - check if GID is valid"
+            exit 1
+        fi
+    fi
+
+    # Create user if it doesn't exist
+    if ! id "$username" > /dev/null 2>&1; then
+        if ! useradd -m -u "$uid" -g "$gid" -d "$home_dir" -s /bin/bash "$username" 2>&1; then
+            print_error "Failed to create user '${username}' with UID=${uid}, GID=${gid}"
+            print_error "useradd command failed - check if UID/GID are valid"
+            exit 1
+        fi
+    fi
+
+    # Ensure home directory exists and has correct ownership
+    mkdir -p "$home_dir"
+    chown "$uid:$gid" "$home_dir"
+
+    # Create .kdo directory in user's home
+    mkdir -p "${home_dir}/.kdo"
+    chown "$uid:$gid" "${home_dir}/.kdo"
+
+    # Link root's installed tools to user's home (OpenCode, uv, etc.)
+    if [ -d "/root/.opencode" ]; then
+        if [ ! -d "${home_dir}/.opencode" ]; then
+            cp -r /root/.opencode "${home_dir}/.opencode"
+            chown -R "$uid:$gid" "${home_dir}/.opencode"
+        fi
+    fi
+
+    # Ensure user can access Go toolchains
+    if [ -d "/root/.kdo/toolchains" ]; then
+        ln -sf /root/.kdo/toolchains "${home_dir}/.kdo/toolchains" 2>/dev/null || true
+    fi
+
+    # Set up uv for the user if installed
+    if [ -d "/root/.local/bin" ]; then
+        mkdir -p "${home_dir}/.local"
+        chown "$uid:$gid" "${home_dir}/.local"
+        ln -sf /root/.local/bin "${home_dir}/.local/bin" 2>/dev/null || true
+    fi
+
+    # Copy gitconfig if mounted at /root
+    if [ -f "/root/.gitconfig" ]; then
+        cp /root/.gitconfig "${home_dir}/.gitconfig" 2>/dev/null || true
+        chown "$uid:$gid" "${home_dir}/.gitconfig" 2>/dev/null || true
+    fi
+
+    # Set up SSH access - symlink from root's .ssh if mounted
+    if [ -d "/root/.ssh" ]; then
+        mkdir -p "${home_dir}/.ssh"
+        # Copy SSH config and known_hosts (symlinks don't work well with SSH permissions)
+        for f in /root/.ssh/*; do
+            if [ -f "$f" ]; then
+                cp "$f" "${home_dir}/.ssh/" 2>/dev/null || true
+            fi
+        done
+        chown -R "$uid:$gid" "${home_dir}/.ssh" 2>/dev/null || true
+        chmod 700 "${home_dir}/.ssh" 2>/dev/null || true
+        chmod 600 "${home_dir}/.ssh/"* 2>/dev/null || true
+    fi
+
+    # Give user access to workspace
+    if [ -d "/workspace" ]; then
+        chown "$uid:$gid" /workspace 2>/dev/null || true
+    fi
+
+    KDO_RUN_AS_USER="$username"
+}
+
+# run_as_user <command> [args...]
+# Executes a command as the configured user using gosu.
+# Fails if no user is configured (KDO_RUN_AS_USER is empty).
+run_as_user() {
+    if [ -z "$KDO_RUN_AS_USER" ]; then
+        print_error "Cannot run command: KDO_UID/KDO_GID environment variables were not set"
+        print_error "Running as root is not allowed for security reasons"
+        exit 1
+    fi
+
+    local home_dir="/home/${KDO_RUN_AS_USER}"
+    # Set up environment for the user
+    export HOME="$home_dir"
+    export USER="$KDO_RUN_AS_USER"
+    # Ensure PATH includes user's local bin and standard locations
+    export PATH="${home_dir}/.local/bin:${home_dir}/.opencode/bin:/usr/local/go/bin:/usr/local/bin:/usr/bin:/bin:${PATH}"
+    exec gosu "$KDO_RUN_AS_USER" "$@"
+}
 
 # =============================================================================
 # Progress Reporting Functions
@@ -873,7 +1013,18 @@ sync_go_toolchain() {
 # Main Entrypoint Execution
 # =============================================================================
 
-print_phase "Phase 1: Environment Validation"
+print_phase "Phase 1: User Setup"
+
+# Set up user based on KDO_UID/KDO_GID environment variables
+# Running as root is not allowed for security reasons
+print_step "Setting up container user..."
+setup_user
+if [ -n "$KDO_RUN_AS_USER" ]; then
+    print_success "Container will run as user: ${KDO_RUN_AS_USER} (UID=${KDO_UID}, GID=${KDO_GID:-$KDO_UID})"
+fi
+echo ""
+
+print_phase "Phase 2: Environment Validation"
 print_step "Checking required environment variables..."
 
 # Validate required environment variables
@@ -902,13 +1053,18 @@ else
     print_warning "TAVILY_API_KEY not set - Web search will be disabled"
 fi
 
-print_success "KodeOps defaults configured at /root/.opencode"
+# Show OpenCode config location based on user
+if [ -n "$KDO_RUN_AS_USER" ]; then
+    print_success "KodeOps defaults configured at /home/${KDO_RUN_AS_USER}/.opencode"
+else
+    print_success "KodeOps defaults configured at /root/.opencode"
+fi
 echo ""
 
 # =============================================================================
-# Phase 2: Go Toolchain Sync
+# Phase 3: Go Toolchain Sync
 # =============================================================================
-print_phase "Phase 2: Go Toolchain Sync"
+print_phase "Phase 3: Go Toolchain Sync"
 
 # Sync Go toolchain if workspace has go.mod
 if [ -f "/workspace/go.mod" ]; then
@@ -922,20 +1078,20 @@ fi
 echo ""
 
 # =============================================================================
-# Phase 3: Development Setup
+# Phase 4: Development Setup
 # =============================================================================
-print_phase "Phase 3: Development Setup"
+print_phase "Phase 4: Development Setup"
 
 # Run development setup if available
 run_dev_setup "/workspace"
 echo ""
 
 # =============================================================================
-# Phase 4: Ready
+# Phase 5: Ready
 # =============================================================================
-print_phase "Phase 4: Ready"
+print_phase "Phase 5: Ready"
 print_success "KodeOps container is ready"
 echo ""
 
-# Execute the provided command
-exec "$@"
+# Execute opencode as the configured user
+run_as_user opencode "$@"

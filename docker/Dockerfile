@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y \
     shellcheck \
     gcc \
     libc6-dev \
+    gosu \
     && rm -rf /var/lib/apt/lists/* \
     && git lfs install
 
@@ -96,8 +97,5 @@ RUN mkdir -p /workspace
 # Set working directory
 WORKDIR /workspace
 
-# Use entrypoint for runtime configuration
+# Entrypoint handles user setup and runs opencode as the container user
 ENTRYPOINT ["/entrypoint.sh"]
-
-# Default command: OpenCode TUI
-CMD ["opencode"]

@@ -14,9 +14,28 @@ import (
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 )
 
+// buildEnvVarsWithUserInfo adds user info to environment variables for the entrypoint.
+func buildEnvVarsWithUserInfo(cfg ContainerConfig) map[string]string {
+	envVars := cfg.EnvVars
+	if envVars == nil {
+		envVars = make(map[string]string)
+	}
+	if cfg.User != "" {
+		envVars["KDO_USER"] = cfg.User
+	}
+	if cfg.UID > 0 {
+		envVars["KDO_UID"] = fmt.Sprintf("%d", cfg.UID)
+	}
+	if cfg.GID > 0 {
+		envVars["KDO_GID"] = fmt.Sprintf("%d", cfg.GID)
+	}
+	return envVars
+}
+
 // CreateContainer creates a new KDO container.
 func (c *Client) CreateContainer(ctx context.Context, cfg ContainerConfig) (string, error) {
 	exposedPorts, portBindings := buildPortBindings(cfg.Ports)
+	envVars := buildEnvVarsWithUserInfo(cfg)
 
 	containerCfg := &container.Config{
 		Image:        cfg.Image,
@@ -25,7 +44,7 @@ func (c *Client) CreateContainer(ctx context.Context, cfg ContainerConfig) (stri
 		AttachStdin:  cfg.Interactive,
 		AttachStdout: true,
 		AttachStderr: true,
-		Env:          buildEnvSlice(cfg.EnvVars),
+		Env:          buildEnvSlice(envVars),
 		WorkingDir:   "/workspace",
 		Cmd:          cfg.Cmd,
 		ExposedPorts: exposedPorts,
