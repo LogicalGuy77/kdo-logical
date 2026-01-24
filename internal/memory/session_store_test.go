@@ -842,7 +842,7 @@ func validTestIssue() Issue {
 
 func isHexString(s string) bool {
 	for _, ch := range s {
-		if !((ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f')) {
+		if (ch < '0' || ch > '9') && (ch < 'a' || ch > 'f') {
 			return false
 		}
 	}

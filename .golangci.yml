@@ -1,65 +1,87 @@
+version: "2"
+
 run:
-  timeout: 5m
   modules-download-mode: readonly
 
 linters:
+  default: none
   enable:
+    # Core linters (explicitly listed for clarity, even though some are in default set)
     - errcheck
     - govet
     - ineffassign
     - staticcheck
     - unused
-    - gosimple
+    # Additional linters
+    - funlen
     - gocritic
-    - gofmt
-    - goimports
     - misspell
+    - revive
     - unconvert
     - unparam
-    - revive
-    - funlen
-
-linters-settings:
-  funlen:
-    lines: 40
-    statements: 30
-  govet:
-    enable-all: true
-    disable:
-      - fieldalignment
-  gocritic:
-    enabled-tags:
-      - diagnostic
-      - style
-      - performance
-    disabled-checks:
-      - hugeParam
-  revive:
+  settings:
+    funlen:
+      lines: 40
+      statements: 30
+    gocritic:
+      disabled-checks:
+        - hugeParam
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment
+    misspell:
+      locale: US
+    revive:
+      enable-all-rules: false
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: error-return
+        - name: error-strings
+        - name: error-naming
+        - name: exported
+        - name: increment-decrement
+        - name: var-naming
+        - name: package-comments
+          disabled: true
+        - name: range
+        - name: receiver-naming
+        - name: time-naming
+        - name: unexported-return
+        - name: indent-error-flow
+        - name: errorf
+        # TODO: Enable unused-parameter rule and fix ~50 cobra command handlers
+        # This rule is enabled by default in v2 but disabled here to match v1 behavior
+        - name: unused-parameter
+          disabled: true
+  exclusions:
+    generated: lax
+    paths:
+      - vendor
     rules:
-      - name: blank-imports
-      - name: context-as-argument
-      - name: context-keys-type
-      - name: dot-imports
-      - name: error-return
-      - name: error-strings
-      - name: error-naming
-      - name: exported
-      - name: increment-decrement
-      - name: var-naming
-      - name: package-comments
-        disabled: true
-      - name: range
-      - name: receiver-naming
-      - name: time-naming
-      - name: unexported-return
-      - name: indent-error-flow
-      - name: errorf
-  misspell:
-    locale: US
+      # TODO: Rename internal/errors package to avoid conflict with stdlib
+      # This is a pre-existing issue that requires updating 13+ import statements
+      - path: 'internal/errors/errors\.go'
+        text: 'var-naming: avoid package names that conflict'
+        linters:
+          - revive
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - vendor
 
 issues:
-  exclude-use-default: false
   max-issues-per-linter: 0
   max-same-issues: 0
-  exclude-dirs:
-    - vendor

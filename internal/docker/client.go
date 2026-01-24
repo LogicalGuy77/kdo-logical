@@ -36,7 +36,7 @@ func (c *Client) Close() error {
 func (c *Client) Ping(ctx context.Context) error {
 	_, err := c.api.Ping(ctx)
 	if err != nil {
-		return fmt.Errorf("Docker daemon not accessible: %w", err)
+		return fmt.Errorf("docker daemon not accessible: %w", err)
 	}
 	return nil
 }

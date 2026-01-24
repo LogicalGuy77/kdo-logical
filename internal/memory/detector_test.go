@@ -547,9 +547,10 @@ func assertDataPreserved(t *testing.T, results []DetectResult, issue Issue, less
 	}
 
 	for i := range results {
-		if results[i].Source == "session" {
+		switch results[i].Source {
+		case "session":
 			assertSessionDataPreserved(t, &results[i], issue)
-		} else if results[i].Source == "repo" {
+		case "repo":
 			assertRepoDataPreserved(t, &results[i], lesson)
 		}
 	}
