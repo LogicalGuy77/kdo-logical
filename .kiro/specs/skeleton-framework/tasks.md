@@ -18,7 +18,7 @@ This document breaks down the skeleton framework implementation into ordered tas
 ### 1.1 Create go.mod file
 - [x] Create `go.mod` with module path `github.com/actualyze-ai/kdo`
 - [x] Set Go version to 1.24
-- [x] Add dependency on `github.com/magefile/mage`
+- [x] Add dependency on `github.com/actualyze-ai/mage`
 - **Validates**: Requirements 5.1, 5.2, 14.1, 14.4
 
 ### 1.2 Create VERSION file

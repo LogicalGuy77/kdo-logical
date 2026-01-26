@@ -56,7 +56,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/magefile/mage/mg"
+	"github.com/actualyze-ai/mage/mg"
 )
 
 // ============================================================================
@@ -306,7 +306,7 @@ func generatePreCommitScript() string {
 # Run: mage hooks:uninstall to remove
 
 if ! command -v mage >/dev/null 2>&1; then
-    echo "Error: mage not found. Install with: go install github.com/magefile/mage@latest"
+    echo "Error: mage not found. Install with: go install github.com/actualyze-ai/mage@latest"
     exit 1
 fi
 
@@ -339,7 +339,7 @@ func generatePrePushScript() string {
 # Run: mage hooks:uninstall to remove
 
 if ! command -v mage >/dev/null 2>&1; then
-    echo "Error: mage not found. Install with: go install github.com/magefile/mage@latest"
+    echo "Error: mage not found. Install with: go install github.com/actualyze-ai/mage@latest"
     exit 1
 fi
 

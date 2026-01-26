@@ -3,7 +3,7 @@
 **AI-Powered SDLC Automation Platform**
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Go Version](https://img.shields.io/badge/Go-1.24+-00ADD8?logo=go)](https://golang.org/)
+[![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go)](https://golang.org/)
 [![Docker](https://img.shields.io/badge/Container-Docker-2496ED?logo=docker)](https://docker.com/)
 [![OpenCode](https://img.shields.io/badge/Powered%20by-OpenCode-purple.svg)](https://opencode.dev/)
 
@@ -355,7 +355,7 @@ Once in the interactive session, use slash commands:
 KodeOps uses [Mage](https://magefile.org) as its build system—pure Go, cross-platform, and no shell scripts.
 
 **Prerequisites:**
-- Go 1.24+
+- Go 1.25+
 - Docker 20.10+
 - Git 2.40+
 
@@ -366,7 +366,7 @@ git clone https://github.com/actualyze-ai/kdo.git
 cd kdo
 
 # One-time setup: install Mage and development dependencies
-go install github.com/magefile/mage@latest
+go install github.com/actualyze-ai/mage@latest
 mage setup
 
 # List available targets
@@ -562,7 +562,7 @@ This project is licensed under the Apache License 2.0 - see the [LICENSE](LICENS
 #### Mage Not Found
 ```bash
 # Install Mage
-go install github.com/magefile/mage@latest
+go install github.com/actualyze-ai/mage@latest
 
 # Ensure GOPATH/bin is in PATH
 export PATH="$PATH:$(go env GOPATH)/bin"
@@ -599,7 +599,7 @@ mage dev:start
 
 #### Go Build Fails
 ```bash
-# Check Go version (1.24+ required)
+# Check Go version (1.25+ required)
 go version
 
 # Clean and rebuild

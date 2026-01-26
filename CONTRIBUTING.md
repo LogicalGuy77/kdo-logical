@@ -12,7 +12,7 @@ This project follows the [CNCF Code of Conduct](./CODE_OF_CONDUCT.md). By partic
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| Go | 1.24+ | Build and development |
+| Go | 1.25+ | Build and development |
 | Docker | 20.10+ | Container runtime |
 | Git | 2.40+ | Version control |
 | Mage | Latest | Build system |
@@ -25,7 +25,7 @@ git clone https://github.com/actualyze-ai/kdo.git
 cd kdo
 
 # Install Mage (build system)
-go install github.com/magefile/mage@latest
+go install github.com/actualyze-ai/mage@latest
 
 # Install development dependencies
 mage setup

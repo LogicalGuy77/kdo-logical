@@ -1549,7 +1549,7 @@ require (
 	github.com/charmbracelet/lipgloss v0.10.0
 	github.com/docker/docker v25.0.0+incompatible
 	github.com/leanovate/gopter v0.2.11
-	github.com/magefile/mage v1.15.0
+	github.com/actualyze-ai/mage v1.16.1
 	github.com/spf13/cobra v1.8.0
 	github.com/spf13/viper v1.18.0
 	gopkg.in/yaml.v3 v3.0.1

@@ -1,15 +1,15 @@
 module github.com/actualyze-ai/kdo
 
-go 1.24.12
+go 1.25.6
 
 require (
+	github.com/actualyze-ai/mage v1.16.1
 	github.com/charmbracelet/lipgloss v0.10.0
 	github.com/containerd/errdefs v1.0.0
 	github.com/docker/docker v28.5.1+incompatible
 	github.com/docker/go-connections v0.6.0
 	github.com/google/uuid v1.6.0
 	github.com/leanovate/gopter v0.2.11
-	github.com/magefile/mage v1.15.0
 	github.com/mark3labs/mcp-go v0.43.2
 	github.com/muesli/termenv v0.15.2
 	github.com/rogpeppe/go-internal v1.14.1

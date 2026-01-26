@@ -1127,7 +1127,7 @@ Implement startup validation to check for required dependencies and provide clea
 func validateStartupEnvironment() error {
     // Check for mage binary
     if _, err := exec.LookPath("mage"); err != nil {
-        return fmt.Errorf("mage binary not found in PATH. Please install mage: go install github.com/magefile/mage@latest")
+        return fmt.Errorf("mage binary not found in PATH. Please install mage: go install github.com/actualyze-ai/mage@latest")
     }
     
     // Check for magefile

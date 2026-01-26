@@ -1096,7 +1096,7 @@ func TestGeneratePreCommitScript_ErrorHandling(t *testing.T) {
 	})
 
 	t.Run("includes mage installation instructions", func(t *testing.T) {
-		if !strings.Contains(script, "go install github.com/magefile/mage@latest") {
+		if !strings.Contains(script, "go install github.com/actualyze-ai/mage@latest") {
 			t.Errorf("script does not contain mage installation instructions")
 		}
 	})
@@ -1224,7 +1224,7 @@ func TestGeneratePrePushScript_ErrorHandling(t *testing.T) {
 	})
 
 	t.Run("includes mage installation instructions", func(t *testing.T) {
-		if !strings.Contains(script, "go install github.com/magefile/mage@latest") {
+		if !strings.Contains(script, "go install github.com/actualyze-ai/mage@latest") {
 			t.Errorf("script does not contain mage installation instructions")
 		}
 	})

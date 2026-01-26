@@ -41,10 +41,8 @@ RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh
 ENV PATH="/root/.local/bin:${PATH}"
 
-# Install Go 1.24
-# Note: Update the URL when Go 1.24 is released. Using 1.23 as placeholder.
-# This is the base Go version used when no specific version is required.
-ARG GO_VERSION=1.23.4
+# Install Go 1.25.6
+ARG GO_VERSION=1.25.6
 ARG TARGETARCH
 RUN GOARCH=$(echo ${TARGETARCH} | sed 's/arm64/arm64/;s/amd64/amd64/') && \
     curl -fsSL "https://go.dev/dl/go${GO_VERSION}.linux-${GOARCH}.tar.gz" | tar -C /usr/local -xzf -
@@ -52,11 +50,11 @@ ENV PATH="/usr/local/go/bin:${PATH}"
 ENV GOPATH="/root/go"
 ENV PATH="${GOPATH}/bin:${PATH}"
 
-# Install Mage build tool
+# Install Mage build tool (using actualyze-ai fork for security patches)
 # Download pre-built binary to avoid QEMU emulation issues with go install
-ARG MAGE_VERSION=1.15.0
-RUN MAGE_ARCH=$([ "${TARGETARCH}" = "arm64" ] && echo "ARM64" || echo "64bit") && \
-    curl -fsSL "https://github.com/magefile/mage/releases/download/v${MAGE_VERSION}/mage_${MAGE_VERSION}_Linux-${MAGE_ARCH}.tar.gz" | tar -xzf - -C /tmp && \
+ARG MAGE_VERSION=1.16.1
+RUN MAGE_ARCH=$([ "${TARGETARCH}" = "arm64" ] && echo "arm64" || echo "amd64") && \
+    curl -fsSL "https://github.com/actualyze-ai/mage/releases/download/v${MAGE_VERSION}/mage_${MAGE_VERSION}_linux-${MAGE_ARCH}.tar.gz" | tar -xzf - -C /tmp && \
     mv /tmp/mage /usr/local/bin/mage && \
     chmod +x /usr/local/bin/mage
 

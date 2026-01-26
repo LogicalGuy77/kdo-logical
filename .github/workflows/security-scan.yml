@@ -30,7 +30,7 @@ jobs:
           cache: true
 
       - name: Install Mage
-        run: go install github.com/magefile/mage@latest
+        run: go install github.com/actualyze-ai/mage@latest
 
       - name: Build Go binary
         run: mage build:binary

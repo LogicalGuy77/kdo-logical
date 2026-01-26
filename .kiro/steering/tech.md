@@ -38,7 +38,7 @@ inclusion: always
 - Standard `testing` package with table-driven tests
 
 ### Build System
-- `github.com/magefile/mage` - Pure Go build automation
+- `github.com/actualyze-ai/mage` - Pure Go build automation
 
 ## Build System
 
@@ -127,7 +127,7 @@ package main
 import (
     "context"
     "os/exec"
-    "github.com/magefile/mage/mg"
+    "github.com/actualyze-ai/mage/mg"
     "github.com/mark3labs/mcp-go"
 )
 

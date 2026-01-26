@@ -73,7 +73,7 @@ KodeOps uses [Mage](https://magefile.org) as its build system instead of Make or
 
 | Tool | Version | Purpose |
 |------|---------|---------|
-| **Go** | 1.24+ | Build system (Mage) and Go MCP server |
+| **Go** | 1.25+ | Build system (Mage) and Go MCP server |
 | **Docker** | 20.10+ | Container runtime for dev environment |
 | **Git** | 2.40+ | Version control |
 
@@ -92,7 +92,7 @@ KodeOps uses [Mage](https://magefile.org) as its build system instead of Make or
 ```bash
 # Check Go (required for Mage build system)
 go version
-# go version go1.24.0 or higher
+# go version go1.25.6 or higher
 
 # Check Docker
 docker --version
@@ -103,7 +103,7 @@ git --version
 # git version 2.40.0 or higher
 
 # Install Mage (if not already installed)
-go install github.com/magefile/mage@latest
+go install github.com/actualyze-ai/mage@latest
 
 # Verify Mage
 mage -version
@@ -125,7 +125,7 @@ git clone https://github.com/actualyze-ai/kdo.git
 cd kdo
 
 # 2. Install development dependencies (one-time setup)
-go install github.com/magefile/mage@latest
+go install github.com/actualyze-ai/mage@latest
 mage setup
 
 # 3. Set up credentials
@@ -286,8 +286,8 @@ import (
     "os"
     "runtime"
 
-    "github.com/magefile/mage/mg"
-    "github.com/magefile/mage/sh"
+    "github.com/actualyze-ai/mage/mg"
+    "github.com/actualyze-ai/mage/sh"
 )
 
 // Build namespace for build-related targets
@@ -490,7 +490,7 @@ The hooks are implemented as minimal shell scripts that invoke Mage targets:
 # Run: mage hooks:uninstall to remove
 
 if ! command -v mage >/dev/null 2>&1; then
-    echo "Error: mage not found. Install with: go install github.com/magefile/mage@latest"
+    echo "Error: mage not found. Install with: go install github.com/actualyze-ai/mage@latest"
     exit 1
 fi
 
@@ -957,8 +957,8 @@ import (
     "fmt"
     "os"
 
-    "github.com/magefile/mage/mg"
-    "github.com/magefile/mage/sh"
+    "github.com/actualyze-ai/mage/mg"
+    "github.com/actualyze-ai/mage/sh"
 )
 
 type Test mg.Namespace
@@ -1139,8 +1139,8 @@ import (
     "os"
     "runtime"
 
-    "github.com/magefile/mage/mg"
-    "github.com/magefile/mage/sh"
+    "github.com/actualyze-ai/mage/mg"
+    "github.com/actualyze-ai/mage/sh"
 )
 
 type Docker mg.Namespace
@@ -1235,7 +1235,7 @@ import (
     "fmt"
     "os"
 
-    "github.com/magefile/mage/mg"
+    "github.com/actualyze-ai/mage/mg"
 )
 
 // CI runs the full continuous integration pipeline.
@@ -1280,10 +1280,10 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.24'
+          go-version: '1.25.6'
       
       - name: Install Mage
-        run: go install github.com/magefile/mage@latest
+        run: go install github.com/actualyze-ai/mage@latest
       
       - name: Run CI Pipeline
         run: mage ci
@@ -1314,8 +1314,8 @@ package main
 import (
     "fmt"
 
-    "github.com/magefile/mage/mg"
-    "github.com/magefile/mage/sh"
+    "github.com/actualyze-ai/mage/mg"
+    "github.com/actualyze-ai/mage/sh"
 )
 
 type Lint mg.Namespace
@@ -1373,8 +1373,8 @@ import (
     "os"
     "strings"
 
-    "github.com/magefile/mage/mg"
-    "github.com/magefile/mage/sh"
+    "github.com/actualyze-ai/mage/mg"
+    "github.com/actualyze-ai/mage/sh"
 )
 
 type Release mg.Namespace
@@ -1498,7 +1498,7 @@ docs(development): add plugin development guide
 
 ```bash
 # Install Mage
-go install github.com/magefile/mage@latest
+go install github.com/actualyze-ai/mage@latest
 
 # Ensure GOPATH/bin is in PATH
 export PATH="$PATH:$(go env GOPATH)/bin"
@@ -1575,8 +1575,8 @@ import (
     "runtime"
     "strings"
 
-    "github.com/magefile/mage/mg"
-    "github.com/magefile/mage/sh"
+    "github.com/actualyze-ai/mage/mg"
+    "github.com/actualyze-ai/mage/sh"
 )
 
 var (

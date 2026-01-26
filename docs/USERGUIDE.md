@@ -246,14 +246,14 @@ docker run -it --rm \
 Build from source using Go and Mage:
 
 ```bash
-# Prerequisites: Go 1.24+, Docker 20.10+
+# Prerequisites: Go 1.25+, Docker 20.10+
 
 # Clone the repository
 git clone https://github.com/actualyze-ai/kdo.git
 cd kdo
 
 # Install Mage
-go install github.com/magefile/mage@latest
+go install github.com/actualyze-ai/mage@latest
 
 # Install dependencies
 mage setup

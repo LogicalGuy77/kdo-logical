@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/magefile/mage/mg"
-	"github.com/magefile/mage/sh"
+	"github.com/actualyze-ai/mage/mg"
+	"github.com/actualyze-ai/mage/sh"
 )
 
 const (
@@ -450,7 +450,7 @@ func Setup() error {
 	fmt.Println()
 
 	if _, err := exec.LookPath("go"); err != nil {
-		return fmt.Errorf("go is not installed. Please install Go 1.24+")
+		return fmt.Errorf("go is not installed. Please install Go 1.25+")
 	}
 
 	fmt.Printf("Installing golangci-lint %s...\n", golangciLintVersion)
@@ -541,7 +541,9 @@ func getDockerTag() string {
 }
 
 func goEnv() map[string]string {
-	toolchain := readToolchain()
+	// Clear GOROOT to force Go to auto-detect based on the binary location.
+	// This prevents build issues when the host has GOROOT set to a different
+	// Go installation than the one in PATH.
 	env := map[string]string{"GOROOT": ""}
 	// Only enable CGO if a C compiler is available
 	if cgoAvailable() {
@@ -549,14 +551,9 @@ func goEnv() map[string]string {
 	} else {
 		env["CGO_ENABLED"] = "0"
 	}
-	if toolchain == "" {
-		return env
-	}
-	if local := localGoToolchain(); local != "" && local == toolchain {
-		env["GOTOOLCHAIN"] = "local"
-		return env
-	}
-	env["GOTOOLCHAIN"] = toolchain
+	// Always set GOTOOLCHAIN=local to prevent toolchain auto-download issues
+	// This ensures we use the local Go installation rather than downloading
+	env["GOTOOLCHAIN"] = "local"
 	return env
 }
 
@@ -578,44 +575,6 @@ func raceFlag() []string {
 	}
 	fmt.Println("Warning: CGO not available, skipping race detection")
 	return []string{}
-}
-
-func readToolchain() string {
-	data, err := os.ReadFile("go.mod")
-	if err != nil {
-		return ""
-	}
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if strings.HasPrefix(line, "toolchain ") {
-			parts := strings.Fields(line)
-			if len(parts) >= 2 {
-				return parts[1]
-			}
-		}
-		if strings.HasPrefix(line, "go ") {
-			parts := strings.Fields(line)
-			if len(parts) >= 2 {
-				return "go" + parts[1]
-			}
-		}
-	}
-	return ""
-}
-
-func localGoToolchain() string {
-	out, err := sh.OutputWith(map[string]string{
-		"GOROOT":      "",
-		"GOTOOLCHAIN": "local",
-	}, "go", "version")
-	if err != nil {
-		return ""
-	}
-	parts := strings.Fields(out)
-	if len(parts) >= 3 {
-		return parts[2]
-	}
-	return ""
 }
 
 func mergeEnv(base, extra map[string]string) map[string]string {

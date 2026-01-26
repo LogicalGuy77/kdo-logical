@@ -60,7 +60,7 @@ New Mage namespace for hook management operations.
 
 package main
 
-import "github.com/magefile/mage/mg"
+import "github.com/actualyze-ai/mage/mg"
 
 type Hooks mg.Namespace
 
@@ -127,7 +127,7 @@ The generated hook scripts are minimal shell wrappers:
 # Run: mage hooks:uninstall to remove
 
 if ! command -v mage >/dev/null 2>&1; then
-    echo "Error: mage not found. Install with: go install github.com/magefile/mage@latest"
+    echo "Error: mage not found. Install with: go install github.com/actualyze-ai/mage@latest"
     exit 1
 fi
 
@@ -147,7 +147,7 @@ fi
 # Run: mage hooks:uninstall to remove
 
 if ! command -v mage >/dev/null 2>&1; then
-    echo "Error: mage not found. Install with: go install github.com/magefile/mage@latest"
+    echo "Error: mage not found. Install with: go install github.com/actualyze-ai/mage@latest"
     exit 1
 fi
 
@@ -258,7 +258,7 @@ The generated hook scripts include a mage availability check:
 
 ```bash
 if ! command -v mage >/dev/null 2>&1; then
-    echo "Error: mage not found. Install with: go install github.com/magefile/mage@latest"
+    echo "Error: mage not found. Install with: go install github.com/actualyze-ai/mage@latest"
     exit 1
 fi
 ```

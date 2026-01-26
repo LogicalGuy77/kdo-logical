@@ -5,7 +5,7 @@
 KodeOps (`kdo`) is an AI-powered SDLC automation platform built on OpenCode. It transforms ideas into prioritized, actionable backlogs and automates the complete software development lifecycle from ideation to delivery.
 
 **Repository**: `github.com/actualyze-ai/kdo`  
-**Language**: Go 1.24  
+**Language**: Go 1.25.6  
 **License**: Apache 2.0
 
 ## Architecture
@@ -116,7 +116,7 @@ import (
     "os/exec"
     
     // ✅ ALLOWED: Mage framework
-    "github.com/magefile/mage/mg"
+    "github.com/actualyze-ai/mage/mg"
     
     // ✅ ALLOWED: MCP protocol libraries
     "github.com/mark3labs/mcp-go/server"
@@ -201,7 +201,7 @@ func TestPropertyExample(t *testing.T) { ... }
 
 ### What CI Runs
 
-- golangci-lint v1.62.2 with 5m timeout
+- golangci-lint v2.8.0 with 5m timeout
 - Unit tests with race detection
 - Magefiles tests with `-tags=mage`
 - Build verification
@@ -217,14 +217,14 @@ func TestPropertyExample(t *testing.T) { ... }
 
 | Package | Purpose |
 |---------|---------|
-| `github.com/magefile/mage` | Build system |
+| `github.com/actualyze-ai/mage` | Build system |
 | `github.com/leanovate/gopter` | Property-based testing |
 
 ### Container Dependencies
 
 - Ubuntu 24.04 base
 - Node.js 22.x (for MCP servers)
-- Go 1.23.4 (placeholder until 1.24 release)
+- Go 1.25.6
 - Pre-installed MCP servers: GitHub, Memory, Context7
 
 ## Code Style
@@ -249,7 +249,7 @@ Types: feat, fix, docs, style, refactor, test, chore
 ### First-Time Setup
 
 ```bash
-go install github.com/magefile/mage@latest
+go install github.com/actualyze-ai/mage@latest
 mage setup    # Install golangci-lint
 ```
 

@@ -154,8 +154,8 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/magefile/mage/mg"
-	"github.com/magefile/mage/sh"
+	"github.com/actualyze-ai/mage/mg"
+	"github.com/actualyze-ai/mage/sh"
 )
 
 // Default target when running mage without arguments
@@ -261,8 +261,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/magefile/mage/mg"
-	"github.com/magefile/mage/sh"
+	"github.com/actualyze-ai/mage/mg"
+	"github.com/actualyze-ai/mage/sh"
 )
 
 // Docker namespace for container operations
@@ -315,7 +315,7 @@ func getDockerTag() string {
 package main
 
 import (
-	"github.com/magefile/mage/sh"
+	"github.com/actualyze-ai/mage/sh"
 )
 
 // Test namespace for testing targets
@@ -347,8 +347,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/magefile/mage/mg"
-	"github.com/magefile/mage/sh"
+	"github.com/actualyze-ai/mage/mg"
+	"github.com/actualyze-ai/mage/sh"
 )
 
 // Release namespace for release management
@@ -525,7 +525,7 @@ module github.com/actualyze-ai/kdo
 go 1.24
 
 require (
-	github.com/magefile/mage v1.15.0
+	github.com/actualyze-ai/mage v1.16.1
 )
 ```
 
@@ -709,7 +709,7 @@ jobs:
           cache: true
 
       - name: Install Mage
-        run: go install github.com/magefile/mage@latest
+        run: go install github.com/actualyze-ai/mage@latest
 
       - name: Run CI pipeline
         run: mage ci
@@ -729,7 +729,7 @@ jobs:
           cache: true
 
       - name: Install Mage
-        run: go install github.com/magefile/mage@latest
+        run: go install github.com/actualyze-ai/mage@latest
 
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v3
@@ -1037,7 +1037,7 @@ Thumbs.db
 
 ### Property 42: Mage Dependency Declaration
 
-*For any* valid go.mod file, it should declare a dependency on `github.com/magefile/mage`.
+*For any* valid go.mod file, it should declare a dependency on `github.com/actualyze-ai/mage`.
 
 **Validates: Requirements 14.1**
 
@@ -1228,7 +1228,7 @@ TAG=v1.0.0  # Override version for Docker tags
 
 ### External Libraries
 
-- **github.com/magefile/mage**: Build system framework for Go-based build automation
+- **github.com/actualyze-ai/mage**: Build system framework for Go-based build automation
 
 ### System Dependencies (Container)
 
