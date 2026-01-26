@@ -16,7 +16,7 @@ import (
 )
 
 const (
-	golangciLintVersion = "v1.62.2"
+	golangciLintVersion = "v2.8.0"
 	goreleaserVersion   = "v2.5.1"
 )
 
@@ -455,7 +455,7 @@ func Setup() error {
 
 	fmt.Printf("Installing golangci-lint %s...\n", golangciLintVersion)
 	if err := sh.RunWith(goEnv(), "go", "install",
-		fmt.Sprintf("github.com/golangci/golangci-lint/cmd/golangci-lint@%s", golangciLintVersion)); err != nil {
+		fmt.Sprintf("github.com/golangci/golangci-lint/v2/cmd/golangci-lint@%s", golangciLintVersion)); err != nil {
 		return fmt.Errorf("installing golangci-lint: %w", err)
 	}
 
