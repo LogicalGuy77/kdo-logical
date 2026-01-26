@@ -101,6 +101,17 @@ jobs:
             echo "tag=" >> $GITHUB_OUTPUT
           fi
 
+      - name: Determine if pre-release
+        id: prerelease
+        run: |
+          if [[ "$TAG_NAME" =~ (alpha|beta|rc) ]]; then
+            echo "is_prerelease=true" >> $GITHUB_OUTPUT
+          else
+            echo "is_prerelease=false" >> $GITHUB_OUTPUT
+          fi
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v6
         with:
@@ -111,6 +122,20 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN || secrets.GITHUB_TOKEN }}
           GORELEASER_PREVIOUS_TAG: ${{ steps.prev_tag.outputs.tag || '' }}
+
+      - name: Remove version-less archives for pre-releases
+        if: steps.prerelease.outputs.is_prerelease == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          # Version-less archives are only useful for /releases/latest/download/ URLs
+          # which only point to stable releases, so remove them from pre-releases
+          echo "Pre-release detected, removing version-less archive assets..."
+          for asset in kdo_linux_amd64.tar.gz kdo_linux_arm64.tar.gz kdo_darwin_all.tar.gz kdo_windows_amd64.zip; do
+            echo "Removing $asset..."
+            gh release delete-asset "$TAG_NAME" "$asset" --yes || true
+          done
 
       - name: Sign checksums with Cosign
         run: |

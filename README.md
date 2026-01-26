@@ -137,33 +137,14 @@ kdo install
 </details>
 
 <details>
-<summary><strong>macOS (Intel)</strong></summary>
+<summary><strong>macOS (Intel & Apple Silicon)</strong></summary>
 
 ```bash
-# Download the latest release
-curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_darwin_amd64.tar.gz
+# Download the latest release (universal binary)
+curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_darwin_all.tar.gz
 
 # Extract the archive
-tar -xzf kdo_darwin_amd64.tar.gz
-
-# Move to PATH (optional, requires sudo)
-sudo mv kdo /usr/local/bin/
-
-# Install the Docker container
-kdo install
-```
-
-</details>
-
-<details>
-<summary><strong>macOS (Apple Silicon)</strong></summary>
-
-```bash
-# Download the latest release
-curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_darwin_arm64.tar.gz
-
-# Extract the archive
-tar -xzf kdo_darwin_arm64.tar.gz
+tar -xzf kdo_darwin_all.tar.gz
 
 # Move to PATH (optional, requires sudo)
 sudo mv kdo /usr/local/bin/
@@ -211,9 +192,9 @@ To upgrade KodeOps:
 2. **Upgrade the container**: Run `kdo install --force` to pull the latest Docker image
 
 ```bash
-# Example: Upgrade on macOS (Apple Silicon)
-curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_darwin_arm64.tar.gz
-tar -xzf kdo_darwin_arm64.tar.gz
+# Example: Upgrade on macOS
+curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_darwin_all.tar.gz
+tar -xzf kdo_darwin_all.tar.gz
 sudo mv kdo /usr/local/bin/
 
 # Pull the latest container image

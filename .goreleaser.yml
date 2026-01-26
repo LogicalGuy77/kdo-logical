@@ -38,12 +38,30 @@ universal_binaries:
     mod_timestamp: "{{ .CommitTimestamp }}"
 
 archives:
+  # Primary archive with version in filename (for release notes, checksums)
   - id: default
     format: tar.gz
     format_overrides:
       - goos: windows
         format: zip
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - README.md
+      - docs/USERGUIDE.md
+      - docs/man/kdo.1
+      - defaults/**/*
+
+  # Version-less archive for /releases/latest/download/ URLs
+  # These predictable URLs work with GitHub's latest redirect
+  # Note: For pre-releases, these are removed by the release workflow
+  # since /latest/ only points to stable releases
+  - id: latest
+    format: tar.gz
+    format_overrides:
+      - goos: windows
+        format: zip
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
     files:
       - LICENSE
       - README.md
@@ -106,7 +124,9 @@ checksum:
 
 # SBOM (Software Bill of Materials)
 sboms:
-  - artifacts: archive
+  - ids:
+      - default  # Only generate SBOMs for versioned archives
+    artifacts: archive
     documents:
       - "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}.sbom.json"
 
@@ -201,7 +221,9 @@ release:
 
 # Homebrew tap
 brews:
-  - repository:
+  - ids:
+      - default  # Use versioned archives for Homebrew
+    repository:
       owner: actualyze-ai
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
