@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Context Window Status",
+  "description": "Report current context window usage in standard OpenCode format",
+  "version": "1",
+  "when": {
+    "type": "userTriggered"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Generate a plain-text context report following the exact structure below. Do not use code fences. Keep spacing and bullets as shown. Replace angle-bracket placeholders with actual numbers/estimates. Use ~ for approximations. Assume a 200,000 token budget unless a different limit is known.\n\nOutput only the report. Do not add a title, preamble, or commentary. Do not add trailing content after the final line.\n\nTemplate to follow:\n\n● Context Window Status\n\n  - Token Budget: <budget> tokens\n  - Tokens Used: ~<used> (<used_pct>%)\n  - Tokens Remaining: ~<remaining> (<remaining_pct>%)\n\n  Content Breakdown\n\n  System instructions and tool definitions: ~<system_tokens> tokens\n  - <top system items>\n  - <top tool items>\n  - <other guidance>\n\n  Conversation history: ~<conversation_tokens> tokens\n  - <turn count + key items>\n  - <notable commands or snapshots>\n  - <environment info if present>\n\n  Files in context: <file_count> files\n  - <list or \"No files currently loaded\">\n\n  Other content: ~<other_tokens> tokens\n  - <misc content>\n\n  Recommendations\n\n  <health_summary_line>\n\n  <next_steps_line>\n  - <action 1>\n  - <action 2>\n  - <action 3>\n\n  I'll proactively monitor context usage and suggest optimization strategies if usage exceeds 70%.\n\nGuidance:\n\n- Keep the heading `● Context Window Status` exactly.\n- Indent bullets with two spaces as shown; use hyphen bullets for lists.\n- Percentages should be one decimal if helpful, otherwise whole numbers.\n- If a section has no items, state that explicitly (e.g., \"No files currently loaded\").\n- The recommendations section should start with a short health assessment (e.g., \"✅ Excellent context health - You're using less than 8% of your available context window.\") followed by concise next steps suited to the current usage level.\n- If usage exceeds 70%, include concrete suggestions to free space; otherwise, emphasize there is room to load more content."
+  }
+}

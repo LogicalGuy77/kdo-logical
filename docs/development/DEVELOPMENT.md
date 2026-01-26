@@ -117,6 +117,165 @@ mage setup
 
 ## Development Environment Setup
 
+### OpenCode Development Setup
+
+KodeOps is built on OpenCode, and you can use OpenCode to develop kdo itself by configuring it to use the repository's default templates.
+
+#### Configuring OPENCODE_CONFIG_DIR
+
+The `OPENCODE_CONFIG_DIR` environment variable tells OpenCode where to find its configuration and templates. For kdo development, point it to the `defaults/` directory:
+
+```bash
+# Navigate to kdo repository
+cd /path/to/kdo
+
+# Set OpenCode configuration directory
+export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+
+# Add to your shell profile for persistence
+echo 'export OPENCODE_CONFIG_DIR="/path/to/kdo/defaults"' >> ~/.bashrc  # or ~/.zshrc
+```
+
+#### What This Enables
+
+When `OPENCODE_CONFIG_DIR` points to `defaults/`, OpenCode loads:
+
+| Component | Location | Available As |
+|-----------|----------|--------------|
+| **Agents** | `defaults/agent/*.md` | `@implementer`, `@reviewer`, `@software-architect`, etc. |
+| **Commands** | `defaults/command/**/*.md` | `/dev/implement`, `/dev/review`, `/sdlc/design`, etc. |
+| **Skills** | `defaults/skill/*/skill.md` | Referenced by agents and commands |
+| **Templates** | `defaults/templates/*.md` | Used for document generation |
+| **Config** | `defaults/opencode.json` | Base OpenCode configuration |
+
+#### Development Workflow with OpenCode
+
+```bash
+# 1. Set up OpenCode configuration
+export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+
+# 2. Start your OpenCode-enabled editor or CLI
+# (Kiro, Cursor, or other OpenCode-compatible tool)
+
+# 3. Use kdo's agents for development
+@implementer Implement the authentication feature from specs/auth.md
+
+# 4. Use kdo's commands
+/dev/review                    # Review code changes
+/dev/design "rate limiting"    # Generate technical design
+/dev/implement 1 my-feature    # Implement a specific task
+
+# 5. Use kdo's SDLC commands
+/sdlc/prfaq "new feature idea"
+/sdlc/design
+```
+
+#### Dogfooding Benefits
+
+Using kdo to develop kdo provides several advantages:
+
+1. **Real-world testing**: Validate that kdo's workflows work for actual development
+2. **Rapid iteration**: Test changes to agents/commands immediately
+3. **Better UX**: Experience what users experience
+4. **Documentation**: Living examples of how to use kdo
+5. **Quality**: Catch issues before users do
+
+#### Directory Structure
+
+```
+defaults/                     # OpenCode configuration root
+├── opencode.json            # Base configuration
+├── agent/                   # AI agent definitions
+│   ├── implementer.md       # Code implementation agent
+│   ├── reviewer.md          # Code review agent
+│   ├── software-architect.md # Architecture agent
+│   ├── product-strategist.md
+│   ├── requirements-analyst.md
+│   ├── program-manager.md
+│   └── roadmap.md
+├── command/                 # Slash commands
+│   ├── dev/                 # Development workflow commands
+│   │   ├── implement.md
+│   │   ├── implement-all.md
+│   │   ├── review.md
+│   │   ├── design.md
+│   │   ├── spec.md
+│   │   ├── feature.md
+│   │   ├── tasks.md
+│   │   └── status.md
+│   ├── sdlc/                # SDLC automation commands
+│   │   ├── prfaq.md
+│   │   ├── concept.md
+│   │   ├── persona.md
+│   │   ├── usecase.md
+│   │   ├── hla.md
+│   │   ├── hld.md
+│   │   ├── lld.md
+│   │   └── roadmap.md
+│   └── reports/             # Business intelligence commands
+│       ├── wbr.md
+│       ├── mbr.md
+│       └── qbr.md
+├── skill/                   # Reusable knowledge modules
+│   ├── concept/
+│   ├── prfaq/
+│   ├── persona/
+│   ├── use-case/
+│   ├── hla/
+│   ├── hld/
+│   ├── lld/
+│   ├── requirements-gathering/
+│   ├── task-breakdown/
+│   └── technical-design/
+└── templates/               # Document templates
+    ├── prfaq.md
+    ├── mrd.md
+    ├── prd.md
+    ├── persona.md
+    ├── usecase.md
+    ├── roadmap.md
+    ├── epic.md
+    └── feature.md
+```
+
+#### Differences: defaults/ vs .opencode/
+
+| Directory | Purpose | Audience | Customization |
+|-----------|---------|----------|---------------|
+| `defaults/` | Generic templates that ship with kdo | kdo users | Generic, broadly applicable |
+| `.opencode/` (planned) | kdo-specific development templates | kdo contributors | Tailored for Go/CLI/Docker development |
+
+The `defaults/` directory contains templates designed for general use. Future kdo-specific development workflows will be added to optimize for Go/CLI/Docker development patterns.
+
+#### Troubleshooting
+
+**OpenCode not finding templates:**
+```bash
+# Verify OPENCODE_CONFIG_DIR is set
+echo $OPENCODE_CONFIG_DIR
+
+# Verify it points to the correct directory
+ls -la $OPENCODE_CONFIG_DIR
+
+# Should show: agent/, command/, skill/, templates/, opencode.json
+```
+
+**Templates not updating:**
+```bash
+# OpenCode caches templates - restart your editor/CLI
+# Or clear the cache (location varies by tool)
+```
+
+**Wrong templates loading:**
+```bash
+# Check for conflicting OPENCODE_CONFIG_DIR in shell profile
+grep OPENCODE_CONFIG_DIR ~/.bashrc ~/.zshrc
+
+# Unset and reset
+unset OPENCODE_CONFIG_DIR
+export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+```
+
 ### Quick Start
 
 ```bash

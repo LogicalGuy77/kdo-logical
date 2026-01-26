@@ -1,63 +1,10 @@
 # KodeOps User Guide
 
-## Table of Contents
+Complete guide to using KodeOps for SDLC automation.
 
-- [KodeOps User Guide](#kodeops-user-guide)
-  - [Table of Contents](#table-of-contents)
-  - [Introduction](#introduction)
-  - [Installation](#installation)
-    - [macOS (Homebrew - Recommended)](#macos-homebrew---recommended)
-    - [Binary Installation](#binary-installation)
-    - [Upgrading](#upgrading)
-    - [Uninstalling](#uninstalling)
-    - [Development Image](#development-image)
-    - [Advanced: Docker Direct](#advanced-docker-direct)
-    - [From Source (Development Only)](#from-source-development-only)
-  - [Configuration](#configuration)
-    - [Required Configuration](#required-configuration)
-    - [Optional Configuration](#optional-configuration)
-    - [Configuration Files](#configuration-files)
-  - [Core Concepts](#core-concepts)
-    - [OpenCode Foundation](#opencode-foundation)
-    - [Agents](#agents)
-    - [Commands](#commands)
-    - [Skills](#skills)
-    - [Plugins](#plugins)
-    - [MCP Servers](#mcp-servers)
-  - [Getting Started](#getting-started)
-    - [First Session](#first-session)
-    - [Basic Navigation](#basic-navigation)
-    - [Getting Help](#getting-help)
-  - [SDLC Workflows](#sdlc-workflows)
-    - [Ideation to PRFAQ](#ideation-to-prfaq)
-    - [Requirements Generation](#requirements-generation)
-    - [Backlog Population](#backlog-population)
-    - [Additional SDLC Commands](#additional-sdlc-commands)
-  - [Development Workflows](#development-workflows)
-    - [Feature Implementation](#feature-implementation)
-    - [Code Review](#code-review)
-  - [Business Intelligence](#business-intelligence)
-    - [Weekly Business Reviews](#weekly-business-reviews)
-    - [Monthly Business Reviews](#monthly-business-reviews)
-    - [Quarterly Business Reviews](#quarterly-business-reviews)
-  - [Customization](#customization)
-    - [Custom Agents](#custom-agents)
-    - [Custom Commands](#custom-commands)
-    - [Custom Skills](#custom-skills)
-  - [Troubleshooting](#troubleshooting)
-    - [KodeOps Won't Start](#kodeops-wont-start)
-    - [Session Errors](#session-errors)
-    - [GitHub Integration Issues](#github-integration-issues)
-    - [Slow Performance](#slow-performance)
-    - [Component Not Found](#component-not-found)
-  - [Reference](#reference)
-    - [Environment Variables](#environment-variables)
-    - [File Locations](#file-locations)
-    - [Command Reference](#command-reference)
-      - [SDLC Commands](#sdlc-commands)
-      - [Development Commands](#development-commands)
-      - [Report Commands](#report-commands)
-      - [System Commands](#system-commands)
+## Prerequisites
+
+See [QUICKSTART.md](./QUICKSTART.md) for installation instructions.
 
 ---
 
@@ -322,22 +269,15 @@ editor: vim
 
 ### OpenCode Foundation
 
-KodeOps is built on OpenCode, which provides:
-
+KodeOps is built on OpenCode, providing:
 - Terminal-based user interface (TUI)
 - Model Context Protocol (MCP) for tool integration
-- Extensible component system (agents, commands, skills, plugins)
+- Extensible component system (agents, commands, skills)
 - Persistent conversational memory
 
 ### Agents
 
-Agents are AI personas with specific capabilities. Each agent has:
-
-- A defined role and expertise
-- Allowed and denied tools
-- Behavioral guidelines
-
-Built-in agents include:
+AI personas with specific capabilities. Invoke with `@agent-name`:
 
 | Agent | Purpose |
 |-------|---------|
@@ -347,25 +287,10 @@ Built-in agents include:
 | `implementer` | Code generation |
 | `reviewer` | Code review |
 | `program-manager` | Business reporting |
-| `roadmap` | Product roadmap generation |
-
-Invoke an agent with `@agent-name`:
-
-```
-@implementer Help me implement the authentication feature
-```
 
 ### Commands
 
-Commands are slash-invoked workflows that orchestrate agents and tools:
-
-```
-/sdlc/prfaq "Build a task management app"
-/dev/implement 1
-/reports/wbr
-```
-
-Commands are organized by namespace (directory structure):
+Slash-invoked workflows organized by namespace:
 
 | Namespace | Purpose |
 |-----------|---------|
@@ -375,303 +300,116 @@ Commands are organized by namespace (directory structure):
 
 ### Skills
 
-Skills are reusable knowledge modules that agents and commands reference. They contain:
-
-- Domain expertise
-- Best practices
-- Templates and examples
-
-Built-in skills include:
-
-| Skill | Purpose |
-|-------|---------|
-| `prfaq` | PRFAQ document structure |
-| `hld` | High-level design format |
-| `hla` | High-level architecture |
-| `lld` | Low-level design |
-| `concept` | Concept documentation |
-| `persona` | User persona creation |
-| `use-case` | Use case documentation |
-| `requirements-gathering` | Requirements elicitation techniques |
-| `task-breakdown` | Task breakdown patterns |
-| `technical-design` | Technical design patterns |
-
-### Plugins
-
-Plugins hook into OpenCode lifecycle events to provide:
-
-- Context persistence across sessions
-- Verification gates for workflows
-- Spec tracking and compliance
-
-> **Note:** Plugin support is planned for future releases. Currently, KodeOps focuses on agents, commands, and skills.
+Reusable knowledge modules that agents and commands reference (prfaq, hld, hla, lld, concept, persona, use-case, requirements-gathering, task-breakdown, technical-design).
 
 ### MCP Servers
 
-KodeOps includes pre-integrated MCP servers:
-
-| Server | Capabilities |
-|--------|--------------|
-| GitHub | Issues, PRs, repositories, code search |
-| Basic Memory | Persistent knowledge graph |
-| Context7 | Documentation lookup |
-| Tavily | Web search |
-| Playwright | Browser automation |
-| AWS Docs | AWS documentation |
-
----
+Pre-integrated: GitHub, Basic Memory, Context7, Tavily, Playwright, AWS Docs.
 
 ## Getting Started
 
-### First Session
-
-Start KodeOps in your project directory:
-
 ```bash
+# Start in your project directory
 cd /path/to/your/project
 kdo start
+
+# Inside TUI, try a command
+/sdlc/prfaq "Build a task management app"
 ```
 
-For development mode with hot-reloading:
-
-```bash
-kdo start --dev
-```
-
-You'll see the TUI interface. Type your request or use a slash command.
-
-#### User and File Ownership
-
-By default, KodeOps runs container processes as your host user (auto-detected UID/GID). This ensures files created in the workspace are owned by you, not root.
-
-```bash
-# Default: auto-detect current user
-kdo start
-
-# Override with specific UID/GID
-kdo start --uid 1000 --gid 1000
-
-# Specify username (for display purposes)
-kdo start --user myuser --uid 1000 --gid 1000
-```
-
-> **Security Note:** Running as root (UID 0) is not allowed for security reasons. KodeOps will reject attempts to run with `--uid 0` or `--gid 0`.
-
-### Basic Navigation
+### Navigation
 
 | Key | Action |
 |-----|--------|
 | `Enter` | Submit message |
-| `Ctrl+C` | Cancel current operation |
+| `Ctrl+C` | Cancel operation |
 | `Ctrl+D` | Exit session |
-| `/` | Start a command |
-| `@` | Invoke an agent |
+| `/` | Start command |
+| `@` | Invoke agent |
 | `Tab` | Autocomplete |
-| `Up/Down` | Navigate history |
-
-### Getting Help
-
-```
-# List available commands
-/help
-
-# Get help on a specific command
-/help sdlc/prfaq
-
-# List available agents
-/agents
-
-# Get agent details
-/agent implementer
-```
-
----
 
 ## SDLC Workflows
 
 ### Ideation to PRFAQ
 
-Transform a product idea into a structured PRFAQ (Press Release / FAQ):
-
-```
-/sdlc/prfaq "We need a task management application that helps remote teams coordinate work asynchronously"
+```bash
+/sdlc/prfaq "Task management app for remote teams"
 ```
 
-The command will:
-
-1. Analyze your idea
-2. Generate a press release describing the product as if launched
-3. Create customer and internal FAQs
-4. Output to `docs/prfaq/<feature-name>-prfaq.md`
+Output: `docs/prfaq/<feature-name>-prfaq.md`
 
 ### Requirements Generation
 
-Generate detailed requirements from a PRFAQ:
-
-```
-# Generate MRD (Market Requirements Document)
-# Uses docs/prfaq/ by default, or specify a path
-/sdlc/mrd
-/sdlc/mrd docs/prfaq/my-product-prfaq.md
-
-# Generate PRD (Product Requirements Document)
-# Uses docs/product/mrd.md by default, or specify a path
-/sdlc/prd
-/sdlc/prd docs/product/mrd.md
+```bash
+/sdlc/mrd                    # Generate MRD from PRFAQ
+/sdlc/prd                    # Generate PRD from MRD
+/sdlc/backlog                # Create GitHub issues from PRD
+/sdlc/backlog --dry-run      # Preview without creating
 ```
 
-### Backlog Population
+### Additional Commands
 
-Create GitHub issues from requirements:
-
-```
-# Generate issues from PRD (uses docs/product/prd.md by default)
-/sdlc/backlog
-
-# Specify a PRD path
-/sdlc/backlog docs/product/prd.md
-
-# Preview without creating (dry-run mode)
-/sdlc/backlog --dry-run
-
-# Create in specific repository
-/sdlc/backlog --repo owner/repo
-```
-
-### Additional SDLC Commands
-
-```
-# Generate concept documentation
+```bash
 /sdlc/concept "feature idea"
-
-# Create user personas
 /sdlc/persona
-
-# Generate use cases
 /sdlc/usecase
-
-# Create high-level architecture
 /sdlc/hla "system name"
-
-# Create high-level design
 /sdlc/hld "feature name"
-
-# Create low-level design
 /sdlc/lld "component name"
-
-# Generate product roadmap
 /sdlc/roadmap
 ```
 
----
-
 ## Development Workflows
 
-### Feature Implementation
+### Spec-Driven Development
 
-Implement tasks from your backlog using the spec-driven workflow:
-
-```
-# Run the full spec-driven workflow for a feature
+```bash
+# Full workflow
 /dev/feature user-authentication
 
-# Or run each phase individually:
+# Or run phases individually
 /dev/spec user-authentication      # Create requirements.md
 /dev/design user-authentication    # Create design.md
 /dev/tasks user-authentication     # Create tasks.md
+/dev/implement-all user-authentication  # Implement all tasks
 
-# Check feature status
+# Check status
 /dev/status user-authentication
 
-# Implement a specific task
-/dev/implement 1.1 user-authentication
-
-# Implement all tasks
-/dev/implement-all user-authentication
-```
-
-The implementer agent will:
-
-1. Read the task specification
-2. Create necessary files
-3. Write tests
-4. Mark the task complete
-
-### Code Review
-
-Request AI-assisted code review:
-
-```
-# Review implementation against specifications
+# Review implementation
 /dev/review user-authentication
 ```
 
-The reviewer will check:
-- Requirements satisfaction
-- Design compliance
-- Code quality and patterns
-- Test coverage
+### Task Implementation
 
----
+```bash
+/dev/implement 1.1 user-authentication  # Implement specific task
+```
 
 ## Business Intelligence
 
-### Weekly Business Reviews
-
-Generate WBR reports:
-
-```
-/reports/wbr
+```bash
+/reports/wbr    # Weekly Business Review
+/reports/mbr    # Monthly Business Review
+/reports/qbr    # Quarterly Business Review
 ```
 
-The report includes:
-
-- Commits and PRs from the past week
-- Velocity metrics
-- Blockers and risks
-- Next week priorities (auto-populated from GitHub epics)
-- Appendices A-L with detailed data
-
-Output: `docs/program/reviews/wbr-YYYY-MM-DD.md`
-
-### Monthly Business Reviews
-
-Generate MBR reports:
-
-```
-/reports/mbr
-```
-
-Output: `docs/program/reviews/mbr-YYYY-MM.md`
-
-### Quarterly Business Reviews
-
-Generate QBR reports:
-
-```
-/reports/qbr
-```
-
-Output: `docs/program/reviews/qbr-YYYY-QN.md` (e.g., `qbr-2026-Q1.md`)
-
----
+Output: `docs/program/reviews/`
 
 ## Customization
 
 ### Custom Agents
 
-Create custom agents in `defaults/agent/`:
+Create in `defaults/agent/my-agent.md`:
 
 ```markdown
-<!-- defaults/agent/my-agent.md -->
 ---
-description: My custom agent for specific tasks
+description: My custom agent
 mode: subagent
 temperature: 0.2
 tools:
   write: true
   edit: true
-  bash: false
 permission:
   edit: allow
 ---
@@ -680,28 +418,20 @@ permission:
 
 You are a specialized agent for [purpose].
 
-## Core Responsibilities
-
+## Responsibilities
 1. First responsibility
 2. Second responsibility
 
 ## Guidelines
-
-- Follow existing code patterns
-- Write tests for all changes
-
-## What NOT to Do
-
-- Do not skip writing tests
-- Do not deviate from the design
+- Follow existing patterns
+- Write tests for changes
 ```
 
 ### Custom Commands
 
-Create custom commands in `defaults/command/`:
+Create in `defaults/command/category/my-command.md`:
 
 ```markdown
-<!-- defaults/command/custom/my-command.md -->
 ---
 description: My custom workflow
 subtask: true
@@ -709,109 +439,134 @@ subtask: true
 
 # My Command
 
-Execute the workflow for: **$ARGUMENTS**
+Execute workflow for: **$ARGUMENTS**
 
 ## Instructions
-
 1. Read input from `$ARGUMENTS`
 2. Process data
 3. Generate output
 
 ## Output Location
-
 ```
-docs/output/
-└── result.md    <-- Create this file
+docs/output/result.md
 ```
-
-## Quality Standards
-
-- Output must be complete
-- Follow existing patterns
 ```
 
 ### Custom Skills
 
-Create custom skills in `defaults/skill/`:
+Create in `defaults/skill/my-skill/skill.md` with examples and templates.
 
-```
-defaults/skill/my-skill/
-├── skill.md           # Main skill definition
-├── examples/          # Example outputs
-│   └── example-1.md
-└── templates/         # Templates
-    └── template.md
+## Configuration
+
+See [CONFIGURATION.md](./CONFIGURATION.md) for complete environment variable reference.
+
+### Required
+
+```bash
+export OPENROUTER_API_KEY="sk-or-v1-xxxxx"
 ```
 
----
+### Optional
+
+```bash
+export GITHUB_TOKEN="ghp_xxxxx"
+export TAVILY_API_KEY="tvly-xxxxx"
+export OPENROUTER_MODEL="anthropic/claude-sonnet-4"
+```
+
+### Configuration Files
+
+| Location | Purpose |
+|----------|---------|
+| `~/.kdo/config.yaml` | User preferences |
+| `~/.kdo/sessions/` | Conversation history |
+| `/root/.opencode/` | System defaults (in container) |
 
 ## Troubleshooting
 
-### KodeOps Won't Start
+### Won't Start
 
 ```bash
-# Check API key is set
-echo $OPENROUTER_API_KEY
-
-# Test API connectivity
-curl https://openrouter.ai/api/v1/models \
-  -H "Authorization: Bearer $OPENROUTER_API_KEY"
-
-# Check Docker (if using container)
-docker info
+echo $OPENROUTER_API_KEY  # Verify API key
+docker info               # Check Docker
 ```
 
 ### Session Errors
 
 ```bash
-# Clear session data
-rm -rf ~/.kdo/sessions/*
-
-# Reset configuration
-rm ~/.kdo/config.yaml
+rm -rf ~/.kdo/sessions/*  # Clear sessions
+rm ~/.kdo/config.yaml     # Reset config
 ```
 
-### GitHub Integration Issues
+### GitHub Issues
 
 ```bash
-# Verify token
-gh auth status
-
-# Test token manually
-curl -H "Authorization: token $GITHUB_TOKEN" \
-  https://api.github.com/user
+gh auth status            # Verify token
 ```
 
 ### Slow Performance
 
-- Reduce context by starting fresh sessions
-- Use more specific prompts
-- Consider a faster model via `OPENROUTER_MODEL`
+- Start fresh sessions
+- Use specific prompts
+- Try faster model
 
 ### Component Not Found
 
 ```bash
-# Verify defaults directory structure
-ls -la defaults/
-
-# Check for syntax errors in markdown
-# (YAML frontmatter must be valid)
+ls -la defaults/          # Verify structure
+# Check YAML frontmatter syntax
 ```
 
----
+## Command Reference
 
-## Reference
+### SDLC Commands
 
-### Environment Variables
+| Command | Description |
+|---------|-------------|
+| `/sdlc/prfaq <idea>` | Generate PRFAQ |
+| `/sdlc/mrd [path]` | Generate MRD |
+| `/sdlc/prd [path]` | Generate PRD |
+| `/sdlc/backlog [path]` | Populate GitHub backlog |
+| `/sdlc/concept <idea>` | Generate concept doc |
+| `/sdlc/persona` | Create user personas |
+| `/sdlc/usecase` | Generate use cases |
+| `/sdlc/hla <system>` | High-level architecture |
+| `/sdlc/hld <feature>` | High-level design |
+| `/sdlc/lld <component>` | Low-level design |
+| `/sdlc/roadmap` | Product roadmap |
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `OPENROUTER_API_KEY` | Yes | OpenRouter API key for LLM access |
-| `GITHUB_TOKEN` | No | GitHub personal access token |
-| `TAVILY_API_KEY` | No | Tavily API key for web search |
-| `OPENROUTER_MODEL` | No | Default model (defaults to claude-sonnet-4-20250514) |
+### Development Commands
 
-### File Locations
+| Command | Description |
+|---------|-------------|
+| `/dev/feature <name>` | Full spec-driven workflow |
+| `/dev/spec <name>` | Create requirements |
+| `/dev/design <name>` | Create design |
+| `/dev/tasks <name>` | Break down tasks |
+| `/dev/implement <id> <name>` | Implement task |
+| `/dev/implement-all <name>` | Implement all tasks |
+| `/dev/status <name>` | Show status |
+| `/dev/review <name>` | Review implementation |
+
+### Report Commands
+
+| Command | Description |
+|---------|-------------|
+| `/reports/wbr` | Weekly Business Review |
+| `/reports/mbr` | Monthly Business Review |
+| `/reports/qbr` | Quarterly Business Review |
+
+### System Commands
+
+| Command | Description |
+|---------|-------------|
+| `/help` | Show help |
+| `/agents` | List agents |
+| `/connect` | Connect providers |
+| `/clear` | Clear conversation |
+| `/exit` | Exit session |
+
+## File Locations
 
 | Path | Purpose |
 |------|---------|
@@ -823,51 +578,8 @@ ls -la defaults/
 | `defaults/skill/` | Skill modules |
 | `defaults/templates/` | Document templates |
 
-### Command Reference
+## Next Steps
 
-#### SDLC Commands
-
-| Command | Description |
-|---------|-------------|
-| `/sdlc/prfaq <idea>` | Generate PRFAQ from idea |
-| `/sdlc/mrd [path]` | Generate Market Requirements Document |
-| `/sdlc/prd [path]` | Generate Product Requirements Document |
-| `/sdlc/backlog [path]` | Populate GitHub backlog |
-| `/sdlc/concept <idea>` | Generate concept documentation |
-| `/sdlc/persona` | Create user personas |
-| `/sdlc/usecase` | Generate use cases |
-| `/sdlc/hla <system>` | Create high-level architecture |
-| `/sdlc/hld <feature>` | Create high-level design |
-| `/sdlc/lld <component>` | Create low-level design |
-| `/sdlc/roadmap` | Generate product roadmap |
-
-#### Development Commands
-
-| Command | Description |
-|---------|-------------|
-| `/dev/feature <name>` | Run full spec-driven workflow |
-| `/dev/spec <name>` | Create requirements specification |
-| `/dev/design <name>` | Create technical design |
-| `/dev/tasks <name>` | Break down into implementation tasks |
-| `/dev/implement <id> <name>` | Implement specific task |
-| `/dev/implement-all <name>` | Implement all tasks |
-| `/dev/status <name>` | Show feature implementation status |
-| `/dev/review <name>` | Review implementation |
-
-#### Report Commands
-
-| Command | Description |
-|---------|-------------|
-| `/reports/wbr` | Generate Weekly Business Review |
-| `/reports/mbr` | Generate Monthly Business Review |
-| `/reports/qbr` | Generate Quarterly Business Review |
-
-#### System Commands
-
-| Command | Description |
-|---------|-------------|
-| `/help` | Show help |
-| `/agents` | List available agents |
-| `/connect` | Connect to providers and set model |
-| `/clear` | Clear conversation |
-| `/exit` | Exit session |
+- [Configuration Guide](./CONFIGURATION.md) - Detailed environment setup
+- [Examples](./examples/BASIC-USAGE.md) - Real-world usage patterns
+- [Development Guide](./development/DEVELOPMENT.md) - Contributing and customization

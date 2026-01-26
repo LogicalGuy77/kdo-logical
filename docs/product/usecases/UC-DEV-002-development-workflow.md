@@ -33,7 +33,7 @@
 - CI/CD pipelines configured for automated testing and deployment
 
 ## Success Scenario (Happy Path)
-1. **Customer Action:** Selects backlog item and requests implementation: "Implement the user login feature from issue #123"
+1. **Customer Action:** Selects backlog item and requests implementation: "Implement the user login feature"
 2. **System Response:** Creates feature branch following repository conventions, analyzes requirements and existing codebase
 3. **Customer Action:** Requests code implementation with specific technology preferences
 4. **System Response:** Generates implementation code with proper architecture, tests, and documentation

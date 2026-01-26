@@ -197,7 +197,7 @@ Observability and shared understanding: A critical aspect of collaboration is ob
 
 
 • Process: Use the repository as the integration point. Ensure that each automated action leaves a
-trace in the repo (commit messages, comments, issue updates). KodeOps already does this by writing descriptive commit messages and updating issue status. If Kiro or Copilot perform some action, configure them to do the same (e.g. Copilot’s PR titles or Kiro’s task lists should be clear). This way, anyone (or any tool) looking at the repo can deduce what happened. KodeOps’ event monitor can be thought of as an observability agent – it watches the repo and related project artifacts. It can notify the user: “Copilot created a PR fixing issue #123” or “Kiro marked Task 4 as done” so nothing slips through 19 .
+trace in the repo (commit messages, comments, issue updates). KodeOps already does this by writing descriptive commit messages and updating issue status. If Kiro or Copilot perform some action, configure them to do the same (e.g. Copilot’s PR titles or Kiro’s task lists should be clear). This way, anyone (or any tool) looking at the repo can deduce what happened. KodeOps’ event monitor can be thought of as an observability agent – it watches the repo and related project artifacts. It can notify the user: “Copilot created a PR fixing the login bug” or “Kiro marked Task 4 as done” so nothing slips through 19 .
 
 
 

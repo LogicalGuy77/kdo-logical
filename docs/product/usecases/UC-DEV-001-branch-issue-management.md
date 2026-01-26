@@ -32,7 +32,7 @@
 - Issue tracking and project management structure established
 
 ## Success Scenario (Happy Path)
-1. **Customer Action:** Requests work on specific issue: "Start working on user login feature issue #123"
+1. **Customer Action:** Requests work on specific issue: "Start working on user login feature"
 2. **System Response:** Analyzes issue requirements, creates feature branch following naming conventions
 3. **Customer Action:** Requests issue assignment and status update
 4. **System Response:** Assigns issue to developer, updates status to "In Progress", links branch to issue

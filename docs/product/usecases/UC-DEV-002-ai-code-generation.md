@@ -33,7 +33,7 @@
 - Code quality standards and review criteria configured
 
 ## Success Scenario (Happy Path)
-1. **Customer Action:** Requests code implementation: "Generate code for user login API endpoint from issue #123"
+1. **Customer Action:** Requests code implementation: "Generate code for user login API endpoint"
 2. **System Response:** Analyzes issue requirements, existing codebase patterns, architectural constraints
 3. **Customer Action:** Provides specific implementation preferences, technology choices, integration requirements
 4. **System Response:** Generates code implementation with tests, documentation, following established patterns
