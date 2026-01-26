@@ -10,6 +10,7 @@ type ContainerConfig struct {
 	Name        string
 	Image       string
 	Cmd         []string
+	Entrypoint  []string // Override image entrypoint (empty slice disables it)
 	DevMode     bool
 	Detached    bool
 	WorkDir     string

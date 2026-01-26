@@ -47,6 +47,7 @@ func (c *Client) CreateContainer(ctx context.Context, cfg ContainerConfig) (stri
 		Env:          buildEnvSlice(envVars),
 		WorkingDir:   "/workspace",
 		Cmd:          cfg.Cmd,
+		Entrypoint:   cfg.Entrypoint,
 		ExposedPorts: exposedPorts,
 		Labels: map[string]string{
 			"com.kodeops.managed": "true",

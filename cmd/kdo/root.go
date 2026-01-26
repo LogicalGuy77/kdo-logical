@@ -88,8 +88,12 @@ func Execute() {
 
 func init() {
 	cobra.OnInitialize(initConfig)
+	registerPersistentFlags()
+	bindFlagsToViper()
+	registerSubcommands()
+}
 
-	// Global persistent flags.
+func registerPersistentFlags() {
 	rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.kdo/config.yaml)")
 	rootCmd.PersistentFlags().BoolVarP(&verbose, "verbose", "v", false, "enable verbose output for debugging")
 	rootCmd.PersistentFlags().BoolVarP(&quiet, "quiet", "q", false, "suppress non-essential output")
@@ -98,8 +102,9 @@ func init() {
 	rootCmd.PersistentFlags().BoolVar(&continueSession, "continue", false, "continue the most recent OpenCode session")
 	rootCmd.PersistentFlags().StringVar(&containerName, "container", "", "use specified container for command execution")
 	rootCmd.PersistentFlags().StringVar(&sessionID, "session", "", "continue a specific OpenCode session by ID")
+}
 
-	// Bind flags to Viper.
+func bindFlagsToViper() {
 	_ = viper.BindPFlag("verbose", rootCmd.PersistentFlags().Lookup("verbose"))
 	_ = viper.BindPFlag("quiet", rootCmd.PersistentFlags().Lookup("quiet"))
 	_ = viper.BindPFlag("no-color", rootCmd.PersistentFlags().Lookup("no-color"))
@@ -107,8 +112,9 @@ func init() {
 	_ = viper.BindPFlag("continue", rootCmd.PersistentFlags().Lookup("continue"))
 	_ = viper.BindPFlag("container", rootCmd.PersistentFlags().Lookup("container"))
 	_ = viper.BindPFlag("session", rootCmd.PersistentFlags().Lookup("session"))
+}
 
-	// Add subcommands.
+func registerSubcommands() {
 	rootCmd.AddCommand(installCmd)
 	rootCmd.AddCommand(uninstallCmd)
 	rootCmd.AddCommand(startCmd)
@@ -123,6 +129,7 @@ func init() {
 	rootCmd.AddCommand(completionCmd)
 	rootCmd.AddCommand(mcpCmd)
 	rootCmd.AddCommand(lessonCmd)
+	rootCmd.AddCommand(doctorCmd)
 }
 
 func initConfig() {
