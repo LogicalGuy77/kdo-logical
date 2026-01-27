@@ -50,8 +50,7 @@ This project follows the standard Go project layout conventions for KodeOps (`kd
 │   ├── magefile.go        # All build targets
 │   └── *_test.go          # Build system tests
 ├── docker/                # Container configuration
-│   ├── Dockerfile         # Production image
-│   ├── Dockerfile.dev     # Development image with hot-reload
+│   ├── Dockerfile         # Multi-target image (production + development)
 │   └── entrypoint.sh      # Container startup script
 ├── test/                  # Test infrastructure
 │   ├── integration/       # Integration tests (build tag: integration)

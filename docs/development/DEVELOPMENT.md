@@ -346,8 +346,7 @@ kdo/
 │   └── templates/               # Document templates
 │
 ├── docker/
-│   ├── Dockerfile               # Production container build
-│   ├── Dockerfile.dev           # Development container build
+│   ├── Dockerfile               # Multi-target container build (production + development)
 │   └── entrypoint.sh            # Container entrypoint script
 │
 ├── docs/
@@ -1325,12 +1324,13 @@ func (Docker) Build() error {
         ".")
 }
 
-// BuildDev builds the development Docker image.
+// BuildDev builds the development Docker image using the multi-target Dockerfile.
 func (Docker) BuildDev() error {
     fmt.Println("Building development Docker image...")
     return sh.RunV("docker", "build",
+        "--target", "development",
         "-t", "actualyze-ai",
-        "-f", "docker/Dockerfile.dev",
+        "-f", "docker/Dockerfile",
         ".")
 }
 
@@ -1870,12 +1870,13 @@ func (Docker) Build() error {
         ".")
 }
 
-// BuildDev builds the development Docker image.
+// BuildDev builds the development Docker image using the multi-target Dockerfile.
 func (Docker) BuildDev() error {
     fmt.Println("Building development Docker image...")
     return sh.RunV("docker", "build",
+        "--target", "development",
         "-t", "actualyze-ai",
-        "-f", "docker/Dockerfile.dev",
+        "-f", "docker/Dockerfile",
         ".")
 }
 

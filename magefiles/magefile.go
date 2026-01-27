@@ -190,23 +190,27 @@ func (Lint) Sanity() error {
 
 type Docker mg.Namespace
 
-// BuildProd builds the production Docker image.
+// BuildProd builds the production Docker image using the multi-target Dockerfile.
 // Uses --no-cache to ensure defaults/ changes are always included.
 func (Docker) BuildProd() error {
 	mg.Deps(Build.Binary)
 	tag := getDockerTag()
 	fmt.Printf("Building production Docker image with tag: %s\n", tag)
-	return sh.RunV("docker", "build", "--no-cache", "-f", "docker/Dockerfile", "-t",
-		fmt.Sprintf("ghcr.io/actualyze-ai/kdo:%s", tag), ".")
+	return sh.RunV("docker", "build", "--no-cache",
+		"--target", "production",
+		"-f", "docker/Dockerfile",
+		"-t", fmt.Sprintf("ghcr.io/actualyze-ai/kdo:%s", tag), ".")
 }
 
-// BuildDev builds the development Docker image.
-// Uses --no-cache to ensure defaults/ changes are always included.
+// BuildDev builds the development Docker image using the multi-target Dockerfile.
+// Reuses cached base layers from production builds for faster iteration.
 func (Docker) BuildDev() error {
 	tag := getDockerTag()
 	fmt.Printf("Building development Docker image with tag: %s\n", tag)
-	return sh.RunV("docker", "build", "--no-cache", "-f", "docker/Dockerfile.dev", "-t",
-		fmt.Sprintf("ghcr.io/actualyze-ai/kdo-dev:%s", tag), ".")
+	return sh.RunV("docker", "build",
+		"--target", "development",
+		"-f", "docker/Dockerfile",
+		"-t", fmt.Sprintf("ghcr.io/actualyze-ai/kdo-dev:%s", tag), ".")
 }
 
 // Build builds both production and development Docker images.
@@ -229,6 +233,7 @@ func (Docker) Multiarch() error {
 	fmt.Printf("Building multi-arch images with tag: %s\n", tag)
 	return sh.RunV("docker", "buildx", "build",
 		"--platform", "linux/amd64,linux/arm64",
+		"--target", "production",
 		"-f", "docker/Dockerfile",
 		"-t", fmt.Sprintf("ghcr.io/actualyze-ai/kdo:%s", tag),
 		"--push", ".")
