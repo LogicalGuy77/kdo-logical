@@ -10,7 +10,7 @@ import (
 
 	mcplib "github.com/mark3labs/mcp-go/mcp"
 
-	"github.com/actualyze-ai/kdo/internal/memory"
+	"github.com/actualyze-ai/kdo/internal/entities"
 )
 
 // TestNewMemoryHandlers verifies that NewMemoryHandlers creates valid handlers.
@@ -24,16 +24,16 @@ func TestNewMemoryHandlers(t *testing.T) {
 		t.Fatal("NewMemoryHandlers returned nil")
 	}
 
-	if handlers.sessionStore == nil {
-		t.Error("sessionStore is nil")
+	if handlers.sessionStorage == nil {
+		t.Error("sessionStorage is nil")
 	}
 
-	if handlers.lessonStore == nil {
-		t.Error("lessonStore is nil")
+	if handlers.lessonStorage == nil {
+		t.Error("lessonStorage is nil")
 	}
 
-	if handlers.detector == nil {
-		t.Error("detector is nil")
+	if handlers.detectUseCase == nil {
+		t.Error("detectUseCase is nil")
 	}
 }
 
@@ -190,13 +190,13 @@ func TestHandleForgetIssue(t *testing.T) {
 		t.Fatalf("expected success, got error: %v", getResultText(result))
 	}
 
-	count, err := handlers.sessionStore.Count()
+	session, err := handlers.sessionStorage.Load()
 	if err != nil {
-		t.Fatalf("failed to count issues: %v", err)
+		t.Fatalf("failed to load session: %v", err)
 	}
 
-	if count != 0 {
-		t.Errorf("expected 0 issues, got %d", count)
+	if session.IssueCount() != 0 {
+		t.Errorf("expected 0 issues, got %d", session.IssueCount())
 	}
 }
 
@@ -226,15 +226,24 @@ func TestHandleDetectIssues(t *testing.T) {
 	tmpDir := t.TempDir()
 	handlers := NewMemoryHandlers(tmpDir, "test-session")
 
-	issue := memory.Issue{
+	issue := entities.Issue{
 		Title:     "Docker Build Fails",
 		Symptom:   "exec format error",
 		RootCause: "ARM64 incompatibility",
 		FixSteps:  []string{"Add --platform flag"},
 	}
 
-	if err := handlers.sessionStore.Remember(issue); err != nil {
-		t.Fatalf("failed to remember issue: %v", err)
+	session, err := handlers.sessionStorage.Load()
+	if err != nil {
+		t.Fatalf("failed to load session: %v", err)
+	}
+
+	if addErr := session.AddIssue(issue); addErr != nil {
+		t.Fatalf("failed to add issue: %v", addErr)
+	}
+
+	if saveErr := handlers.sessionStorage.Save(session); saveErr != nil {
+		t.Fatalf("failed to save session: %v", saveErr)
 	}
 
 	request := createCallToolRequest("detect_issues", map[string]any{"query": "docker"})
@@ -283,7 +292,7 @@ func TestHandleAddLesson(t *testing.T) {
 		t.Fatalf("expected success, got error: %v", getResultText(result))
 	}
 
-	lessons, err := handlers.lessonStore.List()
+	lessons, err := handlers.lessonStorage.List()
 	if err != nil {
 		t.Fatalf("failed to list lessons: %v", err)
 	}
@@ -369,7 +378,7 @@ func TestHandleRemoveLesson(t *testing.T) {
 		t.Fatalf("expected success, got error: %v", getResultText(result))
 	}
 
-	lessons, err := handlers.lessonStore.List()
+	lessons, err := handlers.lessonStorage.List()
 	if err != nil {
 		t.Fatalf("failed to list lessons: %v", err)
 	}
@@ -408,8 +417,8 @@ func TestHandleCheckLessons(t *testing.T) {
 		t.Errorf("expected count 1, got %d", checkResult.Count)
 	}
 
-	if checkResult.MaxLessons != memory.MaxRepoLessons {
-		t.Errorf("expected maxLessons %d, got %d", memory.MaxRepoLessons, checkResult.MaxLessons)
+	if checkResult.MaxLessons != entities.MaxRepoLessons {
+		t.Errorf("expected maxLessons %d, got %d", entities.MaxRepoLessons, checkResult.MaxLessons)
 	}
 }
 
@@ -492,7 +501,7 @@ func createKdoDir(t *testing.T, tmpDir string) {
 func addTestIssue(t *testing.T, handlers *MemoryHandlers) {
 	t.Helper()
 
-	issue := memory.Issue{
+	issue := entities.Issue{
 		Title:     "Test Issue",
 		Symptom:   "Test symptom",
 		RootCause: "Test root cause",
@@ -500,22 +509,31 @@ func addTestIssue(t *testing.T, handlers *MemoryHandlers) {
 		Files:     []string{"file1.go"},
 	}
 
-	if err := handlers.sessionStore.Remember(issue); err != nil {
-		t.Fatalf("failed to remember issue: %v", err)
+	session, err := handlers.sessionStorage.Load()
+	if err != nil {
+		t.Fatalf("failed to load session: %v", err)
+	}
+
+	if err := session.AddIssue(issue); err != nil {
+		t.Fatalf("failed to add issue: %v", err)
+	}
+
+	if err := handlers.sessionStorage.Save(session); err != nil {
+		t.Fatalf("failed to save session: %v", err)
 	}
 }
 
 func addTestLesson(t *testing.T, handlers *MemoryHandlers) {
 	t.Helper()
 
-	lesson := memory.Lesson{
+	lesson := entities.Lesson{
 		Title:     "Test Lesson",
 		Symptom:   "Test symptom",
 		RootCause: "Test root cause",
 		Fix:       []string{"Step 1"},
 	}
 
-	if err := handlers.lessonStore.Add(lesson); err != nil {
+	if err := handlers.lessonStorage.Add(lesson); err != nil {
 		t.Fatalf("failed to add lesson: %v", err)
 	}
 }
@@ -523,7 +541,7 @@ func addTestLesson(t *testing.T, handlers *MemoryHandlers) {
 func verifyPromotionResult(t *testing.T, handlers *MemoryHandlers) {
 	t.Helper()
 
-	lessons, err := handlers.lessonStore.List()
+	lessons, err := handlers.lessonStorage.List()
 	if err != nil {
 		t.Fatalf("failed to list lessons: %v", err)
 	}
@@ -532,12 +550,12 @@ func verifyPromotionResult(t *testing.T, handlers *MemoryHandlers) {
 		t.Errorf("expected 1 lesson, got %d", len(lessons))
 	}
 
-	count, err := handlers.sessionStore.Count()
+	session, err := handlers.sessionStorage.Load()
 	if err != nil {
-		t.Fatalf("failed to count issues: %v", err)
+		t.Fatalf("failed to load session: %v", err)
 	}
 
-	if count != 0 {
-		t.Errorf("expected 0 issues after promotion, got %d", count)
+	if session.IssueCount() != 0 {
+		t.Errorf("expected 0 issues after promotion, got %d", session.IssueCount())
 	}
 }

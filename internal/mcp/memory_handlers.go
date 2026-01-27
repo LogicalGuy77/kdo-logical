@@ -9,29 +9,31 @@ import (
 	mcplib "github.com/mark3labs/mcp-go/mcp"
 	"github.com/mark3labs/mcp-go/server"
 
-	"github.com/actualyze-ai/kdo/internal/memory"
+	"github.com/actualyze-ai/kdo/internal/adapters/storage"
+	"github.com/actualyze-ai/kdo/internal/entities"
+	"github.com/actualyze-ai/kdo/internal/usecases/memory"
 )
 
 // MemoryHandlers provides MCP tool handlers for operational memory.
-// It wires the MCP protocol to the underlying SessionStore, LessonStore, and Detector.
+// It wires the MCP protocol to the underlying storage adapters and use cases.
 type MemoryHandlers struct {
-	sessionStore *memory.FileSessionStore
-	lessonStore  *memory.FileLessonStore
-	detector     *memory.Detector
+	sessionStorage *storage.FileSessionStorage
+	lessonStorage  *storage.FileLessonStorage
+	detectUseCase  *memory.DetectUseCase
 }
 
 // NewMemoryHandlers creates a new MemoryHandlers instance.
 // worktreePath is the path to the repository root.
 // sessionID is the unique identifier for the current session.
 func NewMemoryHandlers(worktreePath, sessionID string) *MemoryHandlers {
-	sessionStore := memory.NewFileSessionStore(worktreePath, sessionID)
-	lessonStore := memory.NewFileLessonStore(worktreePath)
-	detector := memory.NewDetector(sessionStore, lessonStore)
+	sessionStorage := storage.NewFileSessionStorage(worktreePath, sessionID)
+	lessonStorage := storage.NewFileLessonStorage(worktreePath)
+	detectUseCase := memory.NewDetectUseCase(sessionStorage, lessonStorage)
 
 	return &MemoryHandlers{
-		sessionStore: sessionStore,
-		lessonStore:  lessonStore,
-		detector:     detector,
+		sessionStorage: sessionStorage,
+		lessonStorage:  lessonStorage,
+		detectUseCase:  detectUseCase,
 	}
 }
 
@@ -115,48 +117,65 @@ func (h *MemoryHandlers) handleUnknownTool(
 	return mcplib.NewToolResultError(fmt.Sprintf("unknown tool: %s", request.Params.Name)), nil
 }
 
-// HandleRememberIssue stores an operational issue in session memory.
-func (h *MemoryHandlers) HandleRememberIssue(
-	_ context.Context,
-	request mcplib.CallToolRequest,
-) (*mcplib.CallToolResult, error) {
+// parseIssueFromRequest extracts issue fields from an MCP request.
+func parseIssueFromRequest(request mcplib.CallToolRequest) (entities.Issue, error) {
 	title, err := extractString(request, "title")
 	if err != nil {
-		return mcplib.NewToolResultError(err.Error()), nil
+		return entities.Issue{}, err
 	}
 
 	symptom, err := extractString(request, "symptom")
 	if err != nil {
-		return mcplib.NewToolResultError(err.Error()), nil
+		return entities.Issue{}, err
 	}
 
 	rootCause, err := extractString(request, "rootCause")
 	if err != nil {
-		return mcplib.NewToolResultError(err.Error()), nil
+		return entities.Issue{}, err
 	}
 
 	fixSteps, err := extractStringArray(request, "fixSteps")
 	if err != nil {
-		return mcplib.NewToolResultError(err.Error()), nil
+		return entities.Issue{}, err
 	}
 
 	files, _ := extractStringArray(request, "files")
 	commands, _ := extractStringArray(request, "commands")
 
-	issue := memory.Issue{
+	return entities.Issue{
 		Title:     title,
 		Symptom:   symptom,
 		RootCause: rootCause,
 		FixSteps:  fixSteps,
 		Files:     files,
 		Commands:  commands,
-	}
+	}, nil
+}
 
-	if err := h.sessionStore.Remember(issue); err != nil {
+// HandleRememberIssue stores an operational issue in session memory.
+func (h *MemoryHandlers) HandleRememberIssue(
+	_ context.Context,
+	request mcplib.CallToolRequest,
+) (*mcplib.CallToolResult, error) {
+	issue, err := parseIssueFromRequest(request)
+	if err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
-	return mcplib.NewToolResultText(fmt.Sprintf("Issue %q remembered successfully", title)), nil
+	session, err := h.sessionStorage.Load()
+	if err != nil {
+		return mcplib.NewToolResultError(err.Error()), nil
+	}
+
+	if err := session.AddIssue(issue); err != nil {
+		return mcplib.NewToolResultError(err.Error()), nil
+	}
+
+	if err := h.sessionStorage.Save(session); err != nil {
+		return mcplib.NewToolResultError(err.Error()), nil
+	}
+
+	return mcplib.NewToolResultText(fmt.Sprintf("Issue %q remembered successfully", issue.Title)), nil
 }
 
 // HandleListIssues returns all issues in the current session.
@@ -164,14 +183,14 @@ func (h *MemoryHandlers) HandleListIssues(
 	_ context.Context,
 	_ mcplib.CallToolRequest,
 ) (*mcplib.CallToolResult, error) {
-	issues, err := h.sessionStore.List()
+	session, err := h.sessionStorage.Load()
 	if err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
 	result := listIssuesResult{
-		Count:  len(issues),
-		Issues: issues,
+		Count:  len(session.Issues),
+		Issues: session.Issues,
 	}
 
 	jsonBytes, err := json.MarshalIndent(result, "", "  ")
@@ -184,8 +203,8 @@ func (h *MemoryHandlers) HandleListIssues(
 
 // listIssuesResult is the JSON response for list_issues.
 type listIssuesResult struct {
-	Count  int            `json:"count"`
-	Issues []memory.Issue `json:"issues"`
+	Count  int              `json:"count"`
+	Issues []entities.Issue `json:"issues"`
 }
 
 // HandleForgetIssue removes an issue from session memory.
@@ -198,7 +217,16 @@ func (h *MemoryHandlers) HandleForgetIssue(
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
-	if err := h.sessionStore.Forget(title); err != nil {
+	session, err := h.sessionStorage.Load()
+	if err != nil {
+		return mcplib.NewToolResultError(err.Error()), nil
+	}
+
+	if err := session.RemoveIssue(title); err != nil {
+		return mcplib.NewToolResultError(err.Error()), nil
+	}
+
+	if err := h.sessionStorage.Save(session); err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
@@ -207,7 +235,7 @@ func (h *MemoryHandlers) HandleForgetIssue(
 
 // HandleDetectIssues searches for matching issues in session and repo.
 func (h *MemoryHandlers) HandleDetectIssues(
-	_ context.Context,
+	ctx context.Context,
 	request mcplib.CallToolRequest,
 ) (*mcplib.CallToolResult, error) {
 	query, err := extractString(request, "query")
@@ -215,15 +243,15 @@ func (h *MemoryHandlers) HandleDetectIssues(
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
-	results, err := h.detector.Detect(query)
+	output, err := h.detectUseCase.Execute(ctx, memory.DetectInput{Query: query})
 	if err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
 	response := detectIssuesResult{
 		Query:   query,
-		Count:   len(results),
-		Results: results,
+		Count:   len(output.Results),
+		Results: output.Results,
 	}
 
 	jsonBytes, err := json.MarshalIndent(response, "", "  ")
@@ -268,7 +296,7 @@ func (h *MemoryHandlers) HandleAddLesson(
 
 	files, _ := extractStringArray(request, "files")
 
-	lesson := memory.Lesson{
+	lesson := entities.Lesson{
 		Title:     title,
 		Symptom:   symptom,
 		RootCause: rootCause,
@@ -276,7 +304,7 @@ func (h *MemoryHandlers) HandleAddLesson(
 		Files:     files,
 	}
 
-	if err := h.lessonStore.Add(lesson); err != nil {
+	if err := h.lessonStorage.Add(lesson); err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
@@ -295,8 +323,28 @@ func (h *MemoryHandlers) HandlePromoteLesson(
 
 	removeFromSession := extractBool(request, "removeFromSession")
 
-	if err := h.sessionStore.Promote(title, h.lessonStore, removeFromSession); err != nil {
+	session, err := h.sessionStorage.Load()
+	if err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
+	}
+
+	issue, _ := session.FindIssue(title)
+	if issue == nil {
+		return mcplib.NewToolResultError(fmt.Sprintf("issue %q not found", title)), nil
+	}
+
+	lesson := issue.ToLesson()
+	if err := h.lessonStorage.Add(lesson); err != nil {
+		return mcplib.NewToolResultError(err.Error()), nil
+	}
+
+	if removeFromSession {
+		if err := session.RemoveIssue(title); err != nil {
+			return mcplib.NewToolResultError(err.Error()), nil
+		}
+		if err := h.sessionStorage.Save(session); err != nil {
+			return mcplib.NewToolResultError(err.Error()), nil
+		}
 	}
 
 	msg := fmt.Sprintf("Issue %q promoted to repo lessons", title)
@@ -312,7 +360,7 @@ func (h *MemoryHandlers) HandleListLessons(
 	_ context.Context,
 	_ mcplib.CallToolRequest,
 ) (*mcplib.CallToolResult, error) {
-	lessons, err := h.lessonStore.List()
+	lessons, err := h.lessonStorage.List()
 	if err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
@@ -332,8 +380,8 @@ func (h *MemoryHandlers) HandleListLessons(
 
 // listLessonsResult is the JSON response for list_lessons.
 type listLessonsResult struct {
-	Count   int             `json:"count"`
-	Lessons []memory.Lesson `json:"lessons"`
+	Count   int               `json:"count"`
+	Lessons []entities.Lesson `json:"lessons"`
 }
 
 // HandleRemoveLesson removes a lesson from repo lessons.
@@ -346,7 +394,7 @@ func (h *MemoryHandlers) HandleRemoveLesson(
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
-	if err := h.lessonStore.Remove(title); err != nil {
+	if err := h.lessonStorage.Remove(title); err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
@@ -358,18 +406,18 @@ func (h *MemoryHandlers) HandleCheckLessons(
 	_ context.Context,
 	_ mcplib.CallToolRequest,
 ) (*mcplib.CallToolResult, error) {
-	stats, err := h.lessonStore.Check()
+	stats, err := h.lessonStorage.Stats()
 	if err != nil {
 		return mcplib.NewToolResultError(err.Error()), nil
 	}
 
 	result := checkLessonsResult{
-		Count:          stats.Count,
-		TotalSize:      stats.TotalSize,
-		RemainingSlots: stats.RemainingSlots,
-		RemainingBytes: stats.RemainingBytes,
-		MaxLessons:     memory.MaxRepoLessons,
-		MaxFileSize:    memory.MaxLessonsFileSize,
+		Count:          stats.LessonCount,
+		TotalSize:      int(stats.FileSizeBytes),
+		RemainingSlots: stats.MaxLessons - stats.LessonCount,
+		RemainingBytes: int(stats.MaxFileSizeBytes - stats.FileSizeBytes),
+		MaxLessons:     entities.MaxRepoLessons,
+		MaxFileSize:    entities.MaxLessonsFileSize,
 	}
 
 	jsonBytes, err := json.MarshalIndent(result, "", "  ")
@@ -409,7 +457,6 @@ func extractString(request mcplib.CallToolRequest, name string) (string, error) 
 func extractStringArray(request mcplib.CallToolRequest, name string) ([]string, error) {
 	result, err := request.RequireStringSlice(name)
 	if err != nil {
-		// Check if it's just missing (optional parameter)
 		args := request.GetArguments()
 		if args == nil {
 			return nil, nil
@@ -419,7 +466,6 @@ func extractStringArray(request mcplib.CallToolRequest, name string) ([]string, 
 			return nil, nil
 		}
 
-		// Parameter exists but couldn't be converted
 		return nil, fmt.Errorf("parameter %s must be an array of strings", name)
 	}
 

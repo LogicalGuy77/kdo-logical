@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"testing"
 	"time"
 
@@ -24,7 +25,15 @@ func TestHelpPerformanceProperty(t *testing.T) {
 			}
 			for i := 0; i < iterations; i++ {
 				start := time.Now()
+
+				// Capture output to avoid I/O overhead affecting timing
+				buf := new(bytes.Buffer)
+				rootCmd.SetOut(buf)
+				rootCmd.SetErr(buf)
 				_ = rootCmd.Help()
+				rootCmd.SetOut(nil)
+				rootCmd.SetErr(nil)
+
 				if time.Since(start) > 100*time.Millisecond {
 					return false
 				}

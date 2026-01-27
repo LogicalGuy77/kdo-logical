@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/spf13/viper"
 )
@@ -71,7 +71,7 @@ func TestBuildStartMountsDevMode(t *testing.T) {
 	}
 }
 
-func mountExists(mounts []docker.MountConfig, source, target string, ro bool) bool {
+func mountExists(mounts []dockeradapter.MountConfig, source, target string, ro bool) bool {
 	for _, m := range mounts {
 		if m.Source == source && m.Target == target && m.ReadOnly == ro {
 			return true

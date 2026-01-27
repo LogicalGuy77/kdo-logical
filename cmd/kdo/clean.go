@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/spf13/cobra"
 )
@@ -47,8 +47,8 @@ Examples:
 			return err
 		}
 
-		var running []docker.ContainerInfo
-		var stopped []docker.ContainerInfo
+		var running []dockeradapter.ContainerInfo
+		var stopped []dockeradapter.ContainerInfo
 		for _, ctr := range containers {
 			if ctr.State == "running" {
 				running = append(running, ctr)
@@ -72,7 +72,7 @@ Examples:
 			}
 		}
 
-		var imagesToRemove []docker.ImageInfo
+		var imagesToRemove []dockeradapter.ImageInfo
 		var reclaimedBytes int64
 		if cleanImages {
 			images, err := client.ListKDOImages(ctx)

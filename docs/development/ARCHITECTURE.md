@@ -10,7 +10,15 @@
 
 1. [Executive Summary](#executive-summary)
 2. [Architecture Overview](#architecture-overview)
-3. [Deployment Model](#deployment-model)
+3. [CLEAN Architecture (Go Codebase)](#clean-architecture-go-codebase)
+   - [Layer Hierarchy](#layer-hierarchy)
+   - [Directory Structure](#clean-directory-structure)
+   - [Entities Layer](#entities-layer)
+   - [Use Cases Layer](#use-cases-layer)
+   - [Adapters Layer](#adapters-layer)
+   - [Frameworks Layer](#frameworks-layer)
+   - [Dependency Rule](#dependency-rule)
+4. [Deployment Model](#deployment-model)
    - [Design Philosophy](#design-philosophy)
    - [Container Architecture](#container-architecture)
    - [OpenCode Modes: TUI vs CLI](#opencode-modes-tui-vs-cli)
@@ -118,6 +126,215 @@ KodeOps is an AI-powered SDLC automation platform built as an **OpenCode-first**
 │  └───────────────────────────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────────────────────────┘
 ```
+
+---
+
+## CLEAN Architecture (Go Codebase)
+
+The Go codebase follows Robert C. Martin's CLEAN architecture principles, organizing code into distinct layers with clear boundaries and unidirectional dependencies. This architecture ensures testability, maintainability, and independence from external concerns.
+
+### Layer Hierarchy
+
+Dependencies flow inward only—outer layers depend on inner layers, never the reverse:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    Frameworks & Drivers Layer                    │
+│  cmd/kdo/ - CLI entry points, Cobra commands, dependency wiring │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    Interface Adapters Layer                      │
+│  internal/adapters/ - Docker, Config, Storage, CLI handlers     │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                       Use Cases Layer                            │
+│  internal/usecases/ - Application logic, port interfaces        │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                       Entities Layer                             │
+│  internal/entities/ - Domain models, business rules             │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### CLEAN Directory Structure
+
+```
+internal/
+├── entities/                    # Entities Layer - Domain models & business rules
+│   ├── container.go             # Container domain model with state transitions
+│   ├── lesson.go                # Lesson domain model with validation
+│   ├── issue.go                 # Issue domain model with validation
+│   ├── session.go               # Session domain model with issue management
+│   ├── errors.go                # Domain error types (ValidationError, NotFoundError, etc.)
+│   └── *_test.go                # Unit and property tests
+│
+├── usecases/                    # Use Cases Layer - Application logic
+│   ├── ports/                   # Port interfaces (abstractions for external dependencies)
+│   │   ├── container.go         # ContainerRepository interface
+│   │   ├── config.go            # ConfigProvider interface
+│   │   ├── lesson_storage.go    # LessonStorage interface
+│   │   └── session_storage.go   # SessionStorage interface
+│   │
+│   ├── container/               # Container use cases
+│   │   ├── start.go             # StartUseCase - container lifecycle
+│   │   ├── stop.go              # StopUseCase - graceful shutdown
+│   │   ├── list.go              # ListUseCase - container enumeration
+│   │   ├── ensure.go            # EnsureUseCase - singleton pattern
+│   │   └── *_test.go
+│   │
+│   ├── lesson/                  # Lesson use cases
+│   │   ├── add.go               # AddUseCase - create lessons
+│   │   ├── list.go              # ListUseCase - enumerate lessons
+│   │   ├── remove.go            # RemoveUseCase - delete lessons
+│   │   ├── stats.go             # StatsUseCase - storage statistics
+│   │   └── *_test.go
+│   │
+│   └── session/                 # Session use cases
+│       ├── remember.go          # RememberUseCase - store issues
+│       ├── promote.go           # PromoteUseCase - issue to lesson
+│       └── *_test.go
+│
+└── adapters/                    # Interface Adapters Layer
+    ├── docker/                  # Docker adapter
+    │   ├── client.go            # Docker API client wrapper
+    │   ├── container.go         # ContainerRepository implementation
+    │   ├── mapper.go            # Domain ↔ Docker type mapping
+    │   └── *_test.go
+    │
+    ├── config/                  # Config adapter
+    │   ├── viper.go             # Viper-based ConfigProvider
+    │   ├── env.go               # Environment variable helpers
+    │   └── *_test.go
+    │
+    ├── storage/                 # Storage adapters
+    │   ├── lesson_file.go       # File-based LessonStorage
+    │   ├── session_file.go      # File-based SessionStorage
+    │   ├── markdown.go          # Markdown parsing/rendering
+    │   └── *_test.go
+    │
+    └── cli/                     # CLI adapters (thin handlers)
+        ├── start.go             # Start command handler
+        ├── stop.go              # Stop command handler
+        ├── status.go            # Status command handler
+        ├── lesson.go            # Lesson command handlers
+        ├── errors.go            # Error translation
+        └── *_test.go
+```
+
+### Entities Layer
+
+The innermost layer contains domain models and business rules with **zero external dependencies**.
+
+**Key Entities:**
+
+| Entity | Purpose | Key Methods |
+|--------|---------|-------------|
+| `Container` | Docker container lifecycle state | `IsRunning()`, `IsManaged()`, `Validate()` |
+| `Lesson` | Persistent knowledge record | `Validate()`, `WordCount()`, `Equal()` |
+| `Issue` | Ephemeral debugging record | `Validate()`, `ToLesson()` |
+| `Session` | AI agent session context | `AddIssue()`, `FindIssue()`, `RemoveIssue()` |
+
+**Domain Errors:**
+
+| Error Type | Description |
+|------------|-------------|
+| `ValidationError` | Field constraint violation |
+| `NotFoundError` | Resource not found |
+| `CapacityError` | Storage limit exceeded |
+
+### Use Cases Layer
+
+Contains application-specific business logic and defines port interfaces for external dependencies.
+
+**Port Interfaces:**
+
+| Port | Purpose | Methods |
+|------|---------|---------|
+| `ContainerRepository` | Container CRUD operations | `Create`, `Start`, `Stop`, `Remove`, `Get`, `List`, `GetRunning` |
+| `ConfigProvider` | Configuration access | `GetString`, `GetInt`, `GetBool`, `IsSet` |
+| `LessonStorage` | Persistent lesson storage | `Add`, `List`, `Remove`, `Find`, `Stats` |
+| `SessionStorage` | Ephemeral session storage | `Load`, `Save` |
+
+**Use Case Pattern:**
+
+```go
+// Each use case follows this pattern:
+type StartUseCase struct {
+    repo   ports.ContainerRepository  // Injected dependency
+    config ports.ConfigProvider       // Injected dependency
+}
+
+func (uc *StartUseCase) Execute(ctx context.Context, input StartInput) (*StartOutput, error) {
+    // 1. Validate input
+    // 2. Orchestrate domain operations via ports
+    // 3. Return domain result
+}
+```
+
+### Adapters Layer
+
+Implements port interfaces and handles all external communication.
+
+**Adapter Categories:**
+
+| Category | Adapters | Purpose |
+|----------|----------|---------|
+| **Docker** | `ContainerAdapter`, `Mapper` | Docker SDK integration, type conversion |
+| **Config** | `ViperAdapter`, `EnvHelper` | Viper configuration, environment variables |
+| **Storage** | `FileLessonStorage`, `FileSessionStorage` | File-based persistence |
+| **CLI** | `StartHandler`, `StopHandler`, etc. | Thin CLI handlers (< 20 lines each) |
+
+**Adapter Responsibilities:**
+
+- Map domain types to/from external formats
+- Wrap external errors with context
+- Implement port interfaces
+- **No business logic** (only data mapping)
+
+### Frameworks Layer
+
+The outermost layer (`cmd/kdo/`) contains:
+
+- Cobra command definitions
+- Dependency injection and wiring
+- Application entry point
+- Signal handling and graceful shutdown
+
+**Dependency Wiring Example:**
+
+```go
+// cmd/kdo/start.go
+func runStart(cmd *cobra.Command, args []string) error {
+    // Wire dependencies
+    dockerClient, _ := docker.NewClient()
+    containerRepo := docker.NewContainerAdapter(dockerClient)
+    configProvider := config.NewViperAdapter()
+    startUseCase := container.NewStartUseCase(containerRepo, configProvider)
+    handler := cli.NewStartHandler(startUseCase)
+    
+    // Execute
+    return handler.Handle(cmd.Context(), cli.StartArgs{...})
+}
+```
+
+### Dependency Rule
+
+**Enforced via static analysis tests:**
+
+| Layer | Can Import | Cannot Import |
+|-------|------------|---------------|
+| Entities | Standard library only | usecases, adapters, cmd |
+| Use Cases | entities | adapters, cmd |
+| Adapters | entities, usecases/ports | cmd |
+| Frameworks | All inner layers | - |
+
+The dependency rule is verified by `test/structure_test.go` which scans import statements to ensure no violations.
 
 ---
 

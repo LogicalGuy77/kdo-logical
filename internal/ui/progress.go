@@ -3,11 +3,11 @@ package ui
 import (
 	"fmt"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 )
 
 // RenderPullProgress renders a single image pull progress line.
-func RenderPullProgress(progress docker.PullProgress) string {
+func RenderPullProgress(progress dockeradapter.PullProgress) string {
 	if progress.ID == "" {
 		return progress.Status
 	}

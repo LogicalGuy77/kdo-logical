@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 )
 
 func TestDockerPing(t *testing.T) {
 	if os.Getenv("KDO_INTEGRATION") == "" {
 		t.Skip("KDO_INTEGRATION not set")
 	}
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		t.Fatalf("failed to create docker client: %v", err)
 	}

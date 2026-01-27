@@ -5,7 +5,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/actualyze-ai/kdo/internal/config"
+	configadapter "github.com/actualyze-ai/kdo/internal/adapters/config"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/actualyze-ai/kdo/internal/ui"
 	"github.com/spf13/cobra"
@@ -44,7 +44,7 @@ Examples:
 		table := ui.NewTable("Key", "Value", "Source")
 		for _, key := range keys {
 			value := fmt.Sprintf("%v", viper.Get(key))
-			if config.IsSensitiveKey(key) {
+			if configadapter.IsSensitiveKey(key) {
 				value = maskSensitiveValue(value)
 			}
 			source := configSource(key, flagChanged[key], fileValues)
@@ -69,7 +69,7 @@ Examples:
 		fileValues := loadConfigFileValues()
 		flagChanged := rootCmd.PersistentFlags().Changed(key)
 		value := fmt.Sprintf("%v", viper.Get(key))
-		if config.IsSensitiveKey(key) {
+		if configadapter.IsSensitiveKey(key) {
 			value = maskSensitiveValue(value)
 		}
 		source := configSource(key, flagChanged, fileValues)
@@ -90,13 +90,13 @@ Examples:
 	RunE: func(cmd *cobra.Command, args []string) error {
 		key := args[0]
 		value := args[1]
-		if err := config.ValidateConfig(key, value); err != nil {
+		if err := configadapter.ValidateConfig(key, value); err != nil {
 			return &internalErrors.ConfigError{Key: key, Value: value, Message: err.Error()}
 		}
-		if config.IsSensitiveKey(key) {
+		if configadapter.IsSensitiveKey(key) {
 			printWarning("Storing sensitive values in config files is not recommended. Prefer environment variables.")
 		}
-		if err := config.SaveConfig(key, value); err != nil {
+		if err := configadapter.SaveConfig(key, value); err != nil {
 			return err
 		}
 		printSuccess(fmt.Sprintf("Set %s", key))
@@ -114,7 +114,7 @@ Examples:
 	Args: cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		key := args[0]
-		if err := config.RemoveConfig(key); err != nil {
+		if err := configadapter.RemoveConfig(key); err != nil {
 			return err
 		}
 		printSuccess(fmt.Sprintf("Removed %s", key))
@@ -130,10 +130,10 @@ var configInitCmd = &cobra.Command{
 Examples:
   kdo config init`,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if err := config.EnsureConfigDir(); err != nil {
+		if err := configadapter.EnsureConfigDir(); err != nil {
 			return err
 		}
-		path := config.ConfigPath()
+		path := configadapter.Path()
 		if _, err := os.Stat(path); err == nil {
 			printInfo(fmt.Sprintf("Config already exists at %s", path))
 			return nil
@@ -177,7 +177,7 @@ Examples:
 	RunE: func(cmd *cobra.Command, args []string) error {
 		path := viper.ConfigFileUsed()
 		if path == "" {
-			path = config.ConfigPath()
+			path = configadapter.Path()
 		}
 		if _, err := os.Stat(path); err == nil {
 			printInfo(fmt.Sprintf("%s (exists)", path))

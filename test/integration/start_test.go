@@ -9,7 +9,8 @@ import (
 	"testing"
 
 	"github.com/docker/docker/api/types"
-	"github.com/actualyze-ai/kdo/internal/docker"
+
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 )
 
 func TestContainerLabelsAndMounts(t *testing.T) {
@@ -17,7 +18,7 @@ func TestContainerLabelsAndMounts(t *testing.T) {
 		t.Skip("KDO_INTEGRATION not set")
 	}
 
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		t.Fatalf("failed to create docker client: %v", err)
 	}
@@ -43,7 +44,7 @@ func TestContainerLabelsAndMounts(t *testing.T) {
 	_ = os.WriteFile(filepath.Join(tmp, "go.mod"), []byte("module test"), 0644)
 	_ = os.WriteFile(filepath.Join(tmp, "go.sum"), []byte(""), 0644)
 
-	mounts := []docker.MountConfig{
+	mounts := []dockeradapter.MountConfig{
 		{Source: workdir, Target: "/workspace", ReadOnly: false},
 		{Source: filepath.Join(homeDir, ".kdo"), Target: "/root/.kdo", ReadOnly: false},
 		{Source: defaultsDir, Target: "/root/.opencode", ReadOnly: false},
@@ -54,7 +55,7 @@ func TestContainerLabelsAndMounts(t *testing.T) {
 		{Source: filepath.Join(homeDir, ".ssh"), Target: "/root/.ssh", ReadOnly: true},
 	}
 
-	cfg := docker.ContainerConfig{
+	cfg := dockeradapter.ContainerConfig{
 		Name:    "kdo-test-start",
 		Image:   "alpine:latest",
 		DevMode: true,

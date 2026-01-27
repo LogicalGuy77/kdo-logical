@@ -18,6 +18,31 @@ KodeOps automates the complete Software Development Lifecycle from ideation to d
 - **Development Workflow**: Branch management, code review, CI/CD integration
 - **Business Intelligence**: Automated WBRs, MBRs, QBRs with real-time metrics
 
+## Architecture
+
+KodeOps follows **CLEAN Architecture** principles with **12-Factor App** compliance:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  Frameworks Layer    │  cmd/kdo/ - CLI commands, wiring        │
+├─────────────────────────────────────────────────────────────────┤
+│  Adapters Layer      │  internal/adapters/ - Docker, Storage   │
+├─────────────────────────────────────────────────────────────────┤
+│  Use Cases Layer     │  internal/usecases/ - Application logic │
+├─────────────────────────────────────────────────────────────────┤
+│  Entities Layer      │  internal/entities/ - Domain models     │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Key Principles:**
+- Dependencies flow inward only (outer layers depend on inner layers)
+- Domain entities have zero external dependencies
+- Use cases define port interfaces; adapters implement them
+- CLI handlers are thin (< 20 lines) and delegate to use cases
+- All configuration via environment variables (12-Factor compliant)
+
+See [Architecture Documentation](./docs/development/ARCHITECTURE.md) for details.
+
 ## Features
 
 - Zero-dependency Docker container (only Docker required)

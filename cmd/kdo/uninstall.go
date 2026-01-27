@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/actualyze-ai/kdo/internal/config"
-	"github.com/actualyze-ai/kdo/internal/docker"
+	configadapter "github.com/actualyze-ai/kdo/internal/adapters/config"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/spf13/cobra"
 )
@@ -129,7 +129,7 @@ func printUninstallSummary(reclaimedBytes int64) {
 }
 
 func uninstallContainers() (int64, error) {
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		printWarning("Docker not available, skipping container cleanup")
 		return 0, nil
@@ -160,7 +160,7 @@ func uninstallContainers() (int64, error) {
 	return 0, nil
 }
 
-func removeContainer(ctx context.Context, client *docker.Client, ctr *docker.ContainerInfo) {
+func removeContainer(ctx context.Context, client *dockeradapter.Client, ctr *dockeradapter.ContainerInfo) {
 	if ctr.State == "running" {
 		if err := client.StopContainer(ctx, ctr.ID, 10); err != nil {
 			printWarning(fmt.Sprintf("Failed to stop container %s: %v", ctr.Name, err))
@@ -175,7 +175,7 @@ func removeContainer(ctx context.Context, client *docker.Client, ctr *docker.Con
 }
 
 func uninstallImages() (int64, error) {
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		printWarning("Docker not available, skipping image cleanup")
 		return 0, nil
@@ -196,7 +196,7 @@ func uninstallImages() (int64, error) {
 	return removeImages(ctx, client, images), nil
 }
 
-func removeImages(ctx context.Context, client *docker.Client, images []docker.ImageInfo) int64 {
+func removeImages(ctx context.Context, client *dockeradapter.Client, images []dockeradapter.ImageInfo) int64 {
 	var reclaimedBytes int64
 
 	for i := range images {
@@ -225,7 +225,7 @@ func removeImages(ctx context.Context, client *docker.Client, images []docker.Im
 }
 
 func uninstallConfigDir() error {
-	configDir := config.ConfigDir()
+	configDir := configadapter.Dir()
 
 	if _, err := os.Stat(configDir); os.IsNotExist(err) {
 		printInfo("Config directory not found, skipping")

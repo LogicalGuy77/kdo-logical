@@ -4,7 +4,7 @@ import (
 	"context"
 	"os"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
@@ -45,7 +45,7 @@ Examples:
 			return internalErrors.ErrContainerNotRunning
 		}
 
-		var target *docker.ContainerInfo
+		var target *dockeradapter.ContainerInfo
 		if execName != "" {
 			if ctr, ok := selectContainerByName(containers, execName); ok {
 				target = ctr
@@ -58,7 +58,7 @@ Examples:
 
 		command := execCommand(args)
 
-		options := docker.ExecOptions{
+		options := dockeradapter.ExecOptions{
 			Interactive: true,
 			TTY:         !execNoTTY,
 			WorkDir:     execWorkdir,

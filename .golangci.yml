@@ -72,6 +72,16 @@ linters:
         text: 'var-naming: avoid package names that conflict'
         linters:
           - revive
+      # Exclude funlen for test files - table-driven tests often exceed 40 lines
+      - path: '_test\.go$'
+        linters:
+          - funlen
+      # Suppress deprecated NetworkSettingsBase warning - Docker SDK deprecation
+      # Will be fixed when Docker SDK v29 is released
+      - path: '_test\.go$'
+        text: 'SA1019.*NetworkSettingsBase is deprecated'
+        linters:
+          - staticcheck
 
 formatters:
   enable:

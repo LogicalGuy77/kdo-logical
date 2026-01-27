@@ -6,8 +6,12 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	"github.com/actualyze-ai/kdo/internal/adapters/cli"
+	"github.com/actualyze-ai/kdo/internal/adapters/config"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
+	"github.com/actualyze-ai/kdo/internal/entities"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
+	containeruc "github.com/actualyze-ai/kdo/internal/usecases/container"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
 )
@@ -42,161 +46,7 @@ Examples:
   kdo start --name my-kdo
   kdo start --image-tag v0.1.0-alpha.1
   kdo start --uid 1000 --gid 1000`,
-	RunE: func(cmd *cobra.Command, args []string) error {
-		devMode := startDev
-		if !startDev && viper.GetString("default-mode") == "dev" {
-			devMode = true
-		}
-
-		apiKey, source, err := requireAPIKey(startAPIKey)
-		if err != nil {
-			return err
-		}
-		if source == "flag" {
-			printWarning("API keys passed via --api-key may be visible in your shell history and process list.")
-		}
-
-		client, err := ensureDocker()
-		if err != nil {
-			return err
-		}
-		defer func() {
-			_ = client.Close()
-		}()
-
-		ctx := context.Background()
-
-		containerName := resolveContainerName(devMode, startName)
-		if !docker.IsValidContainerName(containerName) {
-			return internalErrors.NewUsageError("invalid container name")
-		}
-		imageName := resolveImageName(devMode, startImageTag)
-
-		exists, err := client.ImageExists(ctx, imageName)
-		if err != nil {
-			return err
-		}
-		if !exists {
-			return fmt.Errorf("%w: %s", internalErrors.ErrImageNotFound, imageName)
-		}
-
-		containers, err := client.ListKDOContainers(ctx, true)
-		if err != nil {
-			return err
-		}
-
-		if existing, ok := selectContainerByName(containers, containerName); ok {
-			// Check if the existing container uses a different image than requested
-			existingImage := existing.Image
-			if existingImage != imageName {
-				// User explicitly requested a different image - replace the container
-				printInfo(fmt.Sprintf("Replacing container %s (was using %s, now using %s)", containerName, existingImage, imageName))
-
-				// Stop if running
-				if existing.State == "running" {
-					if err = client.StopContainer(ctx, existing.ID, 10); err != nil {
-						return fmt.Errorf("stopping old container: %w", err)
-					}
-				}
-
-				// Remove the old container
-				if err = client.RemoveContainer(ctx, existing.ID, true); err != nil {
-					return fmt.Errorf("removing old container: %w", err)
-				}
-
-				// Fall through to create new container below
-			} else {
-				// Same image - reuse existing container
-				if existing.State == "running" {
-					printInfo(fmt.Sprintf("Container %s is already running.", containerName))
-					printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", containerName))
-					printInfo(fmt.Sprintf("Stop with:   kdo stop --name %s", containerName))
-					return nil
-				}
-
-				if err = client.StartContainer(ctx, existing.ID); err != nil {
-					return err
-				}
-
-				printSuccess(fmt.Sprintf("Started existing container %s", containerName))
-
-				if !startDetach {
-					resp, attachErr := client.AttachContainer(ctx, existing.ID)
-					if attachErr != nil {
-						return attachErr
-					}
-					return streamWithResize(ctx, existing.ID, resp, true)
-				}
-				printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", containerName))
-				return nil
-			}
-		}
-
-		workdir, err := resolveWorkDir(startWorkdir)
-		if err != nil {
-			return err
-		}
-		if _, statErr := os.Stat(workdir); statErr != nil {
-			return fmt.Errorf("workdir not found: %s", workdir)
-		}
-
-		homeDir, err := os.UserHomeDir()
-		if err != nil {
-			return err
-		}
-
-		repoRoot, err := os.Getwd()
-		if err != nil {
-			return err
-		}
-
-		// Resolve user configuration (auto-detect or use flag overrides)
-		userInfo, err := resolveUserConfig(startUser, startUID, startGID)
-		if err != nil {
-			return fmt.Errorf("resolving user config: %w", err)
-		}
-
-		mounts := buildStartMounts(devMode, startSkipLocal, repoRoot, workdir, homeDir)
-
-		cfg := docker.ContainerConfig{
-			Name:        containerName,
-			Image:       imageName,
-			DevMode:     devMode,
-			Detached:    startDetach,
-			WorkDir:     workdir,
-			EnvVars:     buildEnvVars(apiKey),
-			Mounts:      mounts,
-			Interactive: !startDetach,
-			Ports: []docker.PortBinding{
-				{HostPort: "1455", ContainerPort: "1455", Protocol: "tcp"}, // OpenCode OAuth callback
-			},
-			User: userInfo.Username,
-			UID:  userInfo.UID,
-			GID:  userInfo.GID,
-		}
-
-		containerID, err := client.CreateContainer(ctx, cfg)
-		if err != nil {
-			return err
-		}
-
-		if err = client.StartContainer(ctx, containerID); err != nil {
-			return err
-		}
-
-		printSuccess(fmt.Sprintf("Started container %s (%s)", containerName, containerID[:12]))
-
-		if startDetach {
-			printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", containerName))
-			return nil
-		}
-
-		resp, err := client.AttachContainer(ctx, containerID)
-		if err != nil {
-			return err
-		}
-		return streamWithResize(ctx, containerID, resp, true)
-	},
+	RunE: runStart,
 }
 
 func init() {
@@ -213,10 +63,293 @@ func init() {
 	registerContainerNameCompletion(startCmd)
 }
 
-func buildStartMounts(devMode, skipLocal bool, repoRoot, workdir, homeDir string) []docker.MountConfig {
+// runStart executes the start command by wiring dependencies and delegating to the handler.
+func runStart(cmd *cobra.Command, _ []string) error {
+	ctx := cmd.Context()
+
+	startConfig, err := resolveStartConfig()
+	if err != nil {
+		return err
+	}
+
+	dockerClient, containerRepo, err := createDockerDependencies()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = dockerClient.Close() }()
+
+	if replaceErr := handleContainerReplacement(ctx, dockerClient, startConfig); replaceErr != nil {
+		return replaceErr
+	}
+
+	args := buildStartArgs(startConfig)
+	result, err := executeStartHandler(ctx, containerRepo, args)
+	if err != nil {
+		return err
+	}
+
+	return handleStartResult(ctx, dockerClient, startConfig, result)
+}
+
+// startConfiguration holds resolved configuration for the start command.
+type startConfiguration struct {
+	DevMode       bool
+	Detached      bool
+	ContainerName string
+	ImageName     string
+	WorkDir       string
+	HomeDir       string
+	RepoRoot      string
+	APIKey        string
+	UserInfo      *UserInfo
+	SkipLocal     bool
+}
+
+// resolveStartConfig resolves all configuration needed for the start command.
+func resolveStartConfig() (*startConfiguration, error) {
+	devMode := startDev || viper.GetString("default-mode") == "dev"
+
+	apiKey, err := resolveAndValidateAPIKey()
+	if err != nil {
+		return nil, err
+	}
+
+	containerName, imageName, err := resolveContainerIdentity(devMode)
+	if err != nil {
+		return nil, err
+	}
+
+	paths, err := resolvePaths()
+	if err != nil {
+		return nil, err
+	}
+
+	userInfo, err := resolveUserConfig(startUser, startUID, startGID)
+	if err != nil {
+		return nil, fmt.Errorf("resolving user config: %w", err)
+	}
+
+	return &startConfiguration{
+		DevMode:       devMode,
+		Detached:      startDetach,
+		ContainerName: containerName,
+		ImageName:     imageName,
+		WorkDir:       paths.workDir,
+		HomeDir:       paths.homeDir,
+		RepoRoot:      paths.repoRoot,
+		APIKey:        apiKey,
+		UserInfo:      userInfo,
+		SkipLocal:     startSkipLocal,
+	}, nil
+}
+
+// resolveAndValidateAPIKey resolves and validates the API key.
+func resolveAndValidateAPIKey() (string, error) {
+	apiKey, source, err := requireAPIKey(startAPIKey)
+	if err != nil {
+		return "", err
+	}
+	if source == "flag" {
+		printWarning("API keys passed via --api-key may be visible in your shell history and process list.")
+	}
+	return apiKey, nil
+}
+
+// resolveContainerIdentity resolves container name and image name.
+func resolveContainerIdentity(devMode bool) (containerName, imageName string, err error) {
+	containerName = resolveContainerName(devMode, startName)
+	if !dockeradapter.IsValidContainerName(containerName) {
+		return "", "", internalErrors.NewUsageError("invalid container name")
+	}
+	imageName = resolveImageName(devMode, startImageTag)
+	return containerName, imageName, nil
+}
+
+// pathConfig holds resolved path configuration.
+type pathConfig struct {
+	workDir  string
+	homeDir  string
+	repoRoot string
+}
+
+// resolvePaths resolves all path-related configuration.
+func resolvePaths() (*pathConfig, error) {
+	workdir, err := resolveWorkDir(startWorkdir)
+	if err != nil {
+		return nil, err
+	}
+	if _, statErr := os.Stat(workdir); statErr != nil {
+		return nil, fmt.Errorf("workdir not found: %s", workdir)
+	}
+
+	homeDir, err := os.UserHomeDir()
+	if err != nil {
+		return nil, err
+	}
+
+	repoRoot, err := os.Getwd()
+	if err != nil {
+		return nil, err
+	}
+
+	return &pathConfig{workDir: workdir, homeDir: homeDir, repoRoot: repoRoot}, nil
+}
+
+// createDockerDependencies creates the Docker client and container repository.
+func createDockerDependencies() (*dockeradapter.Client, *dockeradapter.ContainerAdapter, error) {
+	dockerClient, err := ensureDocker()
+	if err != nil {
+		return nil, nil, err
+	}
+	containerRepo := dockeradapter.NewContainerAdapter(dockerClient.Client())
+	return dockerClient, containerRepo, nil
+}
+
+// handleContainerReplacement checks for and handles container replacement scenarios.
+func handleContainerReplacement(ctx context.Context, client *dockeradapter.Client, cfg *startConfiguration) error {
+	containers, err := client.ListKDOContainers(ctx, true)
+	if err != nil {
+		return err
+	}
+
+	existing, ok := selectContainerByName(containers, cfg.ContainerName)
+	if !ok || existing.Image == cfg.ImageName {
+		return nil
+	}
+
+	return replaceContainer(ctx, client, cfg.ContainerName, existing, cfg.ImageName)
+}
+
+// replaceContainer stops and removes an existing container for replacement.
+func replaceContainer(ctx context.Context, client *dockeradapter.Client, name string, existing *dockeradapter.ContainerInfo, newImage string) error {
+	printInfo(fmt.Sprintf("Replacing container %s (was using %s, now using %s)", name, existing.Image, newImage))
+
+	if existing.State == "running" {
+		if err := client.StopContainer(ctx, existing.ID, 10); err != nil {
+			return fmt.Errorf("stopping old container: %w", err)
+		}
+	}
+
+	if err := client.RemoveContainer(ctx, existing.ID, true); err != nil {
+		return fmt.Errorf("removing old container: %w", err)
+	}
+
+	return nil
+}
+
+// buildStartArgs builds the CLI handler args from configuration.
+func buildStartArgs(cfg *startConfiguration) cli.StartArgs {
+	mounts := buildStartMounts(cfg.DevMode, cfg.SkipLocal, cfg.RepoRoot, cfg.WorkDir, cfg.HomeDir)
+
+	return cli.StartArgs{
+		Name:     cfg.ContainerName,
+		Image:    cfg.ImageName,
+		Mode:     resolveMode(cfg.DevMode),
+		Detached: cfg.Detached,
+		WorkDir:  cfg.WorkDir,
+		EnvVars:  buildEnvVars(cfg.APIKey),
+		Mounts:   convertMounts(mounts),
+		Ports:    []entities.PortMapping{{HostPort: "1455", ContainerPort: "1455", Protocol: "tcp"}},
+		User:     cfg.UserInfo.Username,
+		UID:      cfg.UserInfo.UID,
+		GID:      cfg.UserInfo.GID,
+	}
+}
+
+// resolveMode converts dev flag to ContainerMode.
+func resolveMode(devMode bool) entities.ContainerMode {
+	if devMode {
+		return entities.ContainerModeDev
+	}
+	return entities.ContainerModeProd
+}
+
+// convertMounts converts dockeradapter.MountConfig to entities.MountMapping.
+func convertMounts(mounts []dockeradapter.MountConfig) []entities.MountMapping {
+	result := make([]entities.MountMapping, len(mounts))
+	for i, m := range mounts {
+		result[i] = entities.MountMapping{
+			Source:   m.Source,
+			Target:   m.Target,
+			ReadOnly: m.ReadOnly,
+		}
+	}
+	return result
+}
+
+// executeStartHandler creates and executes the start handler.
+func executeStartHandler(ctx context.Context, repo *dockeradapter.ContainerAdapter, args cli.StartArgs) (*cli.StartResult, error) {
+	configAdapter := config.NewViperAdapter()
+	useCase := containeruc.NewStartUseCase(repo, configAdapter)
+	ui := &startUIAdapter{}
+	handler := cli.NewStartHandler(useCase, ui)
+
+	if err := handler.Handle(ctx, args); err != nil {
+		return nil, err
+	}
+
+	return ui.lastResult, nil
+}
+
+// handleStartResult handles the result of the start operation.
+func handleStartResult(ctx context.Context, client *dockeradapter.Client, cfg *startConfiguration, result *cli.StartResult) error {
+	if result == nil {
+		return nil
+	}
+
+	if !result.IsNew && result.IsRunning {
+		return printExistingContainerInfo(result.ContainerName)
+	}
+
+	printSuccess(fmt.Sprintf("Started container %s (%s)", result.ContainerName, result.ContainerID[:12]))
+
+	if cfg.Detached {
+		printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", result.ContainerName))
+		return nil
+	}
+
+	return attachToContainer(ctx, client, result.ContainerID)
+}
+
+// printExistingContainerInfo prints info about an existing running container.
+func printExistingContainerInfo(name string) error {
+	printInfo(fmt.Sprintf("Container %s is already running.", name))
+	printInfo(fmt.Sprintf("Attach with: kdo attach --name %s", name))
+	printInfo(fmt.Sprintf("Stop with:   kdo stop --name %s", name))
+	return nil
+}
+
+// attachToContainer attaches to a running container for interactive mode.
+func attachToContainer(ctx context.Context, client *dockeradapter.Client, containerID string) error {
+	resp, err := client.AttachContainer(ctx, containerID)
+	if err != nil {
+		return err
+	}
+	return streamWithResize(ctx, containerID, resp, true)
+}
+
+// startUIAdapter implements cli.UIAdapter for the start command.
+type startUIAdapter struct {
+	lastResult *cli.StartResult
+	lastError  error
+}
+
+// RenderStartSuccess stores the result for later processing.
+func (a *startUIAdapter) RenderStartSuccess(result cli.StartResult) error {
+	a.lastResult = &result
+	return nil
+}
+
+// RenderError stores the error for later processing.
+func (a *startUIAdapter) RenderError(err error) error {
+	a.lastError = err
+	return err
+}
+
+func buildStartMounts(devMode, skipLocal bool, repoRoot, workdir, homeDir string) []dockeradapter.MountConfig {
 	kdoDir := ensureKdoDir(homeDir)
 
-	mounts := []docker.MountConfig{
+	mounts := []dockeradapter.MountConfig{
 		{Source: workdir, Target: "/workspace", ReadOnly: false},
 		{Source: kdoDir, Target: "/root/.kdo", ReadOnly: false},
 	}
@@ -242,32 +375,32 @@ func ensureKdoDir(homeDir string) string {
 	return kdoDir
 }
 
-func appendGitConfigMount(mounts []docker.MountConfig, homeDir string) []docker.MountConfig {
+func appendGitConfigMount(mounts []dockeradapter.MountConfig, homeDir string) []dockeradapter.MountConfig {
 	gitConfig := filepath.Join(homeDir, ".gitconfig")
 	if _, err := os.Stat(gitConfig); err == nil {
 		mounts = append(mounts,
-			docker.MountConfig{Source: gitConfig, Target: "/root/.gitconfig", ReadOnly: true},
+			dockeradapter.MountConfig{Source: gitConfig, Target: "/root/.gitconfig", ReadOnly: true},
 		)
 	}
 	return mounts
 }
 
-func appendDevMounts(mounts []docker.MountConfig, repoRoot, homeDir string) []docker.MountConfig {
+func appendDevMounts(mounts []dockeradapter.MountConfig, repoRoot, homeDir string) []dockeradapter.MountConfig {
 	return append(mounts,
-		docker.MountConfig{Source: filepath.Join(repoRoot, "defaults"), Target: "/root/.opencode", ReadOnly: false},
-		docker.MountConfig{Source: filepath.Join(repoRoot, "cmd"), Target: "/app/cmd", ReadOnly: false},
-		docker.MountConfig{Source: filepath.Join(repoRoot, "internal"), Target: "/app/internal", ReadOnly: false},
-		docker.MountConfig{Source: filepath.Join(repoRoot, "go.mod"), Target: "/app/go.mod", ReadOnly: false},
-		docker.MountConfig{Source: filepath.Join(repoRoot, "go.sum"), Target: "/app/go.sum", ReadOnly: false},
-		docker.MountConfig{Source: filepath.Join(homeDir, ".ssh"), Target: "/root/.ssh", ReadOnly: true},
+		dockeradapter.MountConfig{Source: filepath.Join(repoRoot, "defaults"), Target: "/root/.opencode", ReadOnly: false},
+		dockeradapter.MountConfig{Source: filepath.Join(repoRoot, "cmd"), Target: "/app/cmd", ReadOnly: false},
+		dockeradapter.MountConfig{Source: filepath.Join(repoRoot, "internal"), Target: "/app/internal", ReadOnly: false},
+		dockeradapter.MountConfig{Source: filepath.Join(repoRoot, "go.mod"), Target: "/app/go.mod", ReadOnly: false},
+		dockeradapter.MountConfig{Source: filepath.Join(repoRoot, "go.sum"), Target: "/app/go.sum", ReadOnly: false},
+		dockeradapter.MountConfig{Source: filepath.Join(homeDir, ".ssh"), Target: "/root/.ssh", ReadOnly: true},
 	)
 }
 
-func appendSkipLocalMount(mounts []docker.MountConfig, workdir string) []docker.MountConfig {
+func appendSkipLocalMount(mounts []dockeradapter.MountConfig, workdir string) []dockeradapter.MountConfig {
 	workspaceOpencode := filepath.Join(workdir, ".opencode")
 	if _, err := os.Stat(workspaceOpencode); err == nil {
 		mounts = append(mounts,
-			docker.MountConfig{Source: "", Target: "/workspace/.opencode", ReadOnly: false, TmpFS: true},
+			dockeradapter.MountConfig{Source: "", Target: "/workspace/.opencode", ReadOnly: false, TmpFS: true},
 		)
 	}
 	return mounts

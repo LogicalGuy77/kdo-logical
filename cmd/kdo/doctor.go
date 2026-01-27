@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	"github.com/actualyze-ai/kdo/internal/ui"
 	"github.com/spf13/cobra"
 )
@@ -70,7 +70,7 @@ func runDoctor(_ *cobra.Command, _ []string) error {
 	return nil
 }
 
-func checkImage(ctx context.Context, client *docker.Client, image string, dev bool) (*DoctorReport, error) {
+func checkImage(ctx context.Context, client *dockeradapter.Client, image string, dev bool) (*DoctorReport, error) {
 	exists, err := client.ImageExists(ctx, image)
 	if err != nil {
 		return nil, fmt.Errorf("checking image: %w", err)
@@ -96,8 +96,8 @@ func checkImage(ctx context.Context, client *docker.Client, image string, dev bo
 	return buildReport(image, imageInfo.ID, results), nil
 }
 
-func createTempContainer(ctx context.Context, client *docker.Client, image string) (string, error) {
-	cfg := docker.ContainerConfig{
+func createTempContainer(ctx context.Context, client *dockeradapter.Client, image string) (string, error) {
+	cfg := dockeradapter.ContainerConfig{
 		Name:       fmt.Sprintf("kdo-doctor-%d", time.Now().Unix()),
 		Image:      image,
 		Entrypoint: []string{}, // Disable image entrypoint
@@ -117,12 +117,12 @@ func createTempContainer(ctx context.Context, client *docker.Client, image strin
 	return containerID, nil
 }
 
-func cleanupContainer(ctx context.Context, client *docker.Client, containerID string) {
+func cleanupContainer(ctx context.Context, client *dockeradapter.Client, containerID string) {
 	_ = client.StopContainer(ctx, containerID, 1)
 	_ = client.RemoveContainer(ctx, containerID, true)
 }
 
-func checkAllTools(ctx context.Context, client *docker.Client, containerID string, tools []ToolDef) []ToolResult {
+func checkAllTools(ctx context.Context, client *dockeradapter.Client, containerID string, tools []ToolDef) []ToolResult {
 	results := make([]ToolResult, 0, len(tools))
 	for _, tool := range tools {
 		result := checkTool(ctx, client, containerID, tool)
@@ -131,7 +131,7 @@ func checkAllTools(ctx context.Context, client *docker.Client, containerID strin
 	return results
 }
 
-func checkTool(ctx context.Context, client *docker.Client, containerID string, tool ToolDef) ToolResult {
+func checkTool(ctx context.Context, client *dockeradapter.Client, containerID string, tool ToolDef) ToolResult {
 	result := ToolResult{
 		Name:        tool.Name,
 		DisplayName: tool.DisplayName,
@@ -157,9 +157,9 @@ func checkTool(ctx context.Context, client *docker.Client, containerID string, t
 	return result
 }
 
-func runVersionCmd(ctx context.Context, client *docker.Client, containerID string, cmd []string) (string, error) {
+func runVersionCmd(ctx context.Context, client *dockeradapter.Client, containerID string, cmd []string) (string, error) {
 	var stdout, stderr bytes.Buffer
-	opts := docker.RunOptions{
+	opts := dockeradapter.RunOptions{
 		Stdout: &stdout,
 		Stderr: &stderr,
 	}

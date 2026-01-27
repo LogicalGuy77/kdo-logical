@@ -11,7 +11,8 @@ import (
 	"time"
 
 	"github.com/docker/docker/pkg/stdcopy"
-	"github.com/actualyze-ai/kdo/internal/docker"
+
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 )
 
 func TestLogsTail(t *testing.T) {
@@ -19,7 +20,7 @@ func TestLogsTail(t *testing.T) {
 		t.Skip("KDO_INTEGRATION not set")
 	}
 
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		t.Fatalf("failed to create docker client: %v", err)
 	}
@@ -28,7 +29,7 @@ func TestLogsTail(t *testing.T) {
 	ctx := context.Background()
 	_ = client.PullImage(ctx, "alpine:latest", nil)
 
-	cfg := docker.ContainerConfig{
+	cfg := dockeradapter.ContainerConfig{
 		Name:        "kdo-test-logs",
 		Image:       "alpine:latest",
 		Cmd:         []string{"sh", "-c", "echo hello && sleep 2"},
@@ -48,7 +49,7 @@ func TestLogsTail(t *testing.T) {
 
 	time.Sleep(500 * time.Millisecond)
 
-	reader, err := client.GetContainerLogs(ctx, id, docker.LogOptions{Tail: "10"})
+	reader, err := client.GetContainerLogs(ctx, id, dockeradapter.LogOptions{Tail: "10"})
 	if err != nil {
 		t.Fatalf("logs failed: %v", err)
 	}

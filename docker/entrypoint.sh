@@ -126,8 +126,20 @@ setup_user() {
     fi
 
     # Give user access to workspace
+    # Note: On bind mounts, chown may fail silently. The workspace should be
+    # writable because the container user's UID/GID matches the host user's.
+    # If the workspace is still not writable, it's likely a Docker Desktop
+    # file sharing issue on macOS/Windows.
     if [ -d "/workspace" ]; then
+        # Try to change ownership (works on Docker volumes, may fail on bind mounts)
         chown "$uid:$gid" /workspace 2>/dev/null || true
+        
+        # Verify workspace is writable by the user
+        if ! su -s /bin/sh -c "test -w /workspace" "$username" 2>/dev/null; then
+            print_warning "Workspace /workspace is not writable by user ${username}"
+            print_warning "This may cause permission errors when creating files"
+            print_progress "On macOS/Windows, ensure the directory is shared in Docker Desktop settings"
+        fi
     fi
 
     KDO_RUN_AS_USER="$username"

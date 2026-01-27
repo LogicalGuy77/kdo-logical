@@ -2,71 +2,156 @@
 
 KodeOps CLI follows 12-factor app principles and loads all configuration from environment variables. This document describes all available configuration options.
 
+## 12-Factor App Compliance
+
+KodeOps strictly follows [12-Factor App](https://12factor.net/) principles for configuration:
+
+1. **Factor III: Store config in the environment** - All configuration comes from environment variables
+2. **Sensible defaults** - All optional configuration has documented default values
+3. **Fail-fast validation** - Invalid configuration is detected at startup with clear error messages
+4. **No hardcoded values** - Configuration values are never hardcoded in source code
+
 ## Environment Variable Naming Convention
 
 KodeOps uses a **hybrid naming convention** for environment variables:
 
 1. **External service credentials** use their standard names (e.g., `OPENROUTER_API_KEY`, `GITHUB_TOKEN`) - this ensures compatibility with other tools and follows user expectations.
 
-2. **KDO-specific settings** use the `KDO_` prefix (e.g., `KDO_INTEGRATION`, `KDO_SESSION_ID`) - this provides clear namespace separation for internal configuration.
+2. **KDO-specific settings** use the `KDO_` prefix (e.g., `KDO_IMAGE_TAG`, `KDO_DEFAULT_MODE`) - this provides clear namespace separation for internal configuration.
 
 3. **Build/release variables** use context-specific names (e.g., `TAG` for Docker image tags).
 
-## Environment Variables
+## Required Environment Variables
 
-### AI Provider Configuration (Required)
+### AI Provider Configuration
 
-| Variable | Description | Default | Required |
-|----------|-------------|---------|----------|
-| `OPENROUTER_API_KEY` | OpenRouter API key for LLM access | - | **Yes** |
-| `OPENROUTER_MODEL` | Model to use via OpenRouter | `anthropic/claude-sonnet-4` | No |
+| Variable | Description | Required |
+|----------|-------------|----------|
+| `OPENROUTER_API_KEY` | OpenRouter API key for LLM access | **Yes** |
 
 **Getting an OpenRouter API Key:**
 1. Visit [OpenRouter](https://openrouter.ai/keys)
 2. Create an account or sign in
 3. Generate a new API key
-4. Set it as an environment variable
+4. Set it as an environment variable:
+   ```bash
+   export OPENROUTER_API_KEY=sk-or-v1-xxxxx
+   ```
 
-### GitHub Integration (Recommended)
+## Optional Environment Variables
 
-| Variable | Description | Default | Required |
-|----------|-------------|---------|----------|
-| `GITHUB_TOKEN` | GitHub personal access token for API access | - | Recommended |
+### AI Model Selection
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `OPENROUTER_MODEL` | Model to use via OpenRouter | `anthropic/claude-sonnet-4` |
+
+### GitHub Integration
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `GITHUB_TOKEN` | GitHub personal access token for API access | (none) |
 
 **Required GitHub Token Scopes:**
 - `repo` - Full control of private repositories
 - `read:org` - Read organization membership (for org repos)
 
-### Web Search (Optional)
+### Web Search
 
-| Variable | Description | Default | Required |
-|----------|-------------|---------|----------|
-| `TAVILY_API_KEY` | Tavily API key for web search capabilities | - | No |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `TAVILY_API_KEY` | Tavily API key for web search capabilities | (none) |
 
-### Container Configuration
+### Docker Configuration
 
-| Variable | Description | Default | Required |
-|----------|-------------|---------|----------|
-| `TAG` | Docker image tag override (build system) | `latest` | No |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `DOCKER_HOST` | Docker daemon address | (system default) |
 
 ### KDO Internal Settings
 
 These variables use the `KDO_` prefix for namespace separation:
 
-| Variable | Description | Default | Required |
-|----------|-------------|---------|----------|
-| `KDO_IMAGE_TAG` | Container image tag to use | `latest` | No |
-| `KDO_DEFAULT_MODE` | Default start mode (`dev` or `prod`) | `prod` | No |
-| `KDO_INTEGRATION` | Enable integration tests (`1` to enable) | - | No |
-| `KDO_SESSION_ID` | Session ID for memory persistence | auto-generated | No |
-| `KDO_VERBOSE` | Enable verbose output (`true` or `false`) | `false` | No |
-| `KDO_QUIET` | Suppress non-essential output (`true` or `false`) | `false` | No |
-| `KDO_NO_COLOR` | Disable colored output (`true` or `false`) | `false` | No |
-| `KDO_GO_VERSION` | Override Go version detection (e.g., `1.24.12` or `base` to skip sync) | auto-detected | No |
-| `KDO_GO_SKIP_SETUP` | Skip development setup (mage/make) on container start (`1` to skip) | - | No |
-| `KDO_USER` | Username for container user (display purposes) | auto-detected | No |
-| `KDO_UID` | User ID to run container processes as | auto-detected | No |
-| `KDO_GID` | Group ID to run container processes as | auto-detected | No |
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `KDO_DEFAULT_MODE` | Default start mode (`dev` or `prod`) | `prod` |
+| `KDO_IMAGE` | Container image to use | `ghcr.io/actualyze-ai/kdo` |
+| `KDO_IMAGE_TAG` | Container image tag to use | `latest` |
+| `KDO_CONTAINER_NAME` | Default container name | `kdo` |
+| `KDO_STOP_TIMEOUT` | Timeout in seconds for stopping containers | `10` |
+| `KDO_WORKDIR` | Default workspace directory | (current directory) |
+| `KDO_VERBOSE` | Enable verbose output (`true` or `false`) | `false` |
+| `KDO_QUIET` | Suppress non-essential output (`true` or `false`) | `false` |
+| `KDO_NO_COLOR` | Disable colored output (`true` or `false`) | `false` |
+
+### Testing and Development
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `KDO_INTEGRATION` | Enable integration tests (`1` to enable) | (none) |
+| `KDO_GO_VERSION` | Override Go version detection (e.g., `1.24.12` or `base` to skip sync) | (auto-detected) |
+| `KDO_GO_SKIP_SETUP` | Skip development setup on container start (`1` to skip) | (none) |
+
+### Container User Configuration
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `KDO_USER` | Username for container user (display purposes) | (auto-detected) |
+| `KDO_UID` | User ID to run container processes as | (auto-detected) |
+| `KDO_GID` | Group ID to run container processes as | (auto-detected) |
+
+### Build System Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `TAG` | Docker image tag override (build system) | `latest` |
+
+## Configuration Precedence
+
+Configuration values are resolved in the following order (later sources override earlier ones):
+
+1. **Default values** - Built-in sensible defaults
+2. **Config file** - `~/.kdo/config.yaml`
+3. **Environment variables** - System environment
+4. **Command-line flags** - Explicit flag values
+
+## Configuration File
+
+KodeOps supports an optional YAML configuration file at `~/.kdo/config.yaml`:
+
+```yaml
+# Container settings
+default-mode: prod
+image: ghcr.io/actualyze-ai/kdo
+image-tag: latest
+container-name: kdo
+stop-timeout: 10
+
+# Output settings
+verbose: false
+quiet: false
+no-color: false
+
+# Credentials (prefer environment variables for security)
+# api-key: sk-or-v1-xxxxx  # NOT RECOMMENDED - use OPENROUTER_API_KEY env var
+# github-token: ghp_xxxxx  # NOT RECOMMENDED - use GITHUB_TOKEN env var
+```
+
+**Security Note:** Never store credentials in the config file. Always use environment variables for sensitive values.
+
+## Configuration Validation
+
+KodeOps validates configuration at startup and fails fast with clear error messages:
+
+```bash
+# Invalid mode
+$ KDO_DEFAULT_MODE=invalid kdo start
+Error: Config validation error: invalid default-mode: must be 'prod' or 'dev', got 'invalid'
+
+# Missing required API key
+$ kdo start
+Error: OPENROUTER_API_KEY is required but not set
+```
 
 ## Container User Configuration
 
@@ -142,14 +227,6 @@ TAVILY_API_KEY=tvly-xxxxx
 
 **Important**: Never commit `.env` files to version control. Add `.env` to your `.gitignore` file.
 
-## Configuration Precedence
-
-Environment variables are loaded in the following order (later sources override earlier ones):
-
-1. System environment variables
-2. `.env` file in current directory
-3. Command-line flags (where applicable)
-
 ## Security Considerations
 
 - **Never hardcode API keys** in configuration files or code
@@ -164,12 +241,17 @@ Environment variables are loaded in the following order (later sources override 
 
 1. Check that environment variables are set correctly:
    ```bash
-   env | grep -E "(OPENROUTER|GITHUB|TAVILY)"
+   env | grep -E "(OPENROUTER|GITHUB|TAVILY|KDO_)"
    ```
 
 2. Verify `.env` file location and syntax
 
 3. Ensure the `.env` file is in the directory where you run `kdo start`
+
+4. Check configuration source:
+   ```bash
+   kdo config list
+   ```
 
 ### OpenRouter API Key Issues
 
@@ -188,6 +270,15 @@ If you're having GitHub authentication issues:
 2. Check that the token hasn't expired
 3. Ensure the token is correctly set: `echo $GITHUB_TOKEN`
 4. For GitHub Enterprise, additional configuration may be needed
+
+### Configuration Validation Errors
+
+If you see validation errors at startup:
+
+1. Check the error message for the specific configuration key
+2. Verify the value is valid (e.g., `default-mode` must be `prod` or `dev`)
+3. Check for typos in environment variable names
+4. Use `kdo config list` to see current configuration values and sources
 
 ## Model Selection
 
@@ -208,3 +299,106 @@ export OPENROUTER_MODEL=google/gemini-2.0-flash-001
 ```
 
 See [OpenRouter Models](https://openrouter.ai/models) for the full list of available models.
+
+## Exit Codes
+
+KodeOps uses standard exit codes to indicate command outcomes, enabling proper integration with scripts and CI/CD pipelines:
+
+| Exit Code | Meaning | Examples |
+|-----------|---------|----------|
+| 0 | Success | Command completed successfully |
+| 1 | System error | Docker not running, API failure, I/O error, image not found |
+| 2 | User error | Invalid arguments, unknown command, missing required flags |
+
+### Exit Code Examples
+
+```bash
+# Success (exit code 0)
+$ kdo status
+Container: kdo (running)
+$ echo $?
+0
+
+# User error (exit code 2)
+$ kdo --invalid-flag
+Error: unknown flag: --invalid-flag
+$ echo $?
+2
+
+$ kdo unknown-command
+Error: unknown command "unknown-command"
+$ echo $?
+2
+
+# System error (exit code 1)
+$ kdo start  # Docker not running
+Error: Docker is not running. Please start Docker and try again.
+$ echo $?
+1
+
+$ kdo start  # Image not found
+Error: Image not found. Run 'kdo install' to pull the image.
+$ echo $?
+1
+```
+
+### Scripting with Exit Codes
+
+```bash
+#!/bin/bash
+
+# Check if container is running
+if kdo status --quiet; then
+    echo "Container is running"
+else
+    exit_code=$?
+    if [ $exit_code -eq 2 ]; then
+        echo "Usage error - check command syntax"
+    else
+        echo "System error - check Docker status"
+    fi
+fi
+
+# Start container with error handling
+if ! kdo start; then
+    echo "Failed to start container"
+    exit 1
+fi
+```
+
+## Complete Environment Variable Reference
+
+### Required Variables
+
+| Variable | Description |
+|----------|-------------|
+| `OPENROUTER_API_KEY` | OpenRouter API key for LLM access |
+
+### Optional Variables with Defaults
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `OPENROUTER_MODEL` | `anthropic/claude-sonnet-4` | AI model to use |
+| `KDO_DEFAULT_MODE` | `prod` | Default container mode |
+| `KDO_IMAGE` | `ghcr.io/actualyze-ai/kdo` | Container image |
+| `KDO_IMAGE_TAG` | `latest` | Container image tag |
+| `KDO_CONTAINER_NAME` | `kdo` | Default container name |
+| `KDO_STOP_TIMEOUT` | `10` | Stop timeout in seconds |
+| `KDO_VERBOSE` | `false` | Enable verbose output |
+| `KDO_QUIET` | `false` | Suppress output |
+| `KDO_NO_COLOR` | `false` | Disable colors |
+
+### Optional Variables without Defaults
+
+| Variable | Description |
+|----------|-------------|
+| `GITHUB_TOKEN` | GitHub API access token |
+| `TAVILY_API_KEY` | Tavily web search API key |
+| `DOCKER_HOST` | Docker daemon address |
+| `KDO_WORKDIR` | Default workspace directory |
+| `KDO_USER` | Container username |
+| `KDO_UID` | Container user ID |
+| `KDO_GID` | Container group ID |
+| `KDO_INTEGRATION` | Enable integration tests |
+| `KDO_GO_VERSION` | Override Go version |
+| `KDO_GO_SKIP_SETUP` | Skip container setup |

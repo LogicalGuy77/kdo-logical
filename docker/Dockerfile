@@ -43,7 +43,7 @@ ENV GOPATH="/root/go"
 ENV PATH="${GOPATH}/bin:${PATH}"
 
 # Install Mage build tool (using actualyze-ai fork for security patches)
-ARG MAGE_VERSION=1.16.1
+ARG MAGE_VERSION=1.16.2
 RUN MAGE_ARCH=$([ "${TARGETARCH}" = "arm64" ] && echo "arm64" || echo "amd64") && \
     curl -fsSL "https://github.com/actualyze-ai/mage/releases/download/v${MAGE_VERSION}/mage_${MAGE_VERSION}_linux-${MAGE_ARCH}.tar.gz" | tar -xzf - -C /tmp && \
     mv /tmp/mage /usr/local/bin/mage && \

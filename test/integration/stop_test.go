@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 )
 
 func TestStopContainerGraceful(t *testing.T) {
@@ -16,7 +16,7 @@ func TestStopContainerGraceful(t *testing.T) {
 		t.Skip("KDO_INTEGRATION not set")
 	}
 
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		t.Fatalf("failed to create docker client: %v", err)
 	}
@@ -27,7 +27,7 @@ func TestStopContainerGraceful(t *testing.T) {
 		t.Fatalf("failed to pull alpine: %v", err)
 	}
 
-	cfg := docker.ContainerConfig{
+	cfg := dockeradapter.ContainerConfig{
 		Name:        "kdo-test-stop",
 		Image:       "alpine:latest",
 		Cmd:         []string{"sleep", "60"},
@@ -63,7 +63,7 @@ func TestStopContainerForce(t *testing.T) {
 		t.Skip("KDO_INTEGRATION not set")
 	}
 
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		t.Fatalf("failed to create docker client: %v", err)
 	}
@@ -72,7 +72,7 @@ func TestStopContainerForce(t *testing.T) {
 	ctx := context.Background()
 	_ = client.PullImage(ctx, "alpine:latest", nil)
 
-	cfg := docker.ContainerConfig{
+	cfg := dockeradapter.ContainerConfig{
 		Name:        "kdo-test-stop-force",
 		Image:       "alpine:latest",
 		Cmd:         []string{"sleep", "60"},

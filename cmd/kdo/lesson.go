@@ -6,8 +6,11 @@ import (
 	"os"
 	"strings"
 
-	"github.com/actualyze-ai/kdo/internal/memory"
+	"github.com/actualyze-ai/kdo/internal/adapters/cli"
+	"github.com/actualyze-ai/kdo/internal/adapters/storage"
 	"github.com/actualyze-ai/kdo/internal/ui"
+	lessonuc "github.com/actualyze-ai/kdo/internal/usecases/lesson"
+	sessionuc "github.com/actualyze-ai/kdo/internal/usecases/session"
 	"github.com/spf13/cobra"
 )
 
@@ -115,19 +118,41 @@ func init() {
 	lessonCmd.AddCommand(lessonCheckCmd)
 }
 
-// runLessonList lists all repo lessons.
+// runLessonList lists all repo lessons using the handler.
 func runLessonList() error {
-	store, err := createLessonStore()
+	lessonStorage, err := createLessonStorage()
 	if err != nil {
 		return err
 	}
 
-	lessons, err := store.List()
+	uiAdapter := &lessonUIAdapter{}
+	result, err := executeListLessonsHandler(lessonStorage, uiAdapter)
 	if err != nil {
-		return fmt.Errorf("listing lessons: %w", err)
+		return err
 	}
 
-	if len(lessons) == 0 {
+	return renderLessonList(result)
+}
+
+// executeListLessonsHandler creates and executes the list lessons handler.
+func executeListLessonsHandler(
+	lessonStorage *storage.FileLessonStorage,
+	uiAdapter *lessonUIAdapter,
+) (*cli.ListLessonsResult, error) {
+	useCase := lessonuc.NewListUseCase(lessonStorage)
+	handler := cli.NewListLessonsHandler(useCase, uiAdapter)
+
+	args := cli.ListLessonsArgs{Query: ""}
+	if err := handler.Handle(args); err != nil {
+		return nil, err
+	}
+
+	return uiAdapter.lastListResult, nil
+}
+
+// renderLessonList renders the lesson list result.
+func renderLessonList(result *cli.ListLessonsResult) error {
+	if result == nil || len(result.Lessons) == 0 {
 		printInfo("No lessons found in .kdo/lessons-learned.md")
 		printInfo("Add lessons with: kdo lesson add")
 		return nil
@@ -135,91 +160,152 @@ func runLessonList() error {
 
 	table := ui.NewTable("Title", "Symptom", "Files")
 
-	for idx := range lessons {
-		lesson := &lessons[idx]
+	for idx := range result.Lessons {
+		lesson := &result.Lessons[idx]
 		files := formatFilesList(lesson.Files)
 		symptom := truncateString(lesson.Symptom, 50)
 		table.AddRow(lesson.Title, symptom, files)
 	}
 
 	fmt.Println(table.Render())
-	printInfo(fmt.Sprintf("Total: %d lesson(s)", len(lessons)))
+	printInfo(fmt.Sprintf("Total: %d lesson(s)", len(result.Lessons)))
 
 	return nil
 }
 
-// runLessonSave promotes a session issue to repo lessons.
+// runLessonSave promotes a session issue to repo lessons using the handler.
 func runLessonSave(title string) error {
-	sessionStore, err := createSessionStore()
+	lessonStorage, err := createLessonStorage()
 	if err != nil {
 		return err
 	}
 
-	lessonStore, err := createLessonStore()
+	sessionStorage, err := createSessionStorage()
 	if err != nil {
 		return err
 	}
 
-	if err := sessionStore.Promote(title, lessonStore, false); err != nil {
-		return fmt.Errorf("promoting issue: %w", err)
+	uiAdapter := &lessonUIAdapter{}
+	result, err := executePromoteHandler(sessionStorage, lessonStorage, uiAdapter, title)
+	if err != nil {
+		return err
 	}
 
-	printSuccess(fmt.Sprintf("Promoted issue %q to repo lessons", title))
+	return renderPromoteResult(result, title)
+}
+
+// executePromoteHandler creates and executes the promote handler.
+func executePromoteHandler(
+	sessionStorage *storage.FileSessionStorage,
+	lessonStorage *storage.FileLessonStorage,
+	uiAdapter *lessonUIAdapter,
+	title string,
+) (*cli.PromoteIssueResult, error) {
+	useCase := sessionuc.NewPromoteUseCase(sessionStorage, lessonStorage)
+	handler := cli.NewPromoteIssueHandler(useCase, uiAdapter)
+
+	args := cli.PromoteIssueArgs{
+		SessionID: sessionStorage.SessionID(),
+		RepoKey:   sessionStorage.RepoKey(),
+		Title:     title,
+	}
+
+	if err := handler.Handle(args); err != nil {
+		return nil, err
+	}
+
+	return uiAdapter.lastPromoteResult, nil
+}
+
+// renderPromoteResult renders the promote result.
+func renderPromoteResult(result *cli.PromoteIssueResult, title string) error {
+	if result != nil && result.Title != "" {
+		printSuccess(fmt.Sprintf("Promoted issue %q to repo lessons", result.Title))
+	} else {
+		printSuccess(fmt.Sprintf("Promoted issue %q to repo lessons", title))
+	}
 
 	return nil
 }
 
-// runLessonAdd adds a lesson interactively.
+// runLessonAdd adds a lesson interactively using the handler.
 func runLessonAdd() error {
 	reader := bufio.NewReader(os.Stdin)
 
-	lesson, err := promptLessonDetails(reader)
+	lessonArgs, err := promptLessonDetails(reader)
 	if err != nil {
 		return err
 	}
 
-	store, err := createLessonStore()
+	lessonStorage, err := createLessonStorage()
 	if err != nil {
 		return err
 	}
 
-	if err := store.Add(lesson); err != nil {
-		return fmt.Errorf("adding lesson: %w", err)
+	uiAdapter := &lessonUIAdapter{}
+	result, err := executeAddLessonHandler(lessonStorage, uiAdapter, lessonArgs)
+	if err != nil {
+		return err
 	}
 
-	printSuccess(fmt.Sprintf("Added lesson %q to repo lessons", lesson.Title))
+	return renderAddResult(result, lessonArgs.Title)
+}
+
+// executeAddLessonHandler creates and executes the add lesson handler.
+func executeAddLessonHandler(
+	lessonStorage *storage.FileLessonStorage,
+	uiAdapter *lessonUIAdapter,
+	args cli.AddLessonArgs,
+) (*cli.AddLessonResult, error) {
+	useCase := lessonuc.NewAddUseCase(lessonStorage)
+	handler := cli.NewAddLessonHandler(useCase, uiAdapter)
+
+	if err := handler.Handle(args); err != nil {
+		return nil, err
+	}
+
+	return uiAdapter.lastAddResult, nil
+}
+
+// renderAddResult renders the add lesson result.
+func renderAddResult(result *cli.AddLessonResult, title string) error {
+	if result != nil && result.Title != "" {
+		printSuccess(fmt.Sprintf("Added lesson %q to repo lessons", result.Title))
+	} else {
+		printSuccess(fmt.Sprintf("Added lesson %q to repo lessons", title))
+	}
 
 	return nil
 }
 
 // promptLessonDetails prompts for all lesson fields interactively.
-func promptLessonDetails(reader *bufio.Reader) (memory.Lesson, error) {
+func promptLessonDetails(reader *bufio.Reader) (cli.AddLessonArgs, error) {
 	title, err := promptString(reader, "Title")
 	if err != nil {
-		return memory.Lesson{}, err
+		return cli.AddLessonArgs{}, err
 	}
 
 	symptom, err := promptString(reader, "Symptom")
 	if err != nil {
-		return memory.Lesson{}, err
+		return cli.AddLessonArgs{}, err
 	}
 
 	rootCause, err := promptString(reader, "Root Cause")
 	if err != nil {
-		return memory.Lesson{}, err
+		return cli.AddLessonArgs{}, err
 	}
 
 	fix, err := promptStringList(reader, "Fix Steps (one per line, empty line to finish)")
 	if err != nil {
-		return memory.Lesson{}, err
+		return cli.AddLessonArgs{}, err
 	}
 
 	files, err := promptStringList(reader, "Files (one per line, empty line to finish)")
 	if err != nil {
-		return memory.Lesson{}, err
+		return cli.AddLessonArgs{}, err
 	}
 
-	return memory.Lesson{
+	return cli.AddLessonArgs{
 		Title:     title,
 		Symptom:   symptom,
 		RootCause: rootCause,
@@ -228,65 +314,118 @@ func promptLessonDetails(reader *bufio.Reader) (memory.Lesson, error) {
 	}, nil
 }
 
-// runLessonRemove removes a lesson by title.
+// runLessonRemove removes a lesson by title using the handler.
 func runLessonRemove(title string) error {
-	store, err := createLessonStore()
+	lessonStorage, err := createLessonStorage()
 	if err != nil {
 		return err
 	}
 
-	if err := store.Remove(title); err != nil {
-		return fmt.Errorf("removing lesson: %w", err)
+	uiAdapter := &lessonUIAdapter{}
+	result, err := executeRemoveLessonHandler(lessonStorage, uiAdapter, title)
+	if err != nil {
+		return err
 	}
 
-	printSuccess(fmt.Sprintf("Removed lesson %q from repo lessons", title))
+	return renderRemoveResult(result, title)
+}
+
+// executeRemoveLessonHandler creates and executes the remove lesson handler.
+func executeRemoveLessonHandler(
+	lessonStorage *storage.FileLessonStorage,
+	uiAdapter *lessonUIAdapter,
+	title string,
+) (*cli.RemoveLessonResult, error) {
+	useCase := lessonuc.NewRemoveUseCase(lessonStorage)
+	handler := cli.NewRemoveLessonHandler(useCase, uiAdapter)
+
+	args := cli.RemoveLessonArgs{Title: title}
+	if err := handler.Handle(args); err != nil {
+		return nil, err
+	}
+
+	return uiAdapter.lastRemoveResult, nil
+}
+
+// renderRemoveResult renders the remove lesson result.
+func renderRemoveResult(result *cli.RemoveLessonResult, title string) error {
+	if result != nil && result.Removed {
+		printSuccess(fmt.Sprintf("Removed lesson %q from repo lessons", result.Title))
+	} else {
+		printSuccess(fmt.Sprintf("Removed lesson %q from repo lessons", title))
+	}
 
 	return nil
 }
 
-// runLessonCheck validates and shows statistics.
+// runLessonCheck validates and shows statistics using the handler.
 func runLessonCheck() error {
-	store, err := createLessonStore()
+	lessonStorage, err := createLessonStorage()
 	if err != nil {
 		return err
 	}
 
-	stats, err := store.Check()
+	uiAdapter := &lessonUIAdapter{}
+	result, err := executeStatsHandler(lessonStorage, uiAdapter)
 	if err != nil {
-		return fmt.Errorf("checking lessons: %w", err)
+		return err
+	}
+
+	return renderStatsResult(result)
+}
+
+// executeStatsHandler creates and executes the stats handler.
+func executeStatsHandler(
+	lessonStorage *storage.FileLessonStorage,
+	uiAdapter *lessonUIAdapter,
+) (*cli.StatsResult, error) {
+	useCase := lessonuc.NewStatsUseCase(lessonStorage)
+	handler := cli.NewStatsHandler(useCase, uiAdapter)
+
+	if err := handler.Handle(cli.StatsArgs{}); err != nil {
+		return nil, err
+	}
+
+	return uiAdapter.lastStatsResult, nil
+}
+
+// renderStatsResult renders the stats result.
+func renderStatsResult(result *cli.StatsResult) error {
+	if result == nil {
+		return nil
 	}
 
 	table := ui.NewTable("Metric", "Value")
-	table.AddRow("Lessons", fmt.Sprintf("%d / %d", stats.Count, memory.MaxRepoLessons))
-	table.AddRow("File Size", fmt.Sprintf("%d / %d bytes", stats.TotalSize, memory.MaxLessonsFileSize))
-	table.AddRow("Remaining Slots", fmt.Sprintf("%d", stats.RemainingSlots))
-	table.AddRow("Remaining Bytes", fmt.Sprintf("%d", stats.RemainingBytes))
+	table.AddRow("Lessons", fmt.Sprintf("%d / %d", result.LessonCount, result.MaxLessons))
+	table.AddRow("File Size", fmt.Sprintf("%d / %d bytes", result.FileSizeBytes, result.MaxFileSizeBytes))
+	table.AddRow("Remaining Slots", fmt.Sprintf("%d", result.RemainingSlots))
+	table.AddRow("Remaining Bytes", fmt.Sprintf("%d", result.RemainingBytes))
 
 	fmt.Println(table.Render())
 
-	if stats.RemainingSlots <= 5 {
-		printWarning(fmt.Sprintf("Only %d lesson slots remaining", stats.RemainingSlots))
+	if result.RemainingSlots <= 5 {
+		printWarning(fmt.Sprintf("Only %d lesson slots remaining", result.RemainingSlots))
 	}
 
-	if stats.RemainingBytes < 1024 {
-		printWarning(fmt.Sprintf("Only %d bytes remaining in lessons file", stats.RemainingBytes))
+	if result.RemainingBytes < 1024 {
+		printWarning(fmt.Sprintf("Only %d bytes remaining in lessons file", result.RemainingBytes))
 	}
 
 	return nil
 }
 
-// createLessonStore creates a FileLessonStore for the current directory.
-func createLessonStore() (*memory.FileLessonStore, error) {
+// createLessonStorage creates a FileLessonStorage for the current directory.
+func createLessonStorage() (*storage.FileLessonStorage, error) {
 	repoRoot, err := os.Getwd()
 	if err != nil {
 		return nil, fmt.Errorf("getting current directory: %w", err)
 	}
 
-	return memory.NewFileLessonStore(repoRoot), nil
+	return storage.NewFileLessonStorage(repoRoot), nil
 }
 
-// createSessionStore creates a FileSessionStore for the current directory.
-func createSessionStore() (*memory.FileSessionStore, error) {
+// createSessionStorage creates a FileSessionStorage for the current directory.
+func createSessionStorage() (*storage.FileSessionStorage, error) {
 	worktreePath, err := os.Getwd()
 	if err != nil {
 		return nil, fmt.Errorf("getting current directory: %w", err)
@@ -294,7 +433,7 @@ func createSessionStore() (*memory.FileSessionStore, error) {
 
 	currentSessionID := getSessionID()
 
-	return memory.NewFileSessionStore(worktreePath, currentSessionID), nil
+	return storage.NewFileSessionStorage(worktreePath, currentSessionID), nil
 }
 
 // getSessionID returns a session ID for CLI operations.
@@ -305,6 +444,58 @@ func getSessionID() string {
 	}
 
 	return "cli"
+}
+
+// lessonUIAdapter implements cli.LessonUIAdapter for the lesson commands.
+type lessonUIAdapter struct {
+	lastAddResult     *cli.AddLessonResult
+	lastListResult    *cli.ListLessonsResult
+	lastRemoveResult  *cli.RemoveLessonResult
+	lastPromoteResult *cli.PromoteIssueResult
+	lastStatsResult   *cli.StatsResult
+	lastError         error
+}
+
+// RenderAddLessonSuccess stores the result for later processing.
+func (a *lessonUIAdapter) RenderAddLessonSuccess(result cli.AddLessonResult) error {
+	a.lastAddResult = &result
+	return nil
+}
+
+// RenderListLessonsSuccess stores the result for later processing.
+func (a *lessonUIAdapter) RenderListLessonsSuccess(result cli.ListLessonsResult) error {
+	a.lastListResult = &result
+	return nil
+}
+
+// RenderRemoveLessonSuccess stores the result for later processing.
+func (a *lessonUIAdapter) RenderRemoveLessonSuccess(result cli.RemoveLessonResult) error {
+	a.lastRemoveResult = &result
+	return nil
+}
+
+// RenderRemoveIssueSuccess stores the result for later processing.
+func (a *lessonUIAdapter) RenderRemoveIssueSuccess(_ cli.RemoveIssueResult) error {
+	// Not used in lesson commands, but required by interface.
+	return nil
+}
+
+// RenderPromoteIssueSuccess stores the result for later processing.
+func (a *lessonUIAdapter) RenderPromoteIssueSuccess(result cli.PromoteIssueResult) error {
+	a.lastPromoteResult = &result
+	return nil
+}
+
+// RenderStatsSuccess stores the result for later processing.
+func (a *lessonUIAdapter) RenderStatsSuccess(result cli.StatsResult) error {
+	a.lastStatsResult = &result
+	return nil
+}
+
+// RenderError stores the error for later processing.
+func (a *lessonUIAdapter) RenderError(err error) error {
+	a.lastError = err
+	return err
 }
 
 // promptString prompts for a single string input.
@@ -365,3 +556,6 @@ func truncateString(s string, maxLen int) string {
 
 	return s[:maxLen-3] + "..."
 }
+
+// Ensure interface compliance at compile time.
+var _ cli.LessonUIAdapter = (*lessonUIAdapter)(nil)

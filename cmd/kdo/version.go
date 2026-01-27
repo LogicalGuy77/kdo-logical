@@ -5,11 +5,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/actualyze-ai/kdo/internal/version"
 	"github.com/spf13/cobra"
 )
+
+// Default GitHub API URL for version checking.
+const defaultGitHubAPIURL = "https://api.github.com/repos/actualyze-ai/kdo/releases/latest"
 
 var (
 	versionShort bool
@@ -81,31 +85,42 @@ func init() {
 	versionCmd.Flags().BoolVar(&versionCheck, "check", false, "check for updates")
 }
 
+// getGitHubAPIURL returns the GitHub API URL from environment or default.
+// This follows 12-Factor principle IV: Backing Services as attached resources.
+func getGitHubAPIURL() string {
+	if url := os.Getenv("KDO_GITHUB_API_URL"); url != "" {
+		return url
+	}
+	return defaultGitHubAPIURL
+}
+
 func checkLatestVersion() (string, error) {
+	apiURL := getGitHubAPIURL()
+
 	client := &http.Client{Timeout: 5 * time.Second}
-	req, err := http.NewRequest(http.MethodGet, "https://api.github.com/repos/actualyze-ai/kdo/releases/latest", http.NoBody)
+	req, err := http.NewRequest(http.MethodGet, apiURL, http.NoBody)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("creating version check request: %w", err)
 	}
 	req.Header.Set("User-Agent", "kdo")
 
 	resp, err := client.Do(req)
 	if err != nil {
-		return "", err
+		return "", fmt.Errorf("checking latest version: %w", err)
 	}
 	defer func() {
 		_ = resp.Body.Close()
 	}()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("update check failed: %s", resp.Status)
+		return "", fmt.Errorf("version check failed: %s", resp.Status)
 	}
 
 	var payload struct {
 		TagName string `json:"tag_name"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
-		return "", err
+		return "", fmt.Errorf("decoding version response: %w", err)
 	}
 
 	return payload.TagName, nil

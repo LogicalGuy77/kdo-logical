@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/actualyze-ai/kdo/internal/ui"
 	"github.com/spf13/cobra"
@@ -56,7 +56,7 @@ Examples:
 			printInfo(ui.RenderInfo(fmt.Sprintf("Pulling image %s", imageName)))
 		}
 
-		progressFn := func(progress docker.PullProgress) {
+		progressFn := func(progress dockeradapter.PullProgress) {
 			if suppressProgress {
 				return
 			}

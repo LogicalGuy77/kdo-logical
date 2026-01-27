@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/spf13/cobra"
 )
@@ -36,7 +36,7 @@ Examples:
 			return internalErrors.ErrContainerNotRunning
 		}
 
-		var target *docker.ContainerInfo
+		var target *dockeradapter.ContainerInfo
 		if attachName != "" {
 			if ctr, ok := selectContainerByName(containers, attachName); ok {
 				target = ctr

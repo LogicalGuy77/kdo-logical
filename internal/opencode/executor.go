@@ -9,7 +9,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	"github.com/actualyze-ai/kdo/internal/ui"
 )
 
@@ -98,14 +98,14 @@ type Executor interface {
 
 // executor implements the Executor interface.
 type executor struct {
-	dockerClient *docker.Client
+	dockerClient *dockeradapter.Client
 	output       io.Writer
 	errOutput    io.Writer
 	lastSession  string
 }
 
 // NewExecutor creates a new command executor.
-func NewExecutor(dockerClient *docker.Client, output io.Writer) Executor {
+func NewExecutor(dockerClient *dockeradapter.Client, output io.Writer) Executor {
 	return &executor{
 		dockerClient: dockerClient,
 		output:       output,
@@ -203,7 +203,7 @@ func (e *executor) useSpecificContainer(ctx context.Context, containerName strin
 }
 
 // buildContainerConfig creates a ContainerConfig from ExecuteOptions.
-func (e *executor) buildContainerConfig(opts ExecuteOptions) docker.ContainerConfig {
+func (e *executor) buildContainerConfig(opts ExecuteOptions) dockeradapter.ContainerConfig {
 	image := opts.Image
 	if image == "" {
 		image = DefaultContainerImage
@@ -217,7 +217,7 @@ func (e *executor) buildContainerConfig(opts ExecuteOptions) docker.ContainerCon
 		}
 	}
 
-	cfg := docker.ContainerConfig{
+	cfg := dockeradapter.ContainerConfig{
 		Image:       image,
 		Interactive: false, // Non-interactive for command execution
 		EnvVars:     opts.EnvVars,
@@ -225,7 +225,7 @@ func (e *executor) buildContainerConfig(opts ExecuteOptions) docker.ContainerCon
 
 	// Add workspace mount if workDir is specified
 	if workDir != "" {
-		cfg.Mounts = []docker.MountConfig{
+		cfg.Mounts = []dockeradapter.MountConfig{
 			{
 				Source: workDir,
 				Target: "/workspace",
@@ -243,7 +243,7 @@ func (e *executor) executeCommand(ctx context.Context, containerID string, opts 
 	// Create a capturing writer to capture output for session ID parsing
 	capturer := newCapturingWriter(e.output)
 
-	runOpts := docker.RunOptions{
+	runOpts := dockeradapter.RunOptions{
 		TTY:     false,
 		WorkDir: "/workspace",
 		Stdout:  capturer,

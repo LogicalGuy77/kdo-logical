@@ -20,20 +20,22 @@ import (
 
 // TestProperty_GetMappingReturnsCorrectSlashCommand verifies that GetMapping
 // returns the correct slash command format for all valid group/name combinations.
+// Note: SlashCmd uses "group/name" format (without leading slash) as required
+// by OpenCode's "run --command" flag.
 func TestProperty_GetMappingReturnsCorrectSlashCommand(t *testing.T) {
 	parameters := gopter.DefaultTestParameters()
 	parameters.MinSuccessfulTests = 100
 	properties := gopter.NewProperties(parameters)
 
-	properties.Property("GetMapping returns slash command in /<group>:<name> format", prop.ForAll(
+	properties.Property("GetMapping returns slash command in <group>/<name> format", prop.ForAll(
 		func(mapping CommandMapping) bool {
 			result, found := GetMapping(mapping.Group, mapping.Name)
 			if !found {
 				return false
 			}
 
-			// Verify slash command format: /<group>:<name>
-			expectedPrefix := "/" + mapping.Group + ":"
+			// Verify slash command format: <group>/<name> (no leading slash)
+			expectedPrefix := mapping.Group + "/"
 			return strings.HasPrefix(result.SlashCmd, expectedPrefix)
 		},
 		genValidCommandMapping(),
@@ -237,6 +239,8 @@ func TestProperty_InvalidCommandReturnsNotFound(t *testing.T) {
 
 // TestProperty_AllMappingsHaveValidSlashCommandFormat verifies that all
 // mappings have slash commands in the correct format.
+// Note: SlashCmd uses "group/name" format (without leading slash) as required
+// by OpenCode's "run --command" flag.
 func TestProperty_AllMappingsHaveValidSlashCommandFormat(t *testing.T) {
 	parameters := gopter.DefaultTestParameters()
 	parameters.MinSuccessfulTests = 100
@@ -247,8 +251,8 @@ func TestProperty_AllMappingsHaveValidSlashCommandFormat(t *testing.T) {
 			allMappings := AllMappings()
 
 			for _, m := range allMappings {
-				// Verify format: /<group>:<name>
-				expected := "/" + m.Group + ":" + m.Name
+				// Verify format: <group>/<name> (no leading slash)
+				expected := m.Group + "/" + m.Name
 				if m.SlashCmd != expected {
 					return false
 				}

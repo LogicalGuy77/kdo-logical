@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/docker/docker/pkg/stdcopy"
 	"github.com/spf13/cobra"
@@ -52,7 +52,7 @@ Examples:
 			return internalErrors.ErrContainerNotFound
 		}
 
-		var target *docker.ContainerInfo
+		var target *dockeradapter.ContainerInfo
 		if logsName != "" {
 			if ctr, ok := selectContainerByName(containers, logsName); ok {
 				target = ctr
@@ -87,7 +87,7 @@ Examples:
 			}
 		}
 
-		reader, err := client.GetContainerLogs(ctx, target.ID, docker.LogOptions{
+		reader, err := client.GetContainerLogs(ctx, target.ID, dockeradapter.LogOptions{
 			Follow:     logsFollow,
 			Tail:       tail,
 			Since:      since,
@@ -116,8 +116,8 @@ func init() {
 	registerContainerNameCompletion(logsCmd)
 }
 
-func mostRecentContainer(containers []docker.ContainerInfo) *docker.ContainerInfo {
-	var latest *docker.ContainerInfo
+func mostRecentContainer(containers []dockeradapter.ContainerInfo) *dockeradapter.ContainerInfo {
+	var latest *dockeradapter.ContainerInfo
 	var latestTime time.Time
 	for i := range containers {
 		created, err := time.Parse(time.RFC3339, containers[i].Created)

@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 )
 
 func TestInstallPullImage(t *testing.T) {
@@ -18,7 +18,7 @@ func TestInstallPullImage(t *testing.T) {
 		t.Skip("KDO_INTEGRATION_PULL not set")
 	}
 
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		t.Fatalf("failed to create docker client: %v", err)
 	}

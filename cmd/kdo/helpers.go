@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/actualyze-ai/kdo/internal/config"
-	"github.com/actualyze-ai/kdo/internal/docker"
+	"github.com/actualyze-ai/kdo/internal/adapters/config"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
 	"github.com/actualyze-ai/kdo/internal/opencode"
 	"github.com/actualyze-ai/kdo/internal/ui"
@@ -20,8 +20,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func dockerClient(ctx context.Context) (*docker.Client, error) {
-	client, err := docker.NewClient()
+func dockerClient(ctx context.Context) (*dockeradapter.Client, error) {
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +32,7 @@ func dockerClient(ctx context.Context) (*docker.Client, error) {
 	return client, nil
 }
 
-func ensureDocker() (*docker.Client, error) {
+func ensureDocker() (*dockeradapter.Client, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	return dockerClient(ctx)
@@ -154,7 +154,7 @@ func buildEnvVars(apiKey string) map[string]string {
 	return envVars
 }
 
-func selectContainerByName(containers []docker.ContainerInfo, name string) (*docker.ContainerInfo, bool) {
+func selectContainerByName(containers []dockeradapter.ContainerInfo, name string) (*dockeradapter.ContainerInfo, bool) {
 	for i := range containers {
 		if containers[i].Name == name {
 			return &containers[i], true
@@ -163,7 +163,7 @@ func selectContainerByName(containers []docker.ContainerInfo, name string) (*doc
 	return nil, false
 }
 
-func promptSelectContainer(reader *bufio.Reader, containers []docker.ContainerInfo) (*docker.ContainerInfo, error) {
+func promptSelectContainer(reader *bufio.Reader, containers []dockeradapter.ContainerInfo) (*dockeradapter.ContainerInfo, error) {
 	for i := range containers {
 		fmt.Printf("%d) %s (%s)\n", i+1, containers[i].Name, containers[i].State)
 	}
@@ -276,7 +276,7 @@ func loadConfigFileValues() map[string]interface{} {
 	values := make(map[string]interface{})
 	configPath := viper.ConfigFileUsed()
 	if configPath == "" {
-		configPath = config.ConfigPath()
+		configPath = config.Path()
 	}
 	data, err := os.ReadFile(configPath)
 	if err != nil {

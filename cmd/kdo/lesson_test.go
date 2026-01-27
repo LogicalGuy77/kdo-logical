@@ -7,7 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/actualyze-ai/kdo/internal/memory"
+	"github.com/actualyze-ai/kdo/internal/adapters/storage"
+	"github.com/actualyze-ai/kdo/internal/entities"
 )
 
 // TestFormatFilesList tests the formatFilesList helper function.
@@ -260,8 +261,8 @@ func TestRunLessonListWithLessons(t *testing.T) {
 		t.Fatalf("failed to create .kdo directory: %v", err)
 	}
 
-	store := memory.NewFileLessonStore(tmpDir)
-	lesson := memory.Lesson{
+	store := storage.NewFileLessonStorage(tmpDir)
+	lesson := entities.Lesson{
 		Title:     "Test Lesson",
 		Symptom:   "Test symptom description",
 		RootCause: "Test root cause",
@@ -299,8 +300,8 @@ func TestRunLessonCheckWithLessons(t *testing.T) {
 		t.Fatalf("failed to create .kdo directory: %v", err)
 	}
 
-	store := memory.NewFileLessonStore(tmpDir)
-	lesson := memory.Lesson{
+	store := storage.NewFileLessonStorage(tmpDir)
+	lesson := entities.Lesson{
 		Title:     "Test Lesson",
 		Symptom:   "Test symptom",
 		RootCause: "Test root cause",
@@ -343,8 +344,8 @@ func TestRunLessonRemoveExisting(t *testing.T) {
 		t.Fatalf("failed to create .kdo directory: %v", err)
 	}
 
-	store := memory.NewFileLessonStore(tmpDir)
-	lesson := memory.Lesson{
+	store := storage.NewFileLessonStorage(tmpDir)
+	lesson := entities.Lesson{
 		Title:     "Lesson to Remove",
 		Symptom:   "Test symptom",
 		RootCause: "Test root cause",
@@ -419,8 +420,8 @@ func TestRunLessonSaveExisting(t *testing.T) {
 // createTestIssue creates a test issue in session memory.
 func createTestIssue(t *testing.T, cwd, sessionID string) {
 	t.Helper()
-	sessionStore := memory.NewFileSessionStore(cwd, sessionID)
-	issue := memory.Issue{
+	sessionStore := storage.NewFileSessionStorage(cwd, sessionID)
+	issue := entities.Issue{
 		Title:     "Issue to Promote",
 		Symptom:   "Test symptom",
 		RootCause: "Test root cause",
@@ -428,15 +429,22 @@ func createTestIssue(t *testing.T, cwd, sessionID string) {
 		Files:     []string{"test.go"},
 		Commands:  []string{"go test"},
 	}
-	if rememberErr := sessionStore.Remember(issue); rememberErr != nil {
-		t.Fatalf("failed to remember issue: %v", rememberErr)
+	session, err := sessionStore.Load()
+	if err != nil {
+		t.Fatalf("failed to load session: %v", err)
+	}
+	if addErr := session.AddIssue(issue); addErr != nil {
+		t.Fatalf("failed to add issue: %v", addErr)
+	}
+	if saveErr := sessionStore.Save(session); saveErr != nil {
+		t.Fatalf("failed to save session: %v", saveErr)
 	}
 }
 
 // verifyLessonCreated verifies that a lesson with the given title exists.
 func verifyLessonCreated(t *testing.T, cwd, title string) {
 	t.Helper()
-	lessonStore := memory.NewFileLessonStore(cwd)
+	lessonStore := storage.NewFileLessonStorage(cwd)
 	lessons, listErr := lessonStore.List()
 	if listErr != nil {
 		t.Fatalf("failed to list lessons: %v", listErr)
@@ -450,25 +458,25 @@ func verifyLessonCreated(t *testing.T, cwd, title string) {
 	t.Errorf("lesson %q was not created", title)
 }
 
-// TestCreateLessonStore tests the createLessonStore function.
-func TestCreateLessonStore(t *testing.T) {
-	store, err := createLessonStore()
+// TestCreateLessonStorage tests the createLessonStorage function.
+func TestCreateLessonStorage(t *testing.T) {
+	store, err := createLessonStorage()
 	if err != nil {
-		t.Fatalf("createLessonStore() error = %v", err)
+		t.Fatalf("createLessonStorage() error = %v", err)
 	}
 	if store == nil {
-		t.Error("createLessonStore() returned nil store")
+		t.Error("createLessonStorage() returned nil store")
 	}
 }
 
-// TestCreateSessionStore tests the createSessionStore function.
-func TestCreateSessionStore(t *testing.T) {
-	store, err := createSessionStore()
+// TestCreateSessionStorage tests the createSessionStorage function.
+func TestCreateSessionStorage(t *testing.T) {
+	store, err := createSessionStorage()
 	if err != nil {
-		t.Fatalf("createSessionStore() error = %v", err)
+		t.Fatalf("createSessionStorage() error = %v", err)
 	}
 	if store == nil {
-		t.Error("createSessionStore() returned nil store")
+		t.Error("createSessionStorage() returned nil store")
 	}
 }
 

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 )
 
 func TestExecCommand(t *testing.T) {
@@ -17,7 +17,7 @@ func TestExecCommand(t *testing.T) {
 		t.Skip("KDO_INTEGRATION not set")
 	}
 
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		t.Fatalf("failed to create docker client: %v", err)
 	}
@@ -26,7 +26,7 @@ func TestExecCommand(t *testing.T) {
 	ctx := context.Background()
 	_ = client.PullImage(ctx, "alpine:latest", nil)
 
-	cfg := docker.ContainerConfig{
+	cfg := dockeradapter.ContainerConfig{
 		Name:        "kdo-test-exec",
 		Image:       "alpine:latest",
 		Cmd:         []string{"sleep", "30"},
@@ -55,7 +55,7 @@ func TestExecCommand(t *testing.T) {
 		_ = r.Close()
 	}()
 
-	err = client.ExecInContainer(ctx, id, []string{"echo", "hello"}, docker.ExecOptions{Interactive: false, TTY: false})
+	err = client.ExecInContainer(ctx, id, []string{"echo", "hello"}, dockeradapter.ExecOptions{Interactive: false, TTY: false})
 	if err != nil {
 		t.Fatalf("exec failed: %v", err)
 	}

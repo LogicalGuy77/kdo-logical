@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/actualyze-ai/kdo/internal/docker"
+	dockeradapter "github.com/actualyze-ai/kdo/internal/adapters/docker"
 )
 
 func TestStatusModeDetection(t *testing.T) {
@@ -15,7 +15,7 @@ func TestStatusModeDetection(t *testing.T) {
 		t.Skip("KDO_INTEGRATION not set")
 	}
 
-	client, err := docker.NewClient()
+	client, err := dockeradapter.NewCompatClient()
 	if err != nil {
 		t.Fatalf("failed to create docker client: %v", err)
 	}
@@ -24,7 +24,7 @@ func TestStatusModeDetection(t *testing.T) {
 	ctx := context.Background()
 	_ = client.PullImage(ctx, "alpine:latest", nil)
 
-	cfg := docker.ContainerConfig{
+	cfg := dockeradapter.ContainerConfig{
 		Name:        "kdo-test-status",
 		Image:       "alpine:latest",
 		Cmd:         []string{"sleep", "60"},
