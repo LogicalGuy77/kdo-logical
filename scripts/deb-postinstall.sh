@@ -1,21 +1,25 @@
-#!/bin/bash
+#!/bin/sh
 # Post-installation script for kdo .deb package
-# Displays setup instructions similar to Homebrew caveats
+# This script runs after the package files are installed
 
 set -e
 
+# Display welcome message and setup instructions
 cat << 'EOF'
 
-kdo has been installed successfully!
+╔══════════════════════════════════════════════════════════════════╗
+║                    KodeOps Installation Complete                  ║
+╚══════════════════════════════════════════════════════════════════╝
 
-kdo requires Docker to be running.
+Prerequisites:
+  OpenCode must be installed separately.
+  Install from: https://github.com/sst/opencode
 
 To get started:
   export OPENROUTER_API_KEY="your-api-key"
-  kdo install
   kdo start
 
-Man page installed. View with: man kdo
+Man page available: man kdo
 
 For more information: https://github.com/actualyze-ai/kdo
 

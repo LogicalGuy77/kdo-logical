@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -141,20 +140,6 @@ func (Test) All() error {
 	return nil
 }
 
-// Container runs container command tests (requires OPENROUTER_API_KEY).
-func (Test) Container() error {
-	if os.Getenv("KDO_INTEGRATION") == "" {
-		return fmt.Errorf("KDO_INTEGRATION required for container tests")
-	}
-	if os.Getenv("OPENROUTER_API_KEY") == "" {
-		return fmt.Errorf("OPENROUTER_API_KEY required for container tests")
-	}
-	fmt.Println("Running container command tests...")
-	mg.Deps(Docker.BuildProd)
-	return sh.RunWith(goEnv(), "go", "test", "-v", "-tags=integration", "-timeout=30m",
-		"-run=TestContainerCommands", "./test/integration/...")
-}
-
 // ============================================================================
 // Lint Namespace - Code quality targets
 // ============================================================================
@@ -182,117 +167,6 @@ func (Lint) Sanity() error {
 	mg.SerialDeps(Lint.Fmt, Lint.Check, Test.Unit)
 	fmt.Println("Sanity checks complete")
 	return nil
-}
-
-// ============================================================================
-// Docker Namespace - Container image targets
-// ============================================================================
-
-type Docker mg.Namespace
-
-// BuildProd builds the production Docker image using the multi-target Dockerfile.
-// Uses --no-cache to ensure defaults/ changes are always included.
-func (Docker) BuildProd() error {
-	mg.Deps(Build.Binary)
-	tag := getDockerTag()
-	fmt.Printf("Building production Docker image with tag: %s\n", tag)
-	return sh.RunV("docker", "build", "--no-cache",
-		"--target", "production",
-		"-f", "docker/Dockerfile",
-		"-t", fmt.Sprintf("ghcr.io/actualyze-ai/kdo:%s", tag), ".")
-}
-
-// BuildDev builds the development Docker image using the multi-target Dockerfile.
-// Reuses cached base layers from production builds for faster iteration.
-func (Docker) BuildDev() error {
-	tag := getDockerTag()
-	fmt.Printf("Building development Docker image with tag: %s\n", tag)
-	return sh.RunV("docker", "build",
-		"--target", "development",
-		"-f", "docker/Dockerfile",
-		"-t", fmt.Sprintf("ghcr.io/actualyze-ai/kdo-dev:%s", tag), ".")
-}
-
-// Build builds both production and development Docker images.
-func (Docker) Build() error {
-	mg.SerialDeps(Docker.BuildProd, Docker.BuildDev)
-	return nil
-}
-
-// Push pushes the production image to GitHub Container Registry.
-func (Docker) Push() error {
-	tag := getDockerTag()
-	fmt.Printf("Pushing production image with tag: %s\n", tag)
-	return sh.RunV("docker", "push", fmt.Sprintf("ghcr.io/actualyze-ai/kdo:%s", tag))
-}
-
-// Multiarch builds and pushes multi-arch production images.
-func (Docker) Multiarch() error {
-	mg.Deps(Build.Binary)
-	tag := getDockerTag()
-	fmt.Printf("Building multi-arch images with tag: %s\n", tag)
-	return sh.RunV("docker", "buildx", "build",
-		"--platform", "linux/amd64,linux/arm64",
-		"--target", "production",
-		"-f", "docker/Dockerfile",
-		"-t", fmt.Sprintf("ghcr.io/actualyze-ai/kdo:%s", tag),
-		"--push", ".")
-}
-
-// ============================================================================
-// Dev Namespace - Development workflow targets
-// ============================================================================
-
-type Dev mg.Namespace
-
-// Start launches an interactive development container.
-func (Dev) Start() error {
-	mg.Deps(Docker.BuildDev)
-
-	homeDir, err := os.UserHomeDir()
-	if err != nil {
-		return fmt.Errorf("getting home directory: %w", err)
-	}
-
-	cwd, err := os.Getwd()
-	if err != nil {
-		return fmt.Errorf("getting current directory: %w", err)
-	}
-
-	// Ensure ~/.kdo directory exists before mounting
-	kdoDir := filepath.Join(homeDir, ".kdo")
-	if err := os.MkdirAll(kdoDir, 0o755); err != nil {
-		return fmt.Errorf("creating %s: %w", kdoDir, err)
-	}
-
-	fmt.Println("Starting development container...")
-
-	args := []string{
-		"run", "-it", "--rm",
-		"-v", fmt.Sprintf("%s/defaults:/root/.opencode", cwd),
-		"-v", fmt.Sprintf("%s/cmd:/app/cmd", cwd),
-		"-v", fmt.Sprintf("%s/internal:/app/internal", cwd),
-		"-v", fmt.Sprintf("%s/go.mod:/app/go.mod", cwd),
-		"-v", fmt.Sprintf("%s/go.sum:/app/go.sum", cwd),
-		"-v", fmt.Sprintf("%s:/workspace", cwd),
-		"-v", fmt.Sprintf("%s/.kdo:/root/.kdo", kdoDir),
-		"-v", fmt.Sprintf("%s/.ssh:/root/.ssh:ro", homeDir),
-		"-w", "/workspace",
-		"-e", "OPENROUTER_API_KEY",
-		"-e", "OPENROUTER_MODEL",
-		"-e", "GITHUB_TOKEN",
-		"-e", "TAVILY_API_KEY",
-		fmt.Sprintf("ghcr.io/actualyze-ai/kdo-dev:%s", getDockerTag()),
-	}
-
-	return sh.RunV("docker", args...)
-}
-
-// Rebuild removes the dev image and rebuilds from scratch.
-func (Dev) Rebuild() error {
-	tag := getDockerTag()
-	sh.Run("docker", "rmi", fmt.Sprintf("ghcr.io/actualyze-ai/kdo-dev:%s", tag))
-	return Dev.Start(Dev{})
 }
 
 // ============================================================================
@@ -328,10 +202,10 @@ func (Release) Local() error {
 	return sh.RunV("goreleaser", "release", "--clean", "--skip=publish", "--skip=validate")
 }
 
-// Full builds all release artifacts locally (binaries + containers).
+// Full builds all release artifacts locally (binaries only).
 func (Release) Full() error {
 	fmt.Println("Building full release artifacts locally...")
-	mg.SerialDeps(Release.Local, Docker.Build)
+	mg.SerialDeps(Release.Local)
 	fmt.Println("Full release build complete")
 	return nil
 }
@@ -416,13 +290,6 @@ func (Release) E2E() error {
 
 	fmt.Println("Testing binary download and execution...")
 	if err := verifyBinaryExecution(testTag, testVersion); err != nil {
-		cleanupTestRelease(testTag)
-		return err
-	}
-	fmt.Println()
-
-	fmt.Println("Verifying container images...")
-	if err := verifyContainerImages(testTag, testVersion); err != nil {
 		cleanupTestRelease(testTag)
 		return err
 	}
@@ -538,13 +405,6 @@ func getCommit() string {
 	return "unknown"
 }
 
-func getDockerTag() string {
-	if tag := os.Getenv("TAG"); tag != "" {
-		return tag
-	}
-	return getVersion()
-}
-
 func goEnv() map[string]string {
 	// Clear GOROOT to force Go to auto-detect based on the binary location.
 	// This prevents build issues when the host has GOROOT set to a different
@@ -601,9 +461,6 @@ func checkE2EPrerequisites() error {
 	if _, err := exec.LookPath("gh"); err != nil {
 		return fmt.Errorf("GitHub CLI (gh) not found")
 	}
-	if _, err := exec.LookPath("docker"); err != nil {
-		return fmt.Errorf("docker not found")
-	}
 	if _, err := exec.LookPath("sha256sum"); err != nil {
 		if _, err := exec.LookPath("shasum"); err != nil {
 			return fmt.Errorf("sha256sum or shasum not found")
@@ -611,9 +468,6 @@ func checkE2EPrerequisites() error {
 	}
 	if err := sh.Run("gh", "auth", "status"); err != nil {
 		return fmt.Errorf("GitHub CLI not authenticated")
-	}
-	if err := sh.Run("docker", "info"); err != nil {
-		return fmt.Errorf("Docker daemon not running")
 	}
 	return nil
 }
@@ -721,26 +575,6 @@ func verifyBinaryExecution(testTag, testVersion string) error {
 		return fmt.Errorf("binary version mismatch")
 	}
 	fmt.Println("✓ Binary version verified")
-	return nil
-}
-
-func verifyContainerImages(testTag, testVersion string) error {
-	imageTag := fmt.Sprintf("ghcr.io/actualyze-ai/kdo:%s", testTag)
-
-	if err := sh.Run("docker", "pull", imageTag); err != nil {
-		return fmt.Errorf("failed to pull container image")
-	}
-	fmt.Println("✓ Container image pulled")
-
-	output, err := sh.Output("docker", "run", "--rm", imageTag, "version")
-	if err != nil {
-		return fmt.Errorf("running container: %w", err)
-	}
-
-	if !strings.Contains(output, testVersion) {
-		return fmt.Errorf("container version mismatch")
-	}
-	fmt.Println("✓ Container version verified")
 	return nil
 }
 

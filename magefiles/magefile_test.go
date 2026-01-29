@@ -25,15 +25,6 @@ func TestGetVersion_UsesTagEnvVar(t *testing.T) {
 	}
 }
 
-func TestGetDockerTag_UsesTagEnvVar(t *testing.T) {
-	t.Setenv("TAG", "v2.0.0")
-
-	got := getDockerTag()
-	if got != "v2.0.0" {
-		t.Errorf("getDockerTag() = %q, want %q", got, "v2.0.0")
-	}
-}
-
 // TestReleaseCheck verifies that mage release:check validates GoReleaser config
 func TestReleaseCheck_ValidatesGoReleaserConfig(t *testing.T) {
 	if _, err := exec.LookPath("goreleaser"); err != nil {

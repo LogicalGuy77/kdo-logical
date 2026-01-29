@@ -17,10 +17,9 @@ func TestRequiredDirectoriesExist(t *testing.T) {
 		"internal",
 		"magefiles",
 		"defaults",
-		"defaults/agent",
-		"defaults/command",
-		"defaults/skill",
-		"docker",
+		"defaults/agents",
+		"defaults/commands",
+		"defaults/skills",
 		"test",
 		"test/integration",
 		"test/fixtures",
@@ -46,7 +45,6 @@ func TestRequiredFilesExist(t *testing.T) {
 		"go.mod",
 		"go.sum",
 		"magefiles/magefile.go",
-		"docker/Dockerfile",
 		".gitignore",
 		".github/workflows/ci.yml",
 	}
@@ -221,7 +219,7 @@ func TestDependencyRuleAdaptersNoCrossImports(t *testing.T) {
 	repoRoot := findRepoRoot(t)
 	adaptersDir := filepath.Join(repoRoot, "internal", "adapters")
 
-	adapterSubdirs := []string{"cli", "config", "docker", "storage"}
+	adapterSubdirs := []string{"cli", "config", "storage"}
 
 	for _, subdir := range adapterSubdirs {
 		subdirPath := filepath.Join(adaptersDir, subdir)

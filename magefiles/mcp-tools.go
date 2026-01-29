@@ -61,12 +61,6 @@ func getIsolatedToolDefinitions() []IsolatedToolDef {
 			Description: "Run all test types: unit, integration, and property-based tests",
 			MageTarget:  "test:all",
 		},
-		{
-			Name:        "test_container",
-			Description: "Run container command tests (requires OPENROUTER_API_KEY)",
-			MageTarget:  "test:container",
-		},
-
 		// Lint namespace
 		{
 			Name:        "lint_check",
@@ -82,45 +76,6 @@ func getIsolatedToolDefinitions() []IsolatedToolDef {
 			Name:        "lint_sanity",
 			Description: "Run fmt, lint, and unit tests for quick validation",
 			MageTarget:  "lint:sanity",
-		},
-
-		// Docker namespace
-		{
-			Name:        "docker_buildprod",
-			Description: "Build the production Docker image",
-			MageTarget:  "docker:buildProd",
-		},
-		{
-			Name:        "docker_builddev",
-			Description: "Build the development Docker image",
-			MageTarget:  "docker:buildDev",
-		},
-		{
-			Name:        "docker_build",
-			Description: "Build both production and development Docker images",
-			MageTarget:  "docker:build",
-		},
-		{
-			Name:        "docker_push",
-			Description: "Push the production image to GitHub Container Registry",
-			MageTarget:  "docker:push",
-		},
-		{
-			Name:        "docker_multiarch",
-			Description: "Build and push multi-arch production images",
-			MageTarget:  "docker:multiarch",
-		},
-
-		// Dev namespace
-		{
-			Name:        "dev_start",
-			Description: "Launch an interactive development container",
-			MageTarget:  "dev:start",
-		},
-		{
-			Name:        "dev_rebuild",
-			Description: "Remove the dev image and rebuild from scratch",
-			MageTarget:  "dev:rebuild",
 		},
 
 		// Release namespace
@@ -141,7 +96,7 @@ func getIsolatedToolDefinitions() []IsolatedToolDef {
 		},
 		{
 			Name:        "release_full",
-			Description: "Build all release artifacts locally (binaries + containers)",
+			Description: "Build all release artifacts locally (binaries only)",
 			MageTarget:  "release:full",
 		},
 		{

@@ -4,17 +4,20 @@ Get KodeOps running in 5 minutes.
 
 ## Prerequisites
 
-- **Docker** 20.10+ ([install](https://docs.docker.com/get-docker/))
+- **OpenCode** installed from https://github.com/sst/opencode
 - **OpenRouter API Key** ([get one](https://openrouter.ai/keys))
 
-## Installation
+## Step 1: Install OpenCode
+
+Follow the installation instructions at https://github.com/sst/opencode
+
+## Step 2: Install kdo
 
 ### macOS (Homebrew)
 
 ```bash
 brew tap actualyze-ai/tap
 brew install kdo
-kdo install
 ```
 
 ### Linux/macOS (Manual)
@@ -26,9 +29,6 @@ curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_$(unam
 # Extract and install
 tar -xzf kdo_*.tar.gz
 sudo mv kdo /usr/local/bin/
-
-# Install container
-kdo install
 ```
 
 ### Windows (PowerShell)
@@ -37,7 +37,6 @@ kdo install
 Invoke-WebRequest -Uri "https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_windows_amd64.zip" -OutFile "kdo.zip"
 Expand-Archive kdo.zip
 Move-Item kdo\kdo.exe C:\Windows\System32\
-kdo install
 ```
 
 ## First Run
@@ -58,9 +57,9 @@ kdo start
 | Command | Purpose |
 |---------|---------|
 | `kdo start` | Start interactive session |
-| `kdo status` | Check container status |
-| `kdo logs -f` | View logs |
-| `kdo stop` | Stop container |
+| `kdo status` | Check installation status |
+| `kdo doctor` | Diagnose configuration issues |
+| `kdo version` | Show version information |
 | `kdo --help` | Show all commands |
 
 ## Optional Setup
@@ -81,24 +80,26 @@ export OPENROUTER_MODEL="anthropic/claude-sonnet-4"
 **API key not working?**
 ```bash
 echo $OPENROUTER_API_KEY  # Verify it's set
+kdo doctor               # Check all configuration
 ```
 
-**Docker not running?**
+**OpenCode not installed?**
 ```bash
-docker info  # Check Docker daemon
+# Install OpenCode from https://github.com/sst/opencode
+kdo status               # Check installation status
 ```
 
-**Container won't start?**
+**Configuration issues?**
 ```bash
-kdo clean    # Remove old containers
-kdo install  # Reinstall
+kdo status               # Check installation status
+kdo doctor               # Diagnose issues
 ```
 
 ## Next Steps
 
 - [User Guide](./USERGUIDE.md) - Complete usage documentation
 - [Configuration](./CONFIGURATION.md) - Environment variables and settings
-- [Examples](./examples/basic-usage.md) - Real-world usage patterns
+- [Examples](./examples/BASIC-USAGE.md) - Real-world usage patterns
 
 ## Getting Help
 

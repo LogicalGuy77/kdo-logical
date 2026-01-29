@@ -4,7 +4,8 @@ Complete guide to using KodeOps for SDLC automation.
 
 ## Prerequisites
 
-See [QUICKSTART.md](./QUICKSTART.md) for installation instructions.
+- **OpenCode** must be installed separately. Install from: https://github.com/sst/opencode
+- See [QUICKSTART.md](./QUICKSTART.md) for installation instructions.
 
 ---
 
@@ -22,15 +23,17 @@ This guide covers installation, configuration, and day-to-day usage of KodeOps.
 
 ## Installation
 
-KodeOps uses a two-step installation process:
-1. **Download the `kdo` binary** for your platform
-2. **Run `kdo install`** to automatically download and install the Docker container
+KodeOps requires two components:
+1. **OpenCode** - Install from https://github.com/sst/opencode
+2. **kdo CLI** - Download for your platform
 
-The only prerequisite is having Docker installed on your system.
+### Step 1: Install OpenCode
 
-The `kdo install` command pulls the KodeOps container image (~2GB) which includes OpenCode and all pre-integrated MCP servers (GitHub, Basic Memory, Context7, Tavily, Playwright, AWS Docs, etc.).
+Follow the installation instructions at https://github.com/sst/opencode
 
-### macOS (Homebrew - Recommended)
+### Step 2: Install kdo
+
+#### macOS (Homebrew - Recommended)
 
 ```bash
 # Add the KodeOps tap
@@ -39,14 +42,12 @@ brew tap actualyze-ai/tap
 # Install kdo
 brew install kdo
 
-# Install the Docker container
-kdo install
-
 # Verify installation
 kdo version
+kdo status
 ```
 
-### Binary Installation
+#### Binary Installation
 
 Download the latest release for your platform:
 
@@ -55,31 +56,26 @@ Download the latest release for your platform:
 curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_darwin_arm64.tar.gz
 tar xzf kdo_darwin_arm64.tar.gz
 sudo mv kdo /usr/local/bin/
-kdo install
 
 # macOS (Intel)
 curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_darwin_amd64.tar.gz
 tar xzf kdo_darwin_amd64.tar.gz
 sudo mv kdo /usr/local/bin/
-kdo install
 
 # Linux (amd64)
 curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_linux_amd64.tar.gz
 tar xzf kdo_linux_amd64.tar.gz
 sudo mv kdo /usr/local/bin/
-kdo install
 
 # Linux (arm64)
 curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_linux_arm64.tar.gz
 tar xzf kdo_linux_arm64.tar.gz
 sudo mv kdo /usr/local/bin/
-kdo install
 
 # Windows (PowerShell)
 Invoke-WebRequest -Uri https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_windows_amd64.zip -OutFile kdo.zip
 Expand-Archive kdo.zip -DestinationPath .
 Move-Item kdo.exe C:\Windows\System32\
-kdo install
 ```
 
 Verify the installation:
@@ -91,109 +87,24 @@ kdo status
 
 ### Upgrading
 
-To upgrade KodeOps, you need to update both the binary and the container:
+To upgrade KodeOps:
 
 **Homebrew:**
 ```bash
 brew upgrade kdo
-kdo install --force
 ```
 
 **Manual:**
 ```bash
-# 1. Download the latest binary (same steps as installation for your platform)
-# Example for macOS (Apple Silicon):
-curl -LO https://github.com/actualyze-ai/kdo/releases/latest/download/kdo_darwin_arm64.tar.gz
-tar xzf kdo_darwin_arm64.tar.gz
-sudo mv kdo /usr/local/bin/
-
-# 2. Pull the latest container image
-kdo install --force
+# Download the latest binary (same steps as installation for your platform)
 ```
-
-**Upgrade to a specific version:**
-
-```bash
-# Download specific binary version from releases page, then:
-kdo install --version v1.2.3 --force
-```
-
-### Uninstalling
-
-To completely remove KodeOps from your system:
-
-```bash
-# Remove containers, images, config, and session data
-kdo uninstall
-
-# Then remove the binary
-brew uninstall kdo          # If installed via Homebrew
-# OR
-sudo rm /usr/local/bin/kdo  # If installed manually
-```
-
-The `kdo uninstall` command removes:
-- All KDO Docker containers (running and stopped)
-- All KDO Docker images
-- `~/.kdo/` configuration directory
-- `~/.local/state/kdo/` session data
-
-**Options:**
-```bash
-kdo uninstall --dry-run           # Preview what will be removed
-kdo uninstall --force             # Skip confirmation prompt
-kdo uninstall --keep config       # Keep configuration directory
-kdo uninstall --keep sessions     # Keep session data
-kdo uninstall --keep images       # Keep Docker images
-kdo uninstall --keep containers   # Keep Docker containers
-```
-
-### Development Image
-
-For development with hot-reloading:
-
-```bash
-# Install the development image
-kdo install --dev
-
-# Upgrade the development image
-kdo install --dev --force
-```
-
-### Advanced: Docker Direct
-
-> **Note:** This method is for advanced users who want to manage Docker directly. For most users, the standard installation above is recommended.
-
-```bash
-# Pull the latest image
-docker pull ghcr.io/actualyze-ai/kdo:latest
-
-# Run interactively
-docker run -it --rm \
-  -v $(pwd):/workspace \
-  -e OPENROUTER_API_KEY \
-  -e KDO_UID=$(id -u) \
-  -e KDO_GID=$(id -g) \
-  -w /workspace \
-  ghcr.io/actualyze-ai/kdo:latest
-```
-
-#### Container User Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `KDO_UID` | `1001` | User ID for the container process. Set to your host UID to ensure files created in the workspace are owned by you. |
-| `KDO_GID` | `1001` | Group ID for the container process. Set to your host GID for proper file permissions. |
-| `KDO_USER` | `kdouser` | Username created inside the container. |
-
-> **Security:** Running as root (UID 0) is not allowed. The container will exit with an error if `KDO_UID=0` is specified.
 
 ### From Source (Development Only)
 
 Build from source using Go and Mage:
 
 ```bash
-# Prerequisites: Go 1.25+, Docker 20.10+
+# Prerequisites: Go 1.25+
 
 # Clone the repository
 git clone https://github.com/actualyze-ai/kdo.git
@@ -210,9 +121,6 @@ mage build:binary
 
 # Binary is at ./bin/kdo
 ./bin/kdo version
-
-# Install the container
-./bin/kdo install
 ```
 
 ---
@@ -240,28 +148,20 @@ export GITHUB_TOKEN="ghp_xxxxx"
 # Web search capabilities
 export TAVILY_API_KEY="tvly-xxxxx"
 
-# Model selection (defaults to claude-sonnet-4-20250514)
-export OPENROUTER_MODEL="anthropic/claude-sonnet-4-20250514"
+# Model selection (defaults to claude-sonnet-4)
+export OPENROUTER_MODEL="anthropic/claude-sonnet-4"
 ```
 
-### Configuration Files
-
-KodeOps stores configuration and data in:
+### Configuration Directories
 
 | Location | Purpose |
 |----------|---------|
-| `~/.kdo/` | User configuration and session data |
-| `~/.kdo/config.yaml` | User preferences |
-| `~/.kdo/sessions/` | Conversation history |
-| `/root/.opencode/` | System-wide defaults (in container) |
-
-Example `~/.kdo/config.yaml`:
-
-```yaml
-model: anthropic/claude-sonnet-4-20250514
-theme: dark
-editor: vim
-```
+| `~/.kdo/` | Global kdo configuration |
+| `~/.kdo/agent/` | Default AI agents |
+| `~/.kdo/command/` | Default slash commands |
+| `~/.kdo/skill/` | Default skill modules |
+| `~/.opencode/bin/` | OpenCode binary installation |
+| `.kdo/` | Workspace-specific configuration |
 
 ---
 
@@ -300,11 +200,11 @@ Slash-invoked workflows organized by namespace:
 
 ### Skills
 
-Reusable knowledge modules that agents and commands reference (prfaq, hld, hla, lld, concept, persona, use-case, requirements-gathering, task-breakdown, technical-design).
+Reusable knowledge modules that agents and commands reference.
 
 ### MCP Servers
 
-Pre-integrated: GitHub, Basic Memory, Context7, Tavily, Playwright, AWS Docs.
+Pre-integrated: GitHub, Memory, Context7, Tavily, AWS Docs.
 
 ## Getting Started
 
@@ -396,11 +296,32 @@ Output: `docs/prfaq/<feature-name>-prfaq.md`
 
 Output: `docs/program/reviews/`
 
+## CLI Commands
+
+### Core Commands
+
+| Command | Description |
+|---------|-------------|
+| `kdo start` | Start interactive OpenCode session |
+| `kdo status` | Show installation status |
+| `kdo doctor` | Diagnose configuration issues |
+| `kdo version` | Show version information |
+
+### Troubleshooting
+
+```bash
+# Check installation status
+kdo status
+
+# Diagnose issues
+kdo doctor
+```
+
 ## Customization
 
 ### Custom Agents
 
-Create in `defaults/agent/my-agent.md`:
+Create in `~/.kdo/agent/my-agent.md`:
 
 ```markdown
 ---
@@ -421,15 +342,11 @@ You are a specialized agent for [purpose].
 ## Responsibilities
 1. First responsibility
 2. Second responsibility
-
-## Guidelines
-- Follow existing patterns
-- Write tests for changes
 ```
 
 ### Custom Commands
 
-Create in `defaults/command/category/my-command.md`:
+Create in `~/.kdo/command/category/my-command.md`:
 
 ```markdown
 ---
@@ -445,42 +362,7 @@ Execute workflow for: **$ARGUMENTS**
 1. Read input from `$ARGUMENTS`
 2. Process data
 3. Generate output
-
-## Output Location
 ```
-docs/output/result.md
-```
-```
-
-### Custom Skills
-
-Create in `defaults/skill/my-skill/skill.md` with examples and templates.
-
-## Configuration
-
-See [CONFIGURATION.md](./CONFIGURATION.md) for complete environment variable reference.
-
-### Required
-
-```bash
-export OPENROUTER_API_KEY="sk-or-v1-xxxxx"
-```
-
-### Optional
-
-```bash
-export GITHUB_TOKEN="ghp_xxxxx"
-export TAVILY_API_KEY="tvly-xxxxx"
-export OPENROUTER_MODEL="anthropic/claude-sonnet-4"
-```
-
-### Configuration Files
-
-| Location | Purpose |
-|----------|---------|
-| `~/.kdo/config.yaml` | User preferences |
-| `~/.kdo/sessions/` | Conversation history |
-| `/root/.opencode/` | System defaults (in container) |
 
 ## Troubleshooting
 
@@ -488,33 +370,27 @@ export OPENROUTER_MODEL="anthropic/claude-sonnet-4"
 
 ```bash
 echo $OPENROUTER_API_KEY  # Verify API key
-docker info               # Check Docker
+kdo doctor                # Check configuration
+```
+
+### OpenCode Not Found
+
+OpenCode must be installed separately. Install from https://github.com/sst/opencode
+
+```bash
+kdo status                # Check installation status
 ```
 
 ### Session Errors
 
 ```bash
-rm -rf ~/.kdo/sessions/*  # Clear sessions
-rm ~/.kdo/config.yaml     # Reset config
+kdo status                # Check installation
 ```
 
 ### GitHub Issues
 
 ```bash
 gh auth status            # Verify token
-```
-
-### Slow Performance
-
-- Start fresh sessions
-- Use specific prompts
-- Try faster model
-
-### Component Not Found
-
-```bash
-ls -la defaults/          # Verify structure
-# Check YAML frontmatter syntax
 ```
 
 ## Command Reference
@@ -555,28 +431,6 @@ ls -la defaults/          # Verify structure
 | `/reports/wbr` | Weekly Business Review |
 | `/reports/mbr` | Monthly Business Review |
 | `/reports/qbr` | Quarterly Business Review |
-
-### System Commands
-
-| Command | Description |
-|---------|-------------|
-| `/help` | Show help |
-| `/agents` | List agents |
-| `/connect` | Connect providers |
-| `/clear` | Clear conversation |
-| `/exit` | Exit session |
-
-## File Locations
-
-| Path | Purpose |
-|------|---------|
-| `~/.kdo/` | User data directory |
-| `~/.kdo/config.yaml` | User configuration |
-| `~/.kdo/sessions/` | Session history |
-| `defaults/agent/` | Agent definitions |
-| `defaults/command/` | Command definitions |
-| `defaults/skill/` | Skill modules |
-| `defaults/templates/` | Document templates |
 
 ## Next Steps
 

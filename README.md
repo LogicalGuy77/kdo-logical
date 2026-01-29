@@ -4,7 +4,6 @@
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Go Version](https://img.shields.io/badge/Go-1.25+-00ADD8?logo=go)](https://golang.org/)
-[![Docker](https://img.shields.io/badge/Container-Docker-2496ED?logo=docker)](https://docker.com/)
 [![OpenCode](https://img.shields.io/badge/Powered%20by-OpenCode-purple.svg)](https://opencode.dev/)
 
 Transform ideas into prioritized, actionable backlogs in 30 minutes instead of 3 weeks.
@@ -26,7 +25,7 @@ KodeOps follows **CLEAN Architecture** principles with **12-Factor App** complia
 ┌─────────────────────────────────────────────────────────────────┐
 │  Frameworks Layer    │  cmd/kdo/ - CLI commands, wiring        │
 ├─────────────────────────────────────────────────────────────────┤
-│  Adapters Layer      │  internal/adapters/ - Docker, Storage   │
+│  Adapters Layer      │  internal/adapters/ - Config, Storage   │
 ├─────────────────────────────────────────────────────────────────┤
 │  Use Cases Layer     │  internal/usecases/ - Application logic │
 ├─────────────────────────────────────────────────────────────────┤
@@ -45,9 +44,9 @@ See [Architecture Documentation](./docs/development/ARCHITECTURE.md) for details
 
 ## Features
 
-- Zero-dependency Docker container (only Docker required)
+- Native binary installation (no Docker required)
 - 200+ AI models via single OpenRouter API key
-- Pre-integrated MCP servers (GitHub, Memory, Context7, Tavily, Playwright)
+- Pre-integrated MCP servers (GitHub, Memory, Context7, Tavily, AWS Docs)
 - Persistent conversational memory across sessions
 - Extensible agents, commands, and skills
 - Apache 2.0 open source license
@@ -62,13 +61,16 @@ See [Architecture Documentation](./docs/development/ARCHITECTURE.md) for details
 ## Quick Start
 
 ```bash
-# Install (macOS)
-brew tap actualyze-ai/tap && brew install kdo && kdo install
+# 1. Install OpenCode (required)
+# See: https://github.com/sst/opencode
 
-# Set API key
+# 2. Install kdo (macOS)
+brew tap actualyze-ai/tap && brew install kdo
+
+# 3. Set API key
 export OPENROUTER_API_KEY="sk-or-v1-xxxxx"
 
-# Start
+# 4. Start
 kdo start
 ```
 
@@ -103,16 +105,7 @@ See [Quick Start Guide](./docs/QUICKSTART.md) for detailed installation.
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
-
-```bash
-# Development setup
-git clone https://github.com/actualyze-ai/kdo.git
-cd kdo
-go install github.com/actualyze-ai/mage@latest
-mage setup
-mage dev:start
-```
+We welcome contributions! See [CONTRIBUTING.md](./CONTRIBUTING.md) for development setup and guidelines.
 
 ## Roadmap
 

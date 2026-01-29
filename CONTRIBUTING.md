@@ -14,6 +14,7 @@ git clone https://github.com/actualyze-ai/kdo.git
 cd kdo
 go install github.com/actualyze-ai/mage@latest
 mage setup
+mage build:binary
 
 # Set required environment variables
 export OPENROUTER_API_KEY="sk-or-v1-xxxxx"
@@ -118,10 +119,10 @@ Types: feat, fix, docs, style, refactor, test, chore
 # 1. Create file
 vim defaults/agent/my-agent.md
 
-# 2. Test in dev mode
-mage dev:start
+# 2. Test locally
+./bin/kdo start
 
-# 3. Inside container
+# 3. Inside TUI
 > @my-agent Help with [task]
 ```
 
@@ -131,10 +132,10 @@ mage dev:start
 # 1. Create file
 vim defaults/command/category/my-command.md
 
-# 2. Test in dev mode
-mage dev:start
+# 2. Test locally
+./bin/kdo start
 
-# 3. Inside container
+# 3. Inside TUI
 > /category:my-command "input"
 ```
 

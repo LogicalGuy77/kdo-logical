@@ -70,18 +70,12 @@ KodeOps eliminates the fragmentation in developer workflows by providing a singl
 
 ## CLI Commands
 
-### Container Lifecycle
+### Core Commands
 ```bash
-kdo install              # Pull/install container image
-kdo start                # Start container (interactive)
-kdo start --dev          # Start with hot-reload mounts
-kdo start --detach       # Start in background
-kdo attach               # Attach to running container
-kdo status               # Container status and health
-kdo logs -f              # Follow container logs
-kdo exec <cmd>           # Execute command in container
-kdo stop                 # Stop container
-kdo clean                # Clean up containers/images
+kdo start                # Start OpenCode TUI
+kdo status               # Check installation status
+kdo doctor               # Diagnose installation issues
+kdo version              # Show version information
 ```
 
 ### Configuration

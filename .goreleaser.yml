@@ -164,12 +164,15 @@ release:
   prerelease: auto
   name_template: "{{ .Tag }}"
   footer: |
+    ## Prerequisites
+
+    **OpenCode must be installed separately.** Install from: https://github.com/sst/opencode
+
     ## Installation
 
     ### Homebrew (macOS/Linux)
     ```bash
     brew install actualyze-ai/tap/kdo
-    kdo install  # pulls the Docker container
     ```
 
     ### Debian/Ubuntu (.deb package)
@@ -189,10 +192,7 @@ release:
 
     # Set up and start
     export OPENROUTER_API_KEY="your-api-key"
-    kdo install
     kdo start
-
-    # WSL users: ensure Docker Desktop with WSL integration is running.
     ```
 
     ### Binary (Linux/macOS)
@@ -206,7 +206,6 @@ release:
     tar -xzf kdo_{{ .Version }}_${OS}_${ARCH}.tar.gz
     chmod +x kdo
     sudo mv kdo /usr/local/bin/
-    kdo install  # pulls the Docker container
     ```
 
     ### Verify Signatures
@@ -237,19 +236,11 @@ brews:
     test: |
       system "#{bin}/kdo", "version"
     caveats: |
-      kdo requires Docker to be running.
+      kdo requires OpenCode to be installed separately.
+      Install OpenCode from: https://github.com/sst/opencode
 
       To get started:
         export OPENROUTER_API_KEY="your-api-key"
-        kdo install
         kdo start
 
       Man page installed. View with: man kdo
-    custom_block: |
-      # Clean up containers, images, and data before uninstalling binary
-      def uninstall
-        if File.executable?("#{bin}/kdo")
-          system "#{bin}/kdo", "uninstall", "--force"
-        end
-        super
-      end

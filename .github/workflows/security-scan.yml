@@ -15,49 +15,6 @@ permissions:
   security-events: write
 
 jobs:
-  anchore-scan:
-    name: Anchore Container Scan
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Install Mage
-        run: go install github.com/actualyze-ai/mage@latest
-
-      - name: Build Go binary
-        run: mage build:binary
-
-      - name: Build Docker image for scanning
-        run: |
-          docker build -f docker/Dockerfile -t kdo:scan-target .
-
-      - name: Run Anchore scan
-        uses: anchore/scan-action@v6
-        id: scan
-        with:
-          image: kdo:scan-target
-          fail-build: false
-          severity-cutoff: high
-
-      - name: Upload SARIF report to GitHub Security
-        uses: github/codeql-action/upload-sarif@v4
-        if: always()
-        with:
-          sarif_file: ${{ steps.scan.outputs.sarif }}
-
-      - name: Inspect scan results
-        if: always()
-        run: |
-          echo "Scan completed. Results uploaded to GitHub Security tab."
-
   source-scan:
     name: Anchore Source Scan
     runs-on: ubuntu-latest

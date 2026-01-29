@@ -7,7 +7,8 @@ This document describes the CI/CD workflows for the KodeOps project.
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
 | `ci.yml` | Push/PR to `main` | Lint, test, and build validation |
-| `release.yml` | Tag push (`v*.*.*`) | Build binaries, Docker images, and publish release |
+| `release.yml` | Tag push (`v*.*.*`) | Build binaries and publish release |
+| `security-scan.yml` | Push/PR to `main`, weekly | Source code security scanning |
 
 ## CI Workflow (`ci.yml`)
 
@@ -39,7 +40,6 @@ Runs on every push and pull request to the `main` branch.
 Integration tests are **disabled by default** to keep CI fast. To enable:
 
 1. Set repository variable `KDO_RUN_INTEGRATION` to `true`
-2. Integration tests require Docker and run real container operations
 
 ### Environment Variables
 
@@ -63,12 +63,9 @@ Triggered when a version tag is pushed (e.g., `v1.0.0`, `v0.1.0-alpha.1`).
 │  └──────┬──────┘                                            │
 │         │                                                   │
 │         ▼                                                   │
-│  ┌──────┴──────┐                                            │
-│  │             │                                            │
-│  ▼             ▼                                            │
-│ ┌───────┐  ┌────────┐                                       │
-│ │Release│  │ Docker │  ← Run in parallel after CI passes    │
-│ └───────┘  └────────┘                                       │
+│  ┌─────────────┐                                            │
+│  │   Release   │  ← Build and publish binaries              │
+│  └─────────────┘                                            │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -112,36 +109,11 @@ Builds and publishes binary releases:
 - `darwin/all` (universal binary)
 - `windows/amd64`
 
-#### 3. Docker Job
-
-Builds and pushes multi-architecture Docker images:
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                     Docker Job                              │
-├─────────────────────────────────────────────────────────────┤
-│  1. Checkout code                                           │
-│  2. Setup Go and build binary                               │
-│  3. Setup Docker Buildx                                     │
-│  4. Login to GitHub Container Registry                      │
-│  5. Determine if pre-release                                │
-│  6. Build and push multi-arch images                        │
-│     - linux/amd64                                           │
-│     - linux/arm64                                           │
-└─────────────────────────────────────────────────────────────┘
-```
-
-**Image Tags:**
-- Stable releases (`v1.0.0`): Tagged with version AND `latest`
-- Pre-releases (`v1.0.0-alpha.1`): Tagged with version only
-
-**Registry:** `ghcr.io/actualyze-ai/kdo`
-
 ### Secrets Required
 
 | Secret | Purpose | Required |
 |--------|---------|----------|
-| `GITHUB_TOKEN` | Auto-provided, used for releases and GHCR | Yes (automatic) |
+| `GITHUB_TOKEN` | Auto-provided, used for releases | Yes (automatic) |
 | `HOMEBREW_TAP_TOKEN` | Push to homebrew-tap repo | Optional (falls back to GITHUB_TOKEN) |
 
 ### Permissions
@@ -151,9 +123,18 @@ The release workflow requires these permissions:
 ```yaml
 permissions:
   contents: write    # Create releases, upload assets
-  packages: write    # Push to GHCR
   id-token: write    # Cosign OIDC keyless signing
 ```
+
+## Security Scan Workflow (`security-scan.yml`)
+
+Runs on every push and pull request to `main`, plus weekly on Mondays.
+
+### What It Does
+
+- Scans source code for vulnerabilities using Anchore
+- Uploads results to GitHub Security tab (SARIF format)
+- Does not fail builds (informational only)
 
 ## GoReleaser Configuration
 
@@ -173,7 +154,6 @@ The release process is configured in `.goreleaser.yml`:
 GoReleaser automatically updates the Homebrew formula with:
 - New version and download URLs
 - SHA256 checksums
-- Uninstall hook (cleans up containers, images, data)
 - Caveats with getting started instructions
 
 ## Triggering a Release
@@ -221,14 +201,6 @@ cosign verify-blob \
 sha256sum -c checksums.txt --ignore-missing
 ```
 
-### Verify Docker Image
-
-```bash
-# Pull and inspect
-docker pull ghcr.io/actualyze-ai/kdo:v1.0.0
-docker inspect ghcr.io/actualyze-ai/kdo:v1.0.0
-```
-
 ## Troubleshooting
 
 ### Release Failed Mid-Way
@@ -247,15 +219,9 @@ git push origin v1.0.0
 
 Check that `HOMEBREW_TAP_TOKEN` secret has write access to `actualyze-ai/homebrew-tap`. If not set, it falls back to `GITHUB_TOKEN` which may not have cross-repo permissions.
 
-### Docker Build Failed
-
-1. Check that `docker/Dockerfile` is valid
-2. Ensure the Go binary builds successfully (`mage build:binary`)
-3. Check GHCR login succeeded
-
 ### Integration Tests Failing
 
-Integration tests require Docker. If running locally:
+Integration tests can be run locally:
 
 ```bash
 export KDO_INTEGRATION=1
@@ -280,14 +246,6 @@ mage release:dry
 mage release:local
 ```
 
-### Build Docker Images Locally
-
-```bash
-mage docker:build      # Both prod and dev
-mage docker:buildProd  # Production only
-mage docker:buildDev   # Development only
-```
-
 ## Architecture Decisions
 
 ### Why Mage?
@@ -309,9 +267,3 @@ mage docker:buildDev   # Development only
 - No key management required
 - OIDC-based identity from GitHub Actions
 - Verifiable provenance via Sigstore transparency log
-
-### Why Separate CI and Release Jobs?
-
-- CI must pass before any release artifacts are created
-- Release and Docker jobs run in parallel for speed
-- Failure isolation - Docker failure doesn't block binary release
