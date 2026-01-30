@@ -117,7 +117,7 @@ Types: feat, fix, docs, style, refactor, test, chore
 
 ```bash
 # 1. Create file
-vim defaults/agent/my-agent.md
+vim embedded/defaults/agents/my-agent.md
 
 # 2. Test locally
 ./bin/kdo start
@@ -130,7 +130,7 @@ vim defaults/agent/my-agent.md
 
 ```bash
 # 1. Create file
-vim defaults/command/category/my-command.md
+vim embedded/defaults/commands/category/my-command.md
 
 # 2. Test locally
 ./bin/kdo start
@@ -143,8 +143,8 @@ vim defaults/command/category/my-command.md
 
 ```bash
 # Create skill directory and file
-mkdir -p defaults/skill/my-skill
-vim defaults/skill/my-skill/skill.md
+mkdir -p embedded/defaults/skills/my-skill
+vim embedded/defaults/skills/my-skill/skill.md
 ```
 
 ## Release Process

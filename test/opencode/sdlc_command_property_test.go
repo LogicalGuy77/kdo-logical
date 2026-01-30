@@ -22,7 +22,7 @@ type SDLCCommandFrontmatter struct {
 }
 
 // TestProperty_SDLCCommandFormatConsistency tests Property 1 from the design document:
-// For any SDLC command file in `defaults/command/sdlc/`, the file SHALL have valid YAML
+// For any SDLC command file in `embedded/defaults/commands/sdlc/`, the file SHALL have valid YAML
 // frontmatter containing `description` (string) and `subtask` (boolean) fields, followed
 // by markdown content with Instructions, Template Reference (if applicable), Output Location,
 // and Quality Standards sections.
@@ -31,7 +31,7 @@ type SDLCCommandFrontmatter struct {
 // **Validates: Requirements 1.5, 2.5**
 func TestProperty_SDLCCommandFormatConsistency(t *testing.T) {
 	repoRoot := findRepoRootForSDLC(t)
-	sdlcDir := filepath.Join(repoRoot, "defaults", "command", "sdlc")
+	sdlcDir := filepath.Join(repoRoot, "embedded", "defaults", "commands", "sdlc")
 
 	// Discover all SDLC command files
 	commandFiles, err := discoverSDLCCommandFiles(sdlcDir)
@@ -40,7 +40,7 @@ func TestProperty_SDLCCommandFormatConsistency(t *testing.T) {
 	}
 
 	if len(commandFiles) == 0 {
-		t.Fatal("No SDLC command files found in defaults/command/sdlc/")
+		t.Fatal("No SDLC command files found in embedded/defaults/commands/sdlc/")
 	}
 
 	t.Logf("Discovered %d SDLC command files for validation", len(commandFiles))

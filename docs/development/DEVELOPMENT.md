@@ -123,36 +123,36 @@ KodeOps is built on OpenCode, and you can use OpenCode to develop kdo itself by 
 
 #### Configuring OPENCODE_CONFIG_DIR
 
-The `OPENCODE_CONFIG_DIR` environment variable tells OpenCode where to find its configuration and templates. For kdo development, point it to the `defaults/` directory:
+The `OPENCODE_CONFIG_DIR` environment variable tells OpenCode where to find its configuration and templates. For kdo development, point it to the `embedded/defaults/` directory:
 
 ```bash
 # Navigate to kdo repository
 cd /path/to/kdo
 
 # Set OpenCode configuration directory
-export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+export OPENCODE_CONFIG_DIR="$(pwd)/embedded/defaults"
 
 # Add to your shell profile for persistence
-echo 'export OPENCODE_CONFIG_DIR="/path/to/kdo/defaults"' >> ~/.bashrc  # or ~/.zshrc
+echo 'export OPENCODE_CONFIG_DIR="/path/to/kdo/embedded/defaults"' >> ~/.bashrc  # or ~/.zshrc
 ```
 
 #### What This Enables
 
-When `OPENCODE_CONFIG_DIR` points to `defaults/`, OpenCode loads:
+When `OPENCODE_CONFIG_DIR` points to `embedded/defaults/`, OpenCode loads:
 
 | Component | Location | Available As |
 |-----------|----------|--------------|
-| **Agents** | `defaults/agent/*.md` | `@implementer`, `@reviewer`, `@software-architect`, etc. |
-| **Commands** | `defaults/command/**/*.md` | `/dev/implement`, `/dev/review`, `/sdlc/design`, etc. |
-| **Skills** | `defaults/skill/*/skill.md` | Referenced by agents and commands |
-| **Templates** | `defaults/templates/*.md` | Used for document generation |
-| **Config** | `defaults/opencode.json` | Base OpenCode configuration |
+| **Agents** | `embedded/defaults/agents/*.md` | `@implementer`, `@reviewer`, `@software-architect`, etc. |
+| **Commands** | `embedded/defaults/commands/**/*.md` | `/dev/implement`, `/dev/review`, `/sdlc/design`, etc. |
+| **Skills** | `embedded/defaults/skills/*/skill.md` | Referenced by agents and commands |
+| **Templates** | `embedded/defaults/templates/*.md` | Used for document generation |
+| **Config** | `embedded/defaults/opencode.json` | Base OpenCode configuration |
 
 #### Development Workflow with OpenCode
 
 ```bash
 # 1. Set up OpenCode configuration
-export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+export OPENCODE_CONFIG_DIR="$(pwd)/embedded/defaults"
 
 # 2. Start your OpenCode-enabled editor or CLI
 # (Kiro, Cursor, or other OpenCode-compatible tool)
@@ -183,9 +183,9 @@ Using kdo to develop kdo provides several advantages:
 #### Directory Structure
 
 ```
-defaults/                     # OpenCode configuration root
+embedded/defaults/            # OpenCode configuration root (embedded in binary)
 ├── opencode.json            # Base configuration
-├── agent/                   # AI agent definitions
+├── agents/                  # AI agent definitions
 │   ├── implementer.md       # Code implementation agent
 │   ├── reviewer.md          # Code review agent
 │   ├── software-architect.md # Architecture agent
@@ -193,7 +193,7 @@ defaults/                     # OpenCode configuration root
 │   ├── requirements-analyst.md
 │   ├── program-manager.md
 │   └── roadmap.md
-├── command/                 # Slash commands
+├── commands/                # Slash commands
 │   ├── dev/                 # Development workflow commands
 │   │   ├── implement.md
 │   │   ├── implement-all.md
@@ -216,7 +216,7 @@ defaults/                     # OpenCode configuration root
 │       ├── wbr.md
 │       ├── mbr.md
 │       └── qbr.md
-├── skill/                   # Reusable knowledge modules
+├── skills/                  # Reusable knowledge modules
 │   ├── concept/
 │   ├── prfaq/
 │   ├── persona/
@@ -238,14 +238,14 @@ defaults/                     # OpenCode configuration root
     └── feature.md
 ```
 
-#### Differences: defaults/ vs .opencode/
+#### Differences: embedded/defaults/ vs .opencode/
 
 | Directory | Purpose | Audience | Customization |
 |-----------|---------|----------|---------------|
-| `defaults/` | Generic templates that ship with kdo | kdo users | Generic, broadly applicable |
+| `embedded/defaults/` | Generic templates that ship with kdo (embedded in binary) | kdo users | Generic, broadly applicable |
 | `.opencode/` (planned) | kdo-specific development templates | kdo contributors | Tailored for Go/CLI/Docker development |
 
-The `defaults/` directory contains templates designed for general use. Future kdo-specific development workflows will be added to optimize for Go/CLI/Docker development patterns.
+The `embedded/defaults/` directory contains templates designed for general use and are embedded into the kdo binary. Future kdo-specific development workflows will be added to optimize for Go/CLI/Docker development patterns.
 
 #### Troubleshooting
 
@@ -257,7 +257,7 @@ echo $OPENCODE_CONFIG_DIR
 # Verify it points to the correct directory
 ls -la $OPENCODE_CONFIG_DIR
 
-# Should show: agent/, command/, skill/, templates/, opencode.json
+# Should show: agents/, commands/, skills/, templates/, opencode.json
 ```
 
 **Templates not updating:**
@@ -273,7 +273,7 @@ grep OPENCODE_CONFIG_DIR ~/.bashrc ~/.zshrc
 
 # Unset and reset
 unset OPENCODE_CONFIG_DIR
-export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+export OPENCODE_CONFIG_DIR="$(pwd)/embedded/defaults"
 ```
 
 ### Quick Start
@@ -326,8 +326,8 @@ kdo/
 │   │       └── task_management.go
 │   └── common/                  # Shared utilities
 │
-├── defaults/                     # Container default components (Layer 1)
-│   ├── agent/                   # Default agent definitions (7 agents)
+├── embedded/defaults/            # Container default components (Layer 1, embedded in binary)
+│   ├── agents/                  # Default agent definitions (7 agents)
 │   │   ├── product-strategist.md
 │   │   ├── requirements-analyst.md
 │   │   ├── software-architect.md
@@ -678,7 +678,7 @@ mage dev:rebuild
 
 This target:
 1. Builds a development Docker image (if needed)
-2. Mounts `./defaults/` to `/root/.opencode/` inside the container
+2. Mounts `./embedded/defaults/` to `/root/.opencode/` inside the container
 3. Mounts `./cmd/` and `./internal/` for Go development
 4. Starts an interactive OpenCode session
 
@@ -699,7 +699,7 @@ This target:
    $ mage dev:start
 
 2. Edit Components (in your host editor)
-   $ vim defaults/agent/implementer.md
+   $ vim embedded/defaults/agents/implementer.md
    # Changes are immediately visible in the container
 
 3. Test Changes (in container)
@@ -729,7 +729,7 @@ Agents are AI personas with specific capabilities and tool permissions.
 #### Agent File Structure
 
 ```markdown
-<!-- defaults/agent/my-agent.md -->
+<!-- embedded/defaults/agents/my-agent.md -->
 ---
 name: my-agent
 description: Brief description of what this agent does
@@ -783,7 +783,7 @@ When asked to [do something], you should:
 
 ```bash
 # 1. Create the agent file
-vim defaults/agent/my-new-agent.md
+vim embedded/defaults/agents/my-new-agent.md
 
 # 2. Test in developer mode
 mage dev:start
@@ -799,7 +799,7 @@ Commands are slash-invoked workflows that orchestrate agents and tools.
 #### Command File Structure
 
 ```markdown
-<!-- defaults/command/my-category/my-command.md -->
+<!-- embedded/defaults/commands/my-category/my-command.md -->
 ---
 name: my-command
 description: What this command does
@@ -854,7 +854,7 @@ Skills are reusable knowledge modules that agents and commands can reference.
 #### Skill File Structure
 
 ```
-defaults/skill/my-skill/
+embedded/defaults/skills/my-skill/
 ├── skill.md              # Main skill definition
 ├── examples/             # Example outputs
 │   ├── example-1.md
@@ -864,7 +864,7 @@ defaults/skill/my-skill/
 ```
 
 ```markdown
-<!-- defaults/skill/my-skill/skill.md -->
+<!-- embedded/defaults/skills/my-skill/skill.md -->
 ---
 name: my-skill
 description: Reusable knowledge for [domain]
@@ -1677,7 +1677,7 @@ mage dev:rebuild
 
 ```bash
 # For markdown components: they should hot-reload
-# Check you're editing the right file in defaults/
+# Check you're editing the right file in embedded/defaults/
 
 # For Go code: rebuild
 mage build:binary

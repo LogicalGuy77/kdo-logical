@@ -50,7 +50,8 @@ archives:
       - README.md
       - docs/USERGUIDE.md
       - docs/man/kdo.1
-      - defaults/**/*
+      - src: embedded/defaults/**/*
+        dst: defaults
 
   # Version-less archive for /releases/latest/download/ URLs
   # These predictable URLs work with GitHub's latest redirect
@@ -67,7 +68,8 @@ archives:
       - README.md
       - docs/USERGUIDE.md
       - docs/man/kdo.1
-      - defaults/**/*
+      - src: embedded/defaults/**/*
+        dst: defaults
 
 # Native Package Manager (NFPM) - Debian packages
 nfpms:

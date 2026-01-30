@@ -9,32 +9,32 @@ This guide explains how to configure OpenCode to use kdo's templates for develop
 cd /path/to/kdo
 
 # Set OpenCode configuration directory
-export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+export OPENCODE_CONFIG_DIR="$(pwd)/embedded/defaults"
 
 # Verify
 echo $OPENCODE_CONFIG_DIR
-# Should output: /path/to/kdo/defaults
+# Should output: /path/to/kdo/embedded/defaults
 ```
 
 ## What is OPENCODE_CONFIG_DIR?
 
-`OPENCODE_CONFIG_DIR` is an environment variable that tells OpenCode where to find its configuration and templates. By pointing it to kdo's `defaults/` directory, you can use kdo's agents, commands, and skills for development.
+`OPENCODE_CONFIG_DIR` is an environment variable that tells OpenCode where to find its configuration and templates. By pointing it to kdo's `embedded/defaults/` directory, you can use kdo's agents, commands, and skills for development.
 
 ## What Gets Loaded
 
-When `OPENCODE_CONFIG_DIR` points to `defaults/`:
+When `OPENCODE_CONFIG_DIR` points to `embedded/defaults/`:
 
 | Component | Location | Available As |
 |-----------|----------|--------------|
-| **Agents** | `defaults/agent/*.md` | `@implementer`, `@reviewer`, `@software-architect` |
-| **Commands** | `defaults/command/**/*.md` | `/dev/implement`, `/dev/review`, `/sdlc/design` |
-| **Skills** | `defaults/skill/*/skill.md` | Referenced by agents and commands |
-| **Templates** | `defaults/templates/*.md` | Used for document generation |
-| **Config** | `defaults/opencode.json` | Base OpenCode configuration |
+| **Agents** | `embedded/defaults/agents/*.md` | `@implementer`, `@reviewer`, `@software-architect` |
+| **Commands** | `embedded/defaults/commands/**/*.md` | `/dev/implement`, `/dev/review`, `/sdlc/design` |
+| **Skills** | `embedded/defaults/skills/*/skill.md` | Referenced by agents and commands |
+| **Templates** | `embedded/defaults/templates/*.md` | Used for document generation |
+| **Config** | `embedded/defaults/opencode.json` | Base OpenCode configuration |
 
 ## Steering Instructions Integration
 
-The `defaults/opencode.json` configuration includes a critical link to project-specific context:
+The `embedded/defaults/opencode.json` configuration includes a critical link to project-specific context:
 
 ```json
 {
@@ -50,7 +50,7 @@ This line tells OpenCode to automatically load all markdown files from `.kiro/st
 - **Workflow guidance** - Development processes, testing strategies, deployment procedures
 
 When you use kdo's OpenCode configuration, the AI automatically has access to both:
-1. **Generic templates** from `defaults/` (agents, commands, skills)
+1. **Generic templates** from `embedded/defaults/` (agents, commands, skills)
 2. **Project-specific context** from `.kiro/steering/` (your project's guidelines)
 
 This creates a powerful combination where the AI understands both how to perform tasks (from templates) and the specific requirements of your project (from steering files).
@@ -113,7 +113,7 @@ These files are automatically included in every OpenCode conversation, ensuring 
 
 ```bash
 # Set up OpenCode
-export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+export OPENCODE_CONFIG_DIR="$(pwd)/embedded/defaults"
 
 # Generate feature spec
 /dev/spec authentication-system
@@ -164,7 +164,7 @@ Add to your shell profile for automatic setup:
 
 ```bash
 # ~/.bashrc or ~/.zshrc
-export OPENCODE_CONFIG_DIR="/path/to/kdo/defaults"
+export OPENCODE_CONFIG_DIR="/path/to/kdo/embedded/defaults"
 ```
 
 ## Troubleshooting
@@ -177,7 +177,7 @@ echo $OPENCODE_CONFIG_DIR
 
 # Verify directory exists and has content
 ls -la $OPENCODE_CONFIG_DIR
-# Should show: agent/, command/, skill/, templates/, opencode.json
+# Should show: agents/, commands/, skills/, templates/, opencode.json
 ```
 
 ### Wrong Templates Loading
@@ -188,21 +188,21 @@ grep OPENCODE_CONFIG_DIR ~/.bashrc ~/.zshrc
 
 # Unset and reset
 unset OPENCODE_CONFIG_DIR
-export OPENCODE_CONFIG_DIR="$(pwd)/defaults"
+export OPENCODE_CONFIG_DIR="$(pwd)/embedded/defaults"
 ```
 
 ### Changes Not Reflecting
 
 OpenCode may cache templates. Restart your editor or CLI tool.
 
-## Differences: defaults/ vs .opencode/
+## Differences: embedded/defaults/ vs .opencode/
 
 | Directory | Purpose | Status |
 |-----------|---------|--------|
-| `defaults/` | Generic templates for kdo users | ✅ Available now |
+| `embedded/defaults/` | Generic templates for kdo users (embedded in binary) | ✅ Available now |
 | `.opencode/` | kdo-specific development templates | 🚧 Planned |
 
-The `defaults/` directory contains generic templates that ship with kdo. Future kdo-specific development workflows will be added to optimize for Go/CLI/Docker development patterns.
+The `embedded/defaults/` directory contains generic templates that ship with kdo and are embedded into the binary. Future kdo-specific development workflows will be added to optimize for Go/CLI/Docker development patterns.
 
 ## Benefits of Dogfooding
 

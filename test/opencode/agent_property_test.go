@@ -32,7 +32,7 @@ type AgentFile struct {
 }
 
 // TestProperty_AgentFormatConsistency tests Property 3 from the design document:
-// For any agent file in `defaults/agent/`, the file SHALL have valid YAML frontmatter
+// For any agent file in `embedded/defaults/agents/`, the file SHALL have valid YAML frontmatter
 // containing `description` (string), `mode` (string), `temperature` (number),
 // `tools` (object with boolean fields), and `permission` (object) fields,
 // followed by markdown content describing the agent's role and responsibilities.
@@ -41,7 +41,7 @@ type AgentFile struct {
 // **Validates: Requirements 6.4**
 func TestProperty_AgentFormatConsistency(t *testing.T) {
 	repoRoot := findRepoRoot(t)
-	agentDir := filepath.Join(repoRoot, "defaults", "agent")
+	agentDir := filepath.Join(repoRoot, "embedded", "defaults", "agents")
 
 	// Discover all agent files
 	agentFiles, err := discoverAgentFiles(agentDir)
@@ -50,7 +50,7 @@ func TestProperty_AgentFormatConsistency(t *testing.T) {
 	}
 
 	if len(agentFiles) == 0 {
-		t.Fatal("No agent files found in defaults/agent/")
+		t.Fatal("No agent files found in embedded/defaults/agents/")
 	}
 
 	t.Logf("Discovered %d agent files for validation", len(agentFiles))

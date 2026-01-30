@@ -465,7 +465,7 @@ COPY kdo /usr/local/bin/kdo
 RUN chmod +x /usr/local/bin/kdo
 
 # KodeOps Default Components (Layer 1 - Container Defaults)
-COPY defaults/ /root/.opencode/
+COPY embedded/defaults/ /root/.opencode/
 
 # Entrypoint handles credential injection, layer merging, workspace setup
 COPY entrypoint.sh /entrypoint.sh
@@ -1726,7 +1726,7 @@ $ ./scripts/dev.sh
    $ ./scripts/dev.sh
 
 2. Edit Components (on host, in your editor)
-   $ vim defaults/agent/implementer.md
+   $ vim embedded/defaults/agents/implementer.md
    # Changes are immediately visible in the container
 
 3. Test Changes (in container)
