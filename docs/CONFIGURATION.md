@@ -88,7 +88,9 @@ KodeOps uses a **hybrid naming convention** for environment variables:
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `TAVILY_API_KEY` | Tavily API key for web search capabilities | (none) |
+| `EXA_API_KEY` | EXA API key for AI-native web search capabilities (recommended) | (none) |
+| `TAVILY_API_KEY` | Tavily API key for web search (legacy, requires KDO_ENABLE_TAVILY=true) | (none) |
+| `KDO_ENABLE_TAVILY` | Enable legacy TAVILY MCP server (not recommended for new projects) | `false` |
 
 ### KDO Internal Settings
 
@@ -131,7 +133,7 @@ OPENROUTER_MODEL=anthropic/claude-sonnet-4
 GITHUB_TOKEN=ghp_xxxxx
 
 # Web Search (Optional)
-TAVILY_API_KEY=tvly-xxxxx
+EXA_API_KEY=exa-xxxxx
 ```
 
 **Important**: Never commit `.env` files to version control. Add `.env` to your `.gitignore` file.
@@ -145,7 +147,7 @@ KodeOps automatically configures MCP servers based on available environment vari
 | GitHub | `GITHUB_TOKEN` |
 | Memory | (always enabled) |
 | Context7 | (always enabled) |
-| Tavily | `TAVILY_API_KEY` |
+| EXA | `EXA_API_KEY` |
 | AWS Docs | (always enabled) |
 
 Servers are only enabled when their required credentials are available.
@@ -163,7 +165,7 @@ Servers are only enabled when their required credentials are available.
 
 1. Check that environment variables are set correctly:
    ```bash
-   env | grep -E "(OPENROUTER|GITHUB|TAVILY|KDO_)"
+   env | grep -E "(OPENROUTER|GITHUB|EXA|KDO_)"
    ```
 
 2. Verify `.env` file location and syntax
@@ -242,6 +244,6 @@ KodeOps uses standard exit codes to indicate command outcomes:
 | Variable | Description |
 |----------|-------------|
 | `GITHUB_TOKEN` | GitHub API access token |
-| `TAVILY_API_KEY` | Tavily web search API key |
+| `EXA_API_KEY` | EXA AI-native search API key |
 | `KDO_SESSION_ID` | Session ID for memory persistence |
 | `KDO_INTEGRATION` | Enable integration tests |

@@ -74,7 +74,7 @@ export OPENROUTER_API_KEY="sk-or-v1-xxxxx"
 export GITHUB_TOKEN="ghp_xxxxx"
 
 # Optional: Web search capabilities  
-export TAVILY_API_KEY="tvly-xxxxx"
+export EXA_API_KEY="exa-xxxxx"
 
 # Optional: Model selection
 export OPENROUTER_MODEL="anthropic/claude-sonnet-4"
@@ -87,7 +87,7 @@ export OPENROUTER_MODEL="anthropic/claude-sonnet-4"
 cat > .env << EOF
 OPENROUTER_API_KEY=sk-or-v1-xxxxx
 GITHUB_TOKEN=ghp_your_token_here
-TAVILY_API_KEY=tvly-xxxxx
+EXA_API_KEY=exa-xxxxx
 EOF
 
 # Start KodeOps

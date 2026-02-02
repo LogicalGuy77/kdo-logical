@@ -7,6 +7,7 @@ import (
 
 	configadapter "github.com/actualyze-ai/kdo/internal/adapters/config"
 	internalErrors "github.com/actualyze-ai/kdo/internal/errors"
+	"github.com/actualyze-ai/kdo/internal/opencode"
 	"github.com/actualyze-ai/kdo/internal/ui"
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -188,6 +189,145 @@ Examples:
 	},
 }
 
+var configMigrateCmd = &cobra.Command{
+	Use:   "migrate",
+	Short: "Interactive migration helper for search providers",
+	Long: `Guide users through migrating from TAVILY to EXA search provider.
+
+Examples:
+  kdo config migrate`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return runMigrationHelper()
+	},
+}
+
+func runMigrationHelper() error {
+	// Load .env file if it exists in current workspace
+	cwd, _ := os.Getwd()
+	_ = opencode.LoadDotenvIfExists(cwd)
+
+	hasTavily := os.Getenv("TAVILY_API_KEY") != ""
+	hasEXA := os.Getenv("EXA_API_KEY") != ""
+	enableTavily := strings.ToLower(os.Getenv("KDO_ENABLE_TAVILY")) == "true"
+
+	// Print header
+	fmt.Println()
+	fmt.Println("═══════════════════════════════════════════════")
+	fmt.Println("  KodeOps v0.2.0 Migration Helper")
+	fmt.Println("═══════════════════════════════════════════════")
+	fmt.Println()
+
+	// Check current state
+	if !hasTavily && hasEXA {
+		printSuccess("You're already using the recommended EXA search provider!")
+		fmt.Println()
+		fmt.Println("No migration needed. EXA_API_KEY is configured.")
+		return nil
+	}
+
+	if !hasTavily && !hasEXA {
+		printInfo("No search provider configured.")
+		fmt.Println()
+		fmt.Println("To enable web search, set one of:")
+		fmt.Println("  • EXA_API_KEY (recommended) - Get key at: https://exa.ai/api")
+		fmt.Println("  • TAVILY_API_KEY (legacy) - Set KDO_ENABLE_TAVILY=true")
+		return nil
+	}
+
+	// TAVILY detected
+	if hasTavily {
+		return handleTavilyMigration(hasEXA, enableTavily)
+	}
+
+	return nil
+}
+
+func handleTavilyMigration(hasEXA, enableTavily bool) error {
+	tavilyValue := os.Getenv("TAVILY_API_KEY")
+	maskedTavily := maskSensitiveValue(tavilyValue)
+
+	fmt.Println("TAVILY MCP detected in your configuration.")
+	fmt.Println("We recommend migrating to OpenCode's native EXA integration for:")
+	fmt.Println("  ✓ Better performance (native vs MCP)")
+	fmt.Println("  ✓ Simplified configuration")
+	fmt.Println("  ✓ Reduced container overhead")
+	fmt.Println()
+	fmt.Printf("Current: TAVILY_API_KEY=%s\n", maskedTavily)
+	fmt.Println()
+
+	showMigrationOptions()
+
+	// Get user choice
+	fmt.Print("Choice [1]: ")
+	var choice string
+	if _, err := fmt.Scanln(&choice); err != nil && choice == "" {
+		choice = "1"
+	}
+
+	if choice == "" {
+		choice = "1"
+	}
+
+	handleMigrationChoice(choice, hasEXA, enableTavily, maskedTavily)
+
+	fmt.Println()
+	return nil
+}
+
+func showMigrationOptions() {
+	fmt.Println("[1] Migrate to EXA (recommended)")
+	fmt.Println("    - Get EXA API key at: https://exa.ai/api")
+	fmt.Println("    - More powerful search with AI-native features")
+	fmt.Println("    - Native OpenCode integration")
+	fmt.Println()
+	fmt.Println("[2] Keep TAVILY (legacy mode)")
+	fmt.Println("    - Set KDO_ENABLE_TAVILY=true")
+	fmt.Println("    - TAVILY MCP will be installed on demand")
+	fmt.Println("    - Not recommended for new projects")
+	fmt.Println()
+	fmt.Println("[3] Skip migration")
+	fmt.Println()
+}
+
+func handleMigrationChoice(choice string, hasEXA, enableTavily bool, maskedTavily string) {
+	switch choice {
+	case "1":
+		fmt.Println()
+		if hasEXA {
+			printSuccess("EXA_API_KEY already configured!")
+			fmt.Println()
+			fmt.Println("To complete migration:")
+			fmt.Println("  1. Remove TAVILY_API_KEY from your environment")
+			fmt.Println("  2. Restart kdo")
+		} else {
+			fmt.Println("To complete migration:")
+			fmt.Println("  1. Get your EXA API key from: https://exa.ai/api")
+			fmt.Println("  2. Set: export EXA_API_KEY=your-key-here")
+			fmt.Println("  3. Remove: unset TAVILY_API_KEY")
+			fmt.Println("  4. Restart kdo")
+		}
+
+	case "2":
+		fmt.Println()
+		if enableTavily {
+			printInfo("TAVILY is already enabled (KDO_ENABLE_TAVILY=true)")
+		} else {
+			fmt.Println("To keep using TAVILY:")
+			fmt.Println("  1. Add to your environment: export KDO_ENABLE_TAVILY=true")
+			fmt.Println("  2. Keep: TAVILY_API_KEY=" + maskedTavily)
+			fmt.Println("  3. Restart kdo")
+		}
+
+	case "3":
+		fmt.Println()
+		fmt.Println("Migration skipped. You can run 'kdo config migrate' again later.")
+
+	default:
+		fmt.Println()
+		printWarning("Invalid choice. Migration canceled.")
+	}
+}
+
 func init() {
 	configCmd.AddCommand(configListCmd)
 	configCmd.AddCommand(configGetCmd)
@@ -195,6 +335,7 @@ func init() {
 	configCmd.AddCommand(configUnsetCmd)
 	configCmd.AddCommand(configInitCmd)
 	configCmd.AddCommand(configPathCmd)
+	configCmd.AddCommand(configMigrateCmd)
 }
 
 func configKeys() []string {
