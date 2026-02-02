@@ -22,6 +22,7 @@ var RequiredEnvVars = []string{
 // OptionalEnvVars are passed through if present.
 var OptionalEnvVars = []string{
 	"GITHUB_TOKEN",
+	"EXA_API_KEY",
 	"TAVILY_API_KEY",
 	"OPENROUTER_MODEL",
 }
@@ -32,6 +33,7 @@ var KDOEnvVars = []string{
 	"KDO_QUIET",
 	"KDO_NO_COLOR",
 	"KDO_SESSION_ID",
+	"KDO_ENABLE_TAVILY",
 }
 
 // LoadDotenvIfExists loads .env file from workspace if it exists.

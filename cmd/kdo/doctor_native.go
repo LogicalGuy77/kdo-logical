@@ -61,6 +61,10 @@ type NativeDoctorSummary struct {
 }
 
 func runDoctorNative(_ *cobra.Command, _ []string) error {
+	// Load .env file if it exists in current workspace
+	cwd, _ := os.Getwd()
+	_ = opencode.LoadDotenvIfExists(cwd)
+
 	report := runNativeDoctorChecks()
 
 	if doctorNativeJSON {
@@ -79,7 +83,8 @@ func runNativeDoctorChecks() *NativeDoctorReport {
 		checkWorkspaceConfig(),
 		checkOpenRouterKey(),
 		checkGitHubToken(),
-		checkTavilyKey(),
+		checkEXAKey(),
+		checkTavilyMigration(),
 		checkNpx(),
 		checkUvx(),
 	}
@@ -259,17 +264,17 @@ func checkUvx() NativeDoctorCheck {
 	return check
 }
 
-// checkTavilyKey checks if TAVILY_API_KEY is set.
-func checkTavilyKey() NativeDoctorCheck {
+// checkEXAKey checks if EXA_API_KEY is set.
+func checkEXAKey() NativeDoctorCheck {
 	check := NativeDoctorCheck{
-		Name:     "TAVILY_API_KEY",
+		Name:     "EXA_API_KEY",
 		Category: "Environment",
 	}
 
-	if os.Getenv("TAVILY_API_KEY") == "" {
+	if os.Getenv("EXA_API_KEY") == "" {
 		check.Status = "warning"
 		check.Message = "Not set (optional)"
-		check.Suggestion = "Set for Tavily MCP server"
+		check.Suggestion = "Set for AI-native web search capabilities"
 		return check
 	}
 
@@ -278,12 +283,53 @@ func checkTavilyKey() NativeDoctorCheck {
 	return check
 }
 
+// checkTavilyMigration checks for TAVILY usage and suggests migration to EXA.
+func checkTavilyMigration() NativeDoctorCheck {
+	check := NativeDoctorCheck{
+		Name:     "Search Provider Migration",
+		Category: "Environment",
+	}
+
+	hasTavily := os.Getenv("TAVILY_API_KEY") != ""
+	hasEXA := os.Getenv("EXA_API_KEY") != ""
+	tavilyEnabled := os.Getenv("KDO_ENABLE_TAVILY") == "true"
+
+	if hasTavily && !hasEXA && !tavilyEnabled {
+		check.Status = "warning"
+		check.Message = "TAVILY_API_KEY detected"
+		check.Suggestion = "Consider migrating to EXA for better performance. Set EXA_API_KEY or enable TAVILY with KDO_ENABLE_TAVILY=true"
+		return check
+	}
+
+	if hasTavily && hasEXA && !tavilyEnabled {
+		check.Status = "info"
+		check.Message = "Both TAVILY and EXA keys detected"
+		check.Suggestion = "Defaulting to EXA. Set KDO_ENABLE_TAVILY=true to use TAVILY"
+		return check
+	}
+
+	if tavilyEnabled && hasTavily {
+		check.Status = "info"
+		check.Message = "Using legacy TAVILY (KDO_ENABLE_TAVILY=true)"
+		check.Suggestion = "Consider migrating to EXA for native OpenCode integration"
+		return check
+	}
+
+	check.Status = "passed"
+	check.Message = "Using recommended search provider (EXA)"
+	return check
+}
+
 // checkMCPServers checks the status of MCP servers (Req 4.4).
 func checkMCPServers() []NativeDoctorCheck {
 	var checks []NativeDoctorCheck
 
-	// Collect environment variables
-	env := opencode.CollectEnvVars(append(opencode.RequiredEnvVars, opencode.OptionalEnvVars...))
+	// Collect environment variables including KDO-specific vars
+	allEnvVars := make([]string, 0, len(opencode.RequiredEnvVars)+len(opencode.OptionalEnvVars)+len(opencode.KDOEnvVars))
+	allEnvVars = append(allEnvVars, opencode.RequiredEnvVars...)
+	allEnvVars = append(allEnvVars, opencode.OptionalEnvVars...)
+	allEnvVars = append(allEnvVars, opencode.KDOEnvVars...)
+	env := opencode.CollectEnvVars(allEnvVars)
 
 	// Generate MCP config
 	config := opencode.GenerateMCPConfig(env)

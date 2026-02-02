@@ -9,8 +9,7 @@ func TestGenerateMCPConfig_AllEnvVarsPresent(t *testing.T) {
 	t.Parallel()
 
 	env := map[string]string{
-		"GITHUB_TOKEN":   "gh_token",
-		"TAVILY_API_KEY": "tavily_key",
+		"GITHUB_TOKEN": "gh_token",
 	}
 
 	config := GenerateMCPConfig(env)
@@ -20,17 +19,61 @@ func TestGenerateMCPConfig_AllEnvVarsPresent(t *testing.T) {
 		t.Error("github server should be enabled when GITHUB_TOKEN is set")
 	}
 
-	// Tavily should be enabled
-	if !config.IsServerEnabled("tavily") {
-		t.Error("tavily server should be enabled when TAVILY_API_KEY is set")
-	}
-
 	// Memory and context7 should always be enabled (no required env)
 	if !config.IsServerEnabled("memory") {
 		t.Error("memory server should always be enabled")
 	}
 	if !config.IsServerEnabled("context7") {
 		t.Error("context7 server should always be enabled")
+	}
+
+	// TAVILY should be disabled by default even if key is present
+	if config.IsServerEnabled("tavily") {
+		t.Error("tavily server should be disabled by default even when TAVILY_API_KEY is set")
+	}
+}
+
+func TestGenerateMCPConfig_EXAEnabled(t *testing.T) {
+	t.Parallel()
+
+	env := map[string]string{
+		"EXA_API_KEY": "exa_token",
+	}
+
+	config := GenerateMCPConfig(env)
+
+	// EXA should be enabled when API key is present
+	if !config.IsServerEnabled("exa") {
+		t.Error("exa server should be enabled when EXA_API_KEY is set")
+	}
+}
+
+func TestGenerateMCPConfig_EXADisabledWithoutKey(t *testing.T) {
+	t.Parallel()
+
+	env := map[string]string{}
+
+	config := GenerateMCPConfig(env)
+
+	// EXA should be disabled when API key is missing
+	if config.IsServerEnabled("exa") {
+		t.Error("exa server should be disabled when EXA_API_KEY is missing")
+	}
+}
+
+func TestGenerateMCPConfig_TavilyExplicitlyEnabled(t *testing.T) {
+	t.Parallel()
+
+	env := map[string]string{
+		"TAVILY_API_KEY":    "tvly_token",
+		"KDO_ENABLE_TAVILY": "true",
+	}
+
+	config := GenerateMCPConfig(env)
+
+	// TAVILY should be enabled when explicitly enabled
+	if !config.IsServerEnabled("tavily") {
+		t.Error("tavily server should be enabled when KDO_ENABLE_TAVILY=true and TAVILY_API_KEY is set")
 	}
 }
 
@@ -44,11 +87,6 @@ func TestGenerateMCPConfig_MissingEnvVars(t *testing.T) {
 	// GitHub should be disabled
 	if config.IsServerEnabled("github") {
 		t.Error("github server should be disabled when GITHUB_TOKEN is missing")
-	}
-
-	// Tavily should be disabled
-	if config.IsServerEnabled("tavily") {
-		t.Error("tavily server should be disabled when TAVILY_API_KEY is missing")
 	}
 
 	// Memory should still be enabled
@@ -184,7 +222,7 @@ func TestDefaultMCPServers(t *testing.T) {
 	}
 
 	// Check that expected servers are present
-	expectedNames := []string{"github", "memory", "context7", "tavily", "aws-docs"}
+	expectedNames := []string{"exa", "github", "memory", "context7", "tavily", "aws-docs"}
 	serverNames := make(map[string]bool)
 	for _, s := range servers {
 		serverNames[s.Name] = true

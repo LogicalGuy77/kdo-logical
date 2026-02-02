@@ -68,7 +68,11 @@ kdo start
 # GitHub integration
 export GITHUB_TOKEN="ghp_xxxxx"
 
-# Web search
+# Web search (recommended: EXA)
+export EXA_API_KEY="exa-xxxxx"
+
+# Legacy TAVILY support (optional)
+export KDO_ENABLE_TAVILY="true"
 export TAVILY_API_KEY="tvly-xxxxx"
 
 # Choose model (default: claude-sonnet-4)

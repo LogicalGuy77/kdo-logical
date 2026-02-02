@@ -46,7 +46,7 @@ See [Architecture Documentation](./docs/development/ARCHITECTURE.md) for details
 
 - Native binary installation (no Docker required)
 - 200+ AI models via single OpenRouter API key
-- Pre-integrated MCP servers (GitHub, Memory, Context7, Tavily, AWS Docs)
+- Pre-integrated MCP servers (GitHub, Memory, Context7, EXA, AWS Docs)
 - Persistent conversational memory across sessions
 - Extensible agents, commands, and skills
 - Apache 2.0 open source license

@@ -32,42 +32,67 @@ type MCPServerDefinition struct {
 // DefaultMCPServers returns the list of default MCP server definitions.
 func DefaultMCPServers() []MCPServerDefinition {
 	return []MCPServerDefinition{
-		{
-			Name:    "github",
-			Command: "npx",
-			Args:    []string{"-y", "@modelcontextprotocol/server-github"},
-			EnvKey:  "GITHUB_TOKEN",
-			EnvVars: map[string]string{
-				"GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}",
-			},
-		},
-		{
-			Name:    "memory",
-			Command: "npx",
-			Args:    []string{"-y", "@modelcontextprotocol/server-memory"},
-		},
-		{
-			Name:    "context7",
-			Command: "npx",
-			Args:    []string{"-y", "@upstash/context7-mcp@latest"},
-		},
-		{
-			Name:    "tavily",
-			Command: "npx",
-			Args:    []string{"-y", "tavily-mcp@latest"},
-			EnvKey:  "TAVILY_API_KEY",
-			EnvVars: map[string]string{
-				"TAVILY_API_KEY": "${TAVILY_API_KEY}",
-			},
-		},
-		{
-			Name:    "aws-docs",
-			Command: "uvx",
-			Args:    []string{"awslabs.aws-documentation-mcp-server@latest"},
-			EnvVars: map[string]string{
-				"FASTMCP_LOG_LEVEL": "ERROR",
-			},
-		},
+		newEXAServer(),
+		newGitHubServer(),
+		newMemoryServer(),
+		newContext7Server(),
+		newTavilyServer(),
+		newAWSDocsServer(),
+	}
+}
+
+func newEXAServer() MCPServerDefinition {
+	return MCPServerDefinition{
+		Name:    "exa",
+		Command: "npx",
+		Args:    []string{"-y", "@exa/mcp-server-exa"},
+		EnvKey:  "EXA_API_KEY",
+		EnvVars: map[string]string{"EXA_API_KEY": "${EXA_API_KEY}"},
+	}
+}
+
+func newGitHubServer() MCPServerDefinition {
+	return MCPServerDefinition{
+		Name:    "github",
+		Command: "npx",
+		Args:    []string{"-y", "@modelcontextprotocol/server-github"},
+		EnvKey:  "GITHUB_TOKEN",
+		EnvVars: map[string]string{"GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"},
+	}
+}
+
+func newMemoryServer() MCPServerDefinition {
+	return MCPServerDefinition{
+		Name:    "memory",
+		Command: "npx",
+		Args:    []string{"-y", "@modelcontextprotocol/server-memory"},
+	}
+}
+
+func newContext7Server() MCPServerDefinition {
+	return MCPServerDefinition{
+		Name:    "context7",
+		Command: "npx",
+		Args:    []string{"-y", "@upstash/context7-mcp@latest"},
+	}
+}
+
+func newTavilyServer() MCPServerDefinition {
+	return MCPServerDefinition{
+		Name:    "tavily",
+		Command: "npx",
+		Args:    []string{"-y", "tavily-mcp@latest"},
+		EnvKey:  "TAVILY_API_KEY",
+		EnvVars: map[string]string{"TAVILY_API_KEY": "${TAVILY_API_KEY}"},
+	}
+}
+
+func newAWSDocsServer() MCPServerDefinition {
+	return MCPServerDefinition{
+		Name:    "aws-docs",
+		Command: "uvx",
+		Args:    []string{"awslabs.aws-documentation-mcp-server@latest"},
+		EnvVars: map[string]string{"FASTMCP_LOG_LEVEL": "ERROR"},
 	}
 }
 
@@ -94,10 +119,20 @@ func buildMCPServer(def MCPServerDefinition, env map[string]string) MCPServer {
 		AutoApprove: def.AutoApprove,
 	}
 
-	// Check if required env var is present
-	if def.EnvKey != "" {
-		if _, ok := env[def.EnvKey]; !ok {
+	// Special handling for TAVILY - disabled by default unless explicitly enabled
+	if def.Name == "tavily" {
+		if enableTavily, ok := env["KDO_ENABLE_TAVILY"]; !ok || enableTavily != "true" {
 			server.Disabled = true
+		} else if _, hasKey := env[def.EnvKey]; !hasKey {
+			// TAVILY enabled but no API key
+			server.Disabled = true
+		}
+	} else {
+		// Check if required env var is present for other servers
+		if def.EnvKey != "" {
+			if _, ok := env[def.EnvKey]; !ok {
+				server.Disabled = true
+			}
 		}
 	}
 
